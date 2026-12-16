@@ -4,3 +4,13 @@ _scratch_upload/
 _antigos/
 apresentacao-opcao*.html
 *.png.bak
+# A182 (Segurança): cópias de segurança e restos de trabalho soltos na pasta
+*.bak
+*.bak_*
+*.backup*
+*.orig
+*_to_delete*
+_to_delete*
+*backup_antes_*
+*backup_pre_*
+Lixeira/
