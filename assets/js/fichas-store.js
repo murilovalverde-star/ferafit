@@ -116,8 +116,9 @@
   ];
 
   // Versão vigente do Termo do Parceiro (A27 da Jurídica) -- único lugar
-  // que decide esse valor; criarFicha()/atualizarFicha() sempre mandam
-  // este valor, nunca o que vier (ou não vier) da tela, pelo mesmo motivo
+  // que decide esse valor; criarFicha() sempre manda este valor e
+  // atualizarFicha() nunca manda a versão (A117); nenhuma das duas usa
+  // o que vier (ou não vier) da tela, pelo mesmo motivo
   // que a Site nunca confia no cliente para a data da declaração.
   var VERSAO_TERMO_PARCEIRO_ATUAL = "termo_parceiro_v1_1"; // D086: Termo v1.1
 
@@ -308,7 +309,10 @@
       return Promise.reject(new Error("O nome do aluno não pode ficar vazio."));
     }
     corpo.declaracao_consentimento_parceiro = true;
-    corpo.versao_termo_parceiro = VERSAO_TERMO_PARCEIRO_ATUAL;
+    // A117 (Segurança): a EDIÇÃO nunca regrava versao_termo_parceiro. A versão
+    // fica a da criação; regravar aqui convertia a declaração básica do app
+    // (termo_parceiro_v1_basico) em ampla e desligava a trava de saúde da 061.
+    delete corpo.versao_termo_parceiro;
     return cliente.from("fichas_aluno_parceiro").update(corpo).eq("id", fichaId).select("id").single()
       .then(function (resultado) {
         if (resultado.error) {
