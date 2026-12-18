@@ -407,14 +407,17 @@
   // editar os exercícios de um treino que tinha sido aplicado de uma
   // base também passa por aqui (vira personalizado) -- decidir QUANDO
   // isso acontece é responsabilidade da tela, não desta função.
-  FichasStoreSupabase.aplicarTreinoPersonalizado = function (fichaId, exercicios) {
+  // 18/12 (Murilo): `tipoTreino` ("personalizado" | "fera_base") vai em treino_config -- o app le para reabrir no tipo certo.
+  FichasStoreSupabase.aplicarTreinoPersonalizado = function (fichaId, exercicios, tipoTreino) {
     var cliente = clienteSupabase();
     return lerTreinoConfigAtual(cliente, fichaId).then(function (configAtual) {
+      var cfgNovo = montarTreinoConfig(configAtual, exercicios) || {};
+      cfgNovo.tipoTreino = tipoTreino === "fera_base" ? "fera_base" : "personalizado";
       var corpo = {
         treino_modo: "personalizado",
         treino_base_id: null,
         treino_exercicios: listaDeExerciciosDaFicha(exercicios),
-        treino_config: montarTreinoConfig(configAtual, exercicios),
+        treino_config: cfgNovo,
         treino_atualizado_em: new Date().toISOString()
       };
       return cliente.from("fichas_aluno_parceiro").update(corpo).eq("id", fichaId).select("id").single();
@@ -594,6 +597,23 @@
     }
     var alturaM = altura / 100;
     return peso / (alturaM * alturaM);
+  };
+
+  // 18/12 (Murilo) -- "Treino do Fera": o aluno segue o app ao vivo, como se treinasse sozinho. A ficha fica sem
+  // lista (treino_modo "nenhum") e o motor do app monta cada treino na hora. Mesmo gravado pelo app (MontarTreino).
+  FichasStoreSupabase.usarTreinoDoFera = function (fichaId) {
+    var cliente = clienteSupabase();
+    return lerTreinoConfigAtual(cliente, fichaId).then(function (configAtual) {
+      var cfg = (configAtual && typeof configAtual === "object" && !Array.isArray(configAtual)) ? Object.assign({}, configAtual) : {};
+      cfg.tipoTreino = "fera";
+      var corpo = { treino_modo: "nenhum", treino_base_id: null, treino_exercicios: [], treino_config: cfg, treino_atualizado_em: new Date().toISOString() };
+      return cliente.from("fichas_aluno_parceiro").update(corpo).eq("id", fichaId).select("id").single();
+    }).then(function (resultado) {
+      if (resultado.error) {
+        if (ficha_sumiu(resultado.error, true)) { throw global.AlunoIndisponivel.criarErro(); }
+        throw new Error("Não deu para salvar esse treino agora.");
+      }
+    });
   };
 
   global.FichasStore = FichasStoreSupabase;

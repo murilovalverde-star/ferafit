@@ -68,8 +68,19 @@
   var LEGADO_NOME_PARA_ID = { "upper_lower": "ab", "AB": "ab", "ABC": "abc", "ABCD": "abcd", "ABCDE": "abcde" };
 
   // Aceita o id ("abc", "legs_everyday"...) ou o nome antigo ("ABC").
+  // 18/12 (Murilo) -- "Fera base" usa as 6 divisoes do app. O PPLUL so existe no Fera base (nao aparece em
+  // "Criar treino base" nem no Personalizado, igual ao app). Musculos = os do app (V37/src/domain/splits.js, pplul).
+  P.DIVISOES_SO_FERA_BASE = [
+    { id: "pplul", nome: "PPLUL", subtitulo: "Push / Pull / Legs + Superior / Inferior",
+      descricao: "Treine de Seg a Qua, descanse na Qui e volte para Superiores e Inferiores.",
+      dias: [dia("A", "Treino A", "Push", ["Peito", "Ombros", "Tríceps"]),
+             dia("B", "Treino B", "Pull", ["Costas", "Trapézio", "Bíceps", "Antebraço"]),
+             dia("C", "Treino C", "Legs", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha"]),
+             dia("D", "Treino D", "Superior", ["Peito", "Costas", "Ombros", "Trapézio", "Bíceps", "Tríceps", "Antebraço"]),
+             dia("E", "Treino E", "Inferior", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha", "Abdômen", "Oblíquos", "Lombar"])] }
+  ];
   P.divisaoPorId = function (id) {
-    var todas = P.DIVISOES.concat(P.DIVISOES_LEGADO);
+    var todas = P.DIVISOES.concat(P.DIVISOES_SO_FERA_BASE, P.DIVISOES_LEGADO);
     var alvo = LEGADO_NOME_PARA_ID[id] || id;
     for (var i = 0; i < todas.length; i++) { if (todas[i].id === alvo) { return todas[i]; } }
     return null;
