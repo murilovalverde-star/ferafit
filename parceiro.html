@@ -720,7 +720,7 @@
   <script src="assets/js/parceiros-store.js"></script>
   <script src="assets/js/encerramento-conta-store.js"></script>
   <script src="assets/js/aluno-indisponivel.js"></script>
-  <script src="assets/js/fichas-store.js?v=20261218"></script>
+  <script src="assets/js/fichas-store.js?v=20261218b"></script>
   <script src="assets/js/treinos-store.js"></script>
   <script src="assets/js/carga-config-store.js"></script>
   <script src="assets/js/vinculo-convite-store.js"></script>
@@ -2886,10 +2886,11 @@
       var modo = ficha.treino_modo || 'nenhum';
       if (modo === 'nenhum' || exercicios.length === 0) {
         // 18/12 (Murilo): ficha sem lista = Treino do Fera, o aluno segue o app ao vivo.
-        container.innerHTML = '<p style="color:var(--texto-secundario);"><strong style="color:var(--texto);">Treino do Fera</strong>: o aluno segue o app, que monta cada treino na hora.</p>';
+        container.innerHTML = '<p style="color:var(--texto-secundario);"><strong style="color:var(--texto);">Treino do Fera</strong>: o aluno segue o app, que monta cada treino na hora.</p>' + htmlValidadeTreino(ficha);
         return;
       }
       var cfgTipo = ficha.treino_config && ficha.treino_config.tipoTreino;
+      var validadeHtml = htmlValidadeTreino(ficha);
       var tituloModo = modo === 'base' ? 'Treino-base aplicado' : (cfgTipo === 'fera_base' ? 'Fera base' : 'Treino personalizado');
       var html = '<p style="margin:0 0 8px;"><strong>' + escaparHtmlAluno(tituloModo) + '</strong> — ' +
         exercicios.length + (exercicios.length === 1 ? ' exercício' : ' exercícios') + '</p>';
@@ -2902,8 +2903,52 @@
           miniatura + '<span>' + escaparHtmlAluno(nomeDoExercicioEmEdicao(ex)) + ' — ' +
           escaparHtmlAluno(item.series + 'x' + item.repeticoes + ', descanso ' + item.descanso + 's') + '</span></p>';
       });
-      container.innerHTML = html;
+      container.innerHTML = html + validadeHtml;
     }
+
+    // 18/12 (Murilo, como na Tecnofit): validade do treino por data e/ou nº de treinos.
+    function dataBR(iso) { return iso ? String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7) + '/' + String(iso).slice(0, 4) : ''; }
+    function htmlValidadeTreino(ficha) {
+      var ini = ficha.treino_inicio, fim = ficha.treino_fim;
+      var n = ficha.treino_config && ficha.treino_config.validadeTreinos;
+      var hoje = new Date(); var hojeISO = hoje.getFullYear() + '-' + ('0' + (hoje.getMonth() + 1)).slice(-2) + '-' + ('0' + hoje.getDate()).slice(-2);
+      var partes = [];
+      if (ini || fim) { partes.push((ini ? 'de ' + dataBR(ini) + ' ' : '') + (fim ? 'até ' + dataBR(fim) : '')); }
+      if (n) { partes.push(n + (n === 1 ? ' treino' : ' treinos')); }
+      var vencida = fim && fim < hojeISO;
+      var txt = partes.length ? partes.join(' ou ') : 'sem validade definida';
+      return '<div id="validade-treino" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--card-border);font-size:0.85rem;">' +
+        '<span><strong>Validade do treino:</strong> ' + escaparHtmlAluno(txt) + '</span>' +
+        (vencida ? ' <span style="font-size:0.72rem;font-weight:800;color:#c0392b;border:1px solid #c0392b;border-radius:999px;padding:2px 8px;">Vencido</span>' : '') +
+        ' <button type="button" onclick="abrirValidadeTreino()" style="background:none;border:none;color:var(--laranja);text-decoration:underline;cursor:pointer;font-family:inherit;font-size:0.82rem;padding:0;margin-left:6px;">Definir</button>' +
+        '<div id="validade-form" style="display:none;"></div></div>';
+    }
+    window.abrirValidadeTreino = function () {
+      FichasStore.buscarFicha(alunoAbertoId).then(function (f) {
+        var box = document.getElementById('validade-form'); if (!box) { return; }
+        var n = (f.treino_config && f.treino_config.validadeTreinos) || '';
+        box.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">' +
+          '<div class="campo" style="margin:0;"><label for="val-inicio">Início</label><input id="val-inicio" type="date" value="' + escaparAtributo(f.treino_inicio || '') + '"></div>' +
+          '<div class="campo" style="margin:0;"><label for="val-fim">Fim</label><input id="val-fim" type="date" value="' + escaparAtributo(f.treino_fim || '') + '"></div>' +
+          '<div class="campo" style="margin:0;"><label for="val-n">Ou nº de treinos</label><input id="val-n" type="number" min="1" max="500" value="' + escaparAtributo(n) + '" style="width:110px;"></div></div>' +
+          '<p id="val-erro" style="display:none;color:#c0392b;font-size:0.85rem;margin:8px 0 0;"></p>' +
+          '<div style="display:flex;gap:10px;margin-top:10px;"><button type="button" id="val-salvar" class="botao-primario" onclick="salvarValidadeTreino()" style="width:auto;padding:8px 16px;border:none;cursor:pointer;font-family:inherit;">Salvar validade</button>' +
+          '<button type="button" onclick="document.getElementById(\'validade-form\').style.display=\'none\'" style="background:none;border:1px solid var(--card-border);color:var(--texto-secundario);border-radius:8px;padding:8px 16px;cursor:pointer;font-family:inherit;">Cancelar</button></div>';
+        box.style.display = 'block';
+      }).catch(function (e) { if (tratarAlunoIndisponivel(e)) { return; } });
+    };
+    window.salvarValidadeTreino = function () {
+      var b = document.getElementById('val-salvar'); var er = document.getElementById('val-erro');
+      b.disabled = true; b.textContent = 'Salvando…';
+      FichasStore.definirValidadeTreino(alunoAbertoId, document.getElementById('val-inicio').value, document.getElementById('val-fim').value, document.getElementById('val-n').value)
+        .then(function () { return FichasStore.buscarFicha(alunoAbertoId); })
+        .then(function (f) { renderTreinoResumo(f); })
+        .catch(function (e) {
+          b.disabled = false; b.textContent = 'Salvar validade';
+          if (tratarAlunoIndisponivel(e)) { return; }
+          er.textContent = mensagemSeguraErro(e); er.style.display = 'block';
+        });
+    };
 
     // --- Aplicar um treino-base já pronto ---
 
@@ -5235,6 +5280,44 @@
       window.abrirFormularioNovoTreinoBase = function () { abrirCriarTreinoBase(); };
 
       // ---- Lista "Meus treinos-base": botão Aplicar a alunos ----
+      // 18/12 (Murilo): aplicar para todos ou por nicho = FILTRO pelos dados da ficha
+      // (sexo, faixa de idade, nível, alerta de saúde). Sem etiquetas.
+      var aaFichas = [];
+      function aaIdade(nasc) {
+        if (!nasc) { return null; }
+        var d = new Date(nasc + 'T12:00:00'); if (isNaN(d.getTime())) { return null; }
+        var h = new Date(); var i = h.getFullYear() - d.getFullYear();
+        if (h.getMonth() < d.getMonth() || (h.getMonth() === d.getMonth() && h.getDate() < d.getDate())) { i--; }
+        return i;
+      }
+      function aaTemTexto(v) {
+        if (v == null) { return false; }
+        if (Array.isArray(v)) { return v.some(aaTemTexto); }
+        if (typeof v === 'object') { return Object.keys(v).some(function (k) { return aaTemTexto(v[k]); }); }
+        var t = String(v).trim().toLowerCase(); return !!t && t !== 'nao' && t !== 'não' && t !== 'nenhum' && t !== 'nenhuma' && t !== 'false';
+      }
+      function aaAlertaSaude(f) {
+        var a = f.anamnese || {};
+        return aaTemTexto(a.lesoes) || aaTemTexto(a.restricoesMedicas) || aaTemTexto(a.doencas) || aaTemTexto(a.observacoesSaude);
+      }
+      function aaNivel(f, niveisApp) {
+        var n = (f.aluno_user_id && niveisApp[f.aluno_user_id]) || (f.anamnese && f.anamnese.nivelExperiencia) || '';
+        n = String(n).toLowerCase();
+        if (n.indexOf('inic') === 0) { return 'iniciante'; }
+        if (n.indexOf('inter') === 0) { return 'intermediario'; }
+        if (n.indexOf('avan') === 0) { return 'avancado'; }
+        return '';
+      }
+      function aaTodasAsFichas() {
+        var todas = [];
+        function pagina(n) {
+          return FichasStore.listarFichas(parceiroAtual, { pagina: n, porPagina: 1000, colunasFiltro: true }).then(function (r) {
+            var itens = r.itens || []; todas = todas.concat(itens);
+            return itens.length === 1000 && n < 10 ? pagina(n + 1) : todas;
+          });
+        }
+        return pagina(1);
+      }
       window.abrirAplicarAlunos = function (treinoBaseId) {
         var tb = (treinosBaseCache || []).filter(function (t) { return t.id === treinoBaseId; })[0];
         if (!tb || !parceiroAtual) { return; }
@@ -5243,25 +5326,59 @@
         mostrar('aplicar-alunos-view', true);
         var v = el('aplicar-alunos-view');
         v.innerHTML = '<p style="color:var(--texto-secundario);">Carregando alunos…</p>';
-        FichasStore.listarFichas(parceiroAtual, { pagina: 1, porPagina: 1000 }).then(function (r) {
-          var fichas = (r.itens || []).filter(function (f) { return !f.desvinculada_em; });
+        var niveisApp = {};
+        var pNiveis = (window.VinculoConviteStore && VinculoConviteStore.listarAlunosVinculados) ?
+          VinculoConviteStore.listarAlunosVinculados().then(function (l) { (l || []).forEach(function (a) { if (a && a.user_id) { niveisApp[a.user_id] = a.nivel; } }); }, function () {}) : Promise.resolve();
+        Promise.all([aaTodasAsFichas(), pNiveis]).then(function (res) {
+          aaFichas = (res[0] || []).filter(function (f) { return !f.desvinculada_em; }).map(function (f) {
+            return { id: f.id, nome: f.nome, sexo: f.sexo || '', idade: aaIdade(f.data_nascimento), nivel: aaNivel(f, niveisApp), alerta: aaAlertaSaude(f) };
+          });
           var html = '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 2px;">Aplicar a alunos</h2>' +
             '<p style="color:var(--texto-secundario);font-size:0.84rem;margin:0 0 12px;">Treino base: <strong>' + escaparHtmlAluno(tb.nome) + '</strong>. Cada aluno recebe uma cópia; mudar o treino base depois não muda quem já recebeu.</p>';
-          if (!fichas.length) {
+          if (!aaFichas.length) {
             html += '<p style="color:var(--texto-secundario);">Você ainda não tem alunos com ficha. Cadastre um aluno em Alunos &gt; + Novo aluno.</p>' + botaoSec('Voltar', 'mostrarTreinosBase()', 'aa-voltar');
             v.innerHTML = html; return;
           }
-          html += '<div id="aa-lista">';
-          fichas.forEach(function (f) {
-            html += '<label style="display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--card-border);cursor:pointer;"><input type="checkbox" class="aa-aluno" value="' + escaparAtributo(f.id) + '" data-nome="' + escaparAtributo(f.nome) + '"> <span>' + escaparHtmlAluno(f.nome) + '</span></label>';
-          });
-          html += '</div><p class="campo-nota" style="margin:10px 0 0;">Aluno do app que ainda não tem ficha: abra o aluno e crie a ficha para poder aplicar o treino.</p>' +
+          var sel = function (id, rotulo, ops) { return '<div class="campo" style="margin:0;min-width:140px;flex:1;"><label for="' + id + '">' + rotulo + '</label><select id="' + id + '" onchange="aaFiltrar()">' + ops.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></div>'; };
+          html += '<div id="aa-filtros" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
+            sel('aa-f-sexo', 'Sexo', [['', 'Todos'], ['masculino', 'Masculino'], ['feminino', 'Feminino']]) +
+            sel('aa-f-idade', 'Idade', [['', 'Todas'], ['0-17', 'Até 17'], ['18-29', '18 a 29'], ['30-44', '30 a 44'], ['45-59', '45 a 59'], ['60-200', '60 ou mais']]) +
+            sel('aa-f-nivel', 'Nível', [['', 'Todos'], ['iniciante', 'Iniciante'], ['intermediario', 'Intermediário'], ['avancado', 'Avançado']]) +
+            sel('aa-f-alerta', 'Saúde', [['', 'Todos'], ['com', 'Com alerta de saúde'], ['sem', 'Sem alerta']]) +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;"><strong id="aa-contagem" style="font-size:0.9rem;"></strong>' +
+            '<span style="display:flex;gap:8px;"><button type="button" onclick="aaMarcar(true)" style="background:none;border:1px solid var(--card-border);color:var(--texto);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:0.8rem;">Marcar todos</button>' +
+            '<button type="button" onclick="aaMarcar(false)" style="background:none;border:1px solid var(--card-border);color:var(--texto);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:0.8rem;">Desmarcar</button></span></div>' +
+            '<div id="aa-lista"></div><p class="campo-nota" style="margin:10px 0 0;">Aluno do app que ainda não tem ficha: abra o aluno e crie a ficha para poder aplicar o treino. Aluno com alerta de saúde: confira lesões e restrições antes de aplicar.</p>' +
             '<p id="aa-resultado" style="display:none;font-size:0.85rem;margin:12px 0 0;"></p>' +
             '<div style="display:flex;gap:10px;margin-top:14px;">' + botaoPri('Aplicar', 'aplicarAosAlunos(' + Number(treinoBaseId) + ')', 'aa-aplicar') + botaoSec('Voltar', 'mostrarTreinosBase()', 'aa-voltar') + '</div>';
           v.innerHTML = html;
+          aaFiltrar();
         }).catch(function (e) {
           v.innerHTML = '<p style="color:#c0392b;">' + mensagemSeguraErro(e) + '</p>' + botaoSec('Voltar', 'mostrarTreinosBase()', 'aa-voltar');
         });
+      };
+      window.aaFiltrar = function () {
+        var sx = (el('aa-f-sexo') || {}).value || '', id = (el('aa-f-idade') || {}).value || '', nv = (el('aa-f-nivel') || {}).value || '', al = (el('aa-f-alerta') || {}).value || '';
+        var faixa = id ? id.split('-').map(Number) : null;
+        var marcadosAntes = {};
+        Array.prototype.forEach.call(document.querySelectorAll('#aa-lista .aa-aluno'), function (c) { if (c.checked) { marcadosAntes[c.value] = true; } });
+        var lista = aaFichas.filter(function (f) {
+          if (sx && f.sexo !== sx) { return false; }
+          if (faixa && (f.idade == null || f.idade < faixa[0] || f.idade > faixa[1])) { return false; }
+          if (nv && f.nivel !== nv) { return false; }
+          if (al === 'com' && !f.alerta) { return false; }
+          if (al === 'sem' && f.alerta) { return false; }
+          return true;
+        });
+        el('aa-contagem').textContent = lista.length + (lista.length === 1 ? ' aluno no filtro' : ' alunos no filtro');
+        el('aa-lista').innerHTML = lista.map(function (f) {
+          return '<label style="display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--card-border);cursor:pointer;"><input type="checkbox" class="aa-aluno" value="' + escaparAtributo(f.id) + '" data-nome="' + escaparAtributo(f.nome) + '"' + (marcadosAntes[f.id] ? ' checked' : '') + '> <span>' + escaparHtmlAluno(f.nome) + '</span>' +
+            (f.alerta ? ' <span title="Tem lesão, doença ou restrição na ficha" style="margin-left:auto;font-size:0.72rem;font-weight:800;color:#c0392b;border:1px solid #c0392b;border-radius:999px;padding:2px 8px;">Alerta de saúde</span>' : '') + '</label>';
+        }).join('') || '<p style="color:var(--texto-secundario);font-size:0.86rem;">Nenhum aluno neste filtro.</p>';
+      };
+      window.aaMarcar = function (sim) {
+        Array.prototype.forEach.call(document.querySelectorAll('#aa-lista .aa-aluno'), function (c) { c.checked = !!sim; });
       };
 
       window.aplicarAosAlunos = function (treinoBaseId) {
