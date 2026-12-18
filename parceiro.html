@@ -1715,9 +1715,17 @@
           '<div class="dias-semana">' + templateCheckboxesDias('comAcademia') + '</div>' +
           '</div>';
       }
+      // 18/12 (igual ao app): horário de cada dia presencial e a academia onde treinam -> agenda "Começar aula".
+      // Grava em dias_treino.horarios / dias_treino.local (mesma coluna, sem banco novo).
       return '<div class="cadastro-grupo"><div class="titulo-grupo">Dias de treino</div>' +
         '<p class="campo-nota" style="margin:0 0 8px;">Dias presenciais com o personal</p>' +
         '<div class="dias-semana">' + templateCheckboxesDias('presencial') + '</div>' +
+        '<div id="af-horarios" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">' +
+        DIAS_SEMANA.map(function (d) {
+          return '<label data-afhora-dia="' + escaparAtributo(d.chave) + '" style="display:none;align-items:center;gap:6px;">Horário de ' + escaparHtmlAluno(d.rotulo) +
+            ' <input type="time" data-afhora="' + escaparAtributo(d.chave) + '"></label>';
+        }).join('') + '</div>' +
+        '<div class="campo" style="margin-top:12px;"><label for="af-local">Academia onde vocês treinam</label><input id="af-local" type="text" maxlength="80"></div>' +
         '<p class="campo-nota" style="margin:12px 0 8px;">Dias só com o app (não presenciais)</p>' +
         '<div class="dias-semana">' + templateCheckboxesDias('soapp') + '</div>' +
         '</div>';
@@ -1729,12 +1737,45 @@
       return valores;
     }
 
+    // 18/12: dias_treino carregados da ficha aberta; ao salvar, as chaves que esta tela não mostra são preservadas.
+    var diasTreinoCarregados = null;
+
+    function atualizarHorariosVisiveis() {
+      var marcados = diasMarcados('presencial');
+      document.querySelectorAll('[data-afhora-dia]').forEach(function (el) {
+        el.style.display = marcados.indexOf(el.getAttribute('data-afhora-dia')) !== -1 ? 'flex' : 'none';
+      });
+    }
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.matches && e.target.matches('input[data-afdias-grupo="presencial"]')) { atualizarHorariosVisiveis(); }
+    });
+
     function lerDiasTreinoFormulario() {
       var tipo = parceiroAtual ? parceiroAtual.tipo : 'personal';
-      if (tipo === 'academia') {
-        return { comAcademia: diasMarcados('comAcademia'), presencialComPersonal: [], soApp: [] };
+      var base = {};
+      if (diasTreinoCarregados && typeof diasTreinoCarregados === 'object') {
+        Object.keys(diasTreinoCarregados).forEach(function (k) { base[k] = diasTreinoCarregados[k]; });
       }
-      return { comAcademia: [], presencialComPersonal: diasMarcados('presencial'), soApp: diasMarcados('soapp') };
+      if (tipo === 'academia') {
+        base.comAcademia = diasMarcados('comAcademia');
+        base.presencialComPersonal = base.presencialComPersonal || [];
+        base.soApp = base.soApp || [];
+        return base;
+      }
+      var pres = diasMarcados('presencial');
+      var horarios = {};
+      pres.forEach(function (c) {
+        var el = document.querySelector('input[data-afhora="' + c + '"]');
+        var v = el && /^\d{2}:\d{2}$/.test(el.value) ? el.value : '';
+        if (v) { horarios[c] = v; }
+      });
+      var localEl = document.getElementById('af-local');
+      base.comAcademia = base.comAcademia || [];
+      base.presencialComPersonal = pres;
+      base.soApp = diasMarcados('soapp').filter(function (c) { return pres.indexOf(c) === -1; });
+      base.horarios = horarios;
+      base.local = localEl ? localEl.value.trim().slice(0, 80) : (base.local || '');
+      return base;
     }
 
     function marcarCheckboxesDias(grupo, valoresMarcados) {
@@ -1746,14 +1787,21 @@
 
     function preencherDiasTreinoFormulario(diasTreino) {
       var d = diasTreino || {};
+      diasTreinoCarregados = diasTreino && typeof diasTreino === 'object' ? diasTreino : null;
       marcarCheckboxesDias('comAcademia', d.comAcademia);
       marcarCheckboxesDias('presencial', d.presencialComPersonal);
       marcarCheckboxesDias('soapp', d.soApp);
+      var h = d.horarios && typeof d.horarios === 'object' ? d.horarios : {};
+      document.querySelectorAll('input[data-afhora]').forEach(function (el) { el.value = h[el.getAttribute('data-afhora')] || ''; });
+      var localEl = document.getElementById('af-local');
+      if (localEl) { localEl.value = typeof d.local === 'string' ? d.local : ''; }
+      atualizarHorariosVisiveis();
     }
 
     function abrirFormularioNovoAluno() {
       esconderViewsDesvinculados(); // D074
       alunoAbertoId = null;
+      diasTreinoCarregados = null;
       var view = document.getElementById('aluno-form-view');
       view.innerHTML = '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 14px;">Novo aluno</h2>' + templateFormAluno();
       document.getElementById('alunos-lista-view').style.display = 'none';
