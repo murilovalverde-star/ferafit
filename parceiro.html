@@ -716,17 +716,17 @@
   </div>
 
   <script src="assets/js/supabase.js"></script>
-  <script src="assets/js/dados-demo.js"></script>
+  <script src="assets/js/dados-demo.js?v=20261218"></script>
   <script src="assets/js/parceiros-store.js"></script>
   <script src="assets/js/encerramento-conta-store.js"></script>
   <script src="assets/js/aluno-indisponivel.js"></script>
-  <script src="assets/js/fichas-store.js"></script>
+  <script src="assets/js/fichas-store.js?v=20261218"></script>
   <script src="assets/js/treinos-store.js"></script>
   <script src="assets/js/carga-config-store.js"></script>
   <script src="assets/js/vinculo-convite-store.js"></script>
   <script src="assets/js/painel-alunos.js"></script>
   <script src="assets/js/pagamentos-store.js"></script>
-  <script src="assets/js/painel-treinos.js"></script>
+  <script src="assets/js/painel-treinos.js?v=20261218"></script>
   <script>
     // Login real (D045, item 1/6.3) — Supabase Auth, mesma sessao
     // compartilhada (sessionStorage) ja usada em admin.html (D043/D044).
@@ -2217,17 +2217,19 @@
     var catalogoTreinoPromise = null;
 
     function urlImagemCatalogoTreino(arquivo) {
+      // 18/12: capas dos exercícios que faltavam no site ficam no próprio site (assets/img/capas-43/), com "local/" no catálogo.
+      if (typeof arquivo === 'string' && arquivo.indexOf('local/') === 0) { return 'assets/img/capas-43/' + arquivo.slice(6); }
       return 'https://jgzbxouzqtwfjapnfooj.supabase.co/storage/v1/object/public/capas-43/' + arquivo;
     }
 
     function carregarCatalogoTreino() {
       if (catalogoTreinoPromise) { return catalogoTreinoPromise; }
       catalogoTreinoPromise = Promise.all([
-        fetch('assets/data/catalogo-exercicios.json').then(function (r) {
+        fetch('assets/data/catalogo-exercicios.json?v=20261218').then(function (r) {
           if (!r.ok) { throw new Error('Não consegui carregar o catálogo de exercícios.'); }
           return r.json();
         }),
-        fetch('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json').then(function (r) {
+        fetch('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261218').then(function (r) {
           if (!r.ok) { throw new Error('Não consegui carregar o mapa de exercícios do motor.'); }
           return r.json();
         }),

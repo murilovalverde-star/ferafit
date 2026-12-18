@@ -1898,5 +1898,185 @@
     "nomeOficialSite": "Tríceps testa com barra W",
     "arquivoDeCapa": "Triceps_testa_com_barra_W_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
+  },
+  {
+    "srcMotor": "Panturrilha_no_leg_press_45_unilateral",
+    "grupo": "Panturrilha",
+    "subgrupo": "Panturrilha",
+    "nomeNoMotor": "Panturrilha no leg press 45 unilateral",
+    "idCatalogoSite": "Panturrilha_no_leg_press_45_unilateral",
+    "nomeOficialSite": "Panturrilha no leg press 45 unilateral",
+    "arquivoDeCapa": "Panturrilha_no_leg_press_45_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Panturrilha_sentado_unilateral",
+    "grupo": "Panturrilha",
+    "subgrupo": "Panturrilha",
+    "nomeNoMotor": "Panturrilha sentado unilateral",
+    "idCatalogoSite": "Panturrilha_sentado_unilateral",
+    "nomeOficialSite": "Panturrilha sentado unilateral",
+    "arquivoDeCapa": "Panturrilha_sentado_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Panturrilha_em_pe_na_maquina_unilateral",
+    "grupo": "Panturrilha",
+    "subgrupo": "Panturrilha",
+    "nomeNoMotor": "Panturrilha em pé na máquina unilateral",
+    "idCatalogoSite": "Panturrilha_em_pe_na_maquina_unilateral",
+    "nomeOficialSite": "Panturrilha em pé na máquina unilateral",
+    "arquivoDeCapa": "Panturrilha_em_pe_na_maquina_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Panturrilha_no_leg_press_Horizontal_unilateral",
+    "grupo": "Panturrilha",
+    "subgrupo": "Panturrilha",
+    "nomeNoMotor": "Panturrilha no leg press Horizontal unilateral",
+    "idCatalogoSite": "Panturrilha_no_leg_press_Horizontal_unilateral",
+    "nomeOficialSite": "Panturrilha no leg press Horizontal unilateral",
+    "arquivoDeCapa": "Panturrilha_no_leg_press_Horizontal_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Panturrilha_em_pe_no_Smith_unilateral",
+    "grupo": "Panturrilha",
+    "subgrupo": "Panturrilha",
+    "nomeNoMotor": "Panturrilha em pé no Smith unilateral",
+    "idCatalogoSite": "Panturrilha_em_pe_no_Smith_unilateral",
+    "nomeOficialSite": "Panturrilha em pé no Smith unilateral",
+    "arquivoDeCapa": "Panturrilha_em_pe_no_Smith_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Panturrilha_em_pe_na_maquina_na_polia_unilateral",
+    "grupo": "Panturrilha",
+    "subgrupo": "Panturrilha",
+    "nomeNoMotor": "Panturrilha em pé na máquina na polia unilateral",
+    "idCatalogoSite": "Panturrilha_em_pe_na_maquina_na_polia_unilateral",
+    "nomeOficialSite": "Panturrilha em pé na máquina na polia unilateral",
+    "arquivoDeCapa": "Panturrilha_em_pe_na_polia_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Elevacao_de_panturrilha_em_pe_unilateral",
+    "grupo": "Panturrilha",
+    "subgrupo": "Panturrilha",
+    "nomeNoMotor": "Elevação de panturrilha em pé unilateral",
+    "idCatalogoSite": "Elevacao_de_panturrilha_em_pe_unilateral",
+    "nomeOficialSite": "Elevação de panturrilha em pé unilateral",
+    "arquivoDeCapa": "Elevacao_de_panturrilha_em_pe_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Cadeira_flexora_unilateral",
+    "grupo": "Posteriores de coxa",
+    "subgrupo": "Posteriores de coxa",
+    "nomeNoMotor": "Cadeira flexora unilateral",
+    "idCatalogoSite": "Cadeira_flexora_unilateral",
+    "nomeOficialSite": "Cadeira flexora unilateral",
+    "arquivoDeCapa": "Cadeira_flexora_sentado_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Mesa_flexora_unilateral",
+    "grupo": "Posteriores de coxa",
+    "subgrupo": "Posteriores de coxa",
+    "nomeNoMotor": "Mesa flexora unilateral",
+    "idCatalogoSite": "Mesa_flexora_unilateral",
+    "nomeOficialSite": "Mesa flexora unilateral",
+    "arquivoDeCapa": "Mesa_flexora_deitado_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Leg_press_pernas_proximas_unilateral",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Leg press pernas próximas unilateral",
+    "idCatalogoSite": "Leg_press_pernas_proximas_unilateral",
+    "nomeOficialSite": "Leg press pernas próximas unilateral",
+    "arquivoDeCapa": "Leg_press_pernas_proximas_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Cadeira_extensora_unilateral",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Cadeira extensora unilateral",
+    "idCatalogoSite": "Cadeira_extensora_unilateral",
+    "nomeOficialSite": "Cadeira extensora unilateral",
+    "arquivoDeCapa": "Cadeira_extensora_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Leg_press_45_unilateral",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Leg press 45 unilateral",
+    "idCatalogoSite": "Leg_press_45_unilateral",
+    "nomeOficialSite": "Leg press 45 unilateral",
+    "arquivoDeCapa": "Leg_press_45_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Leg_press_Horizontal_unilateral",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Leg press Horizontal unilateral",
+    "idCatalogoSite": "Leg_press_Horizontal_unilateral",
+    "nomeOficialSite": "Leg press Horizontal unilateral",
+    "arquivoDeCapa": "Leg_press_Horizontal_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Leg_press_90_unilateral",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Leg press 90 unilateral",
+    "idCatalogoSite": "Leg_press_90_unilateral",
+    "nomeOficialSite": "Leg press 90 unilateral",
+    "arquivoDeCapa": "Leg_press_90_unilateral_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Triceps_pulley_unilateral_pegador",
+    "grupo": "Tríceps",
+    "subgrupo": "Pulley — empurrando para baixo",
+    "nomeNoMotor": "Tríceps pulley unilateral (pegador)",
+    "idCatalogoSite": "Triceps_pulley_unilateral_pegador",
+    "nomeOficialSite": "Tríceps pulley unilateral (pegador)",
+    "arquivoDeCapa": "Triceps_pulley_unilateral_pegador_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Triceps_testa_com_corda",
+    "grupo": "Tríceps",
+    "subgrupo": "Testa — empurrando para frente",
+    "nomeNoMotor": "Tríceps testa com corda",
+    "idCatalogoSite": "Triceps_overhead_na_polia",
+    "nomeOficialSite": "Tríceps testa com corda na polia",
+    "arquivoDeCapa": "Triceps_overhead_na_polia_masculino43.jpeg",
+    "metodoDoMatch": "18/12: o app renomeou o src (legacy.js Triceps_overhead_na_polia -> Triceps_testa_com_corda); mesmo exercício"
+  },
+  {
+    "srcMotor": "Triceps_testa_unilateral_na_polia_pegador",
+    "grupo": "Tríceps",
+    "subgrupo": "Testa — empurrando para frente",
+    "nomeNoMotor": "Tríceps testa unilateral na polia (pegador)",
+    "idCatalogoSite": "Triceps_testa_unilateral_na_polia_pegador",
+    "nomeOficialSite": "Tríceps testa unilateral na polia (pegador)",
+    "arquivoDeCapa": "Triceps_testa_unilateral_na_polia_pegador_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Triceps_frances_unilateral_na_polia_pegador",
+    "grupo": "Tríceps",
+    "subgrupo": "Francês — empurrando para cima",
+    "nomeNoMotor": "Tríceps francês unilateral na polia (pegador)",
+    "idCatalogoSite": "Triceps_frances_unilateral_na_polia_pegador",
+    "nomeOficialSite": "Tríceps francês unilateral na polia (pegador)",
+    "arquivoDeCapa": "Triceps_frances_unilateral_na_polia_pegador_masculino43.jpeg",
+    "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
   }
 ]
