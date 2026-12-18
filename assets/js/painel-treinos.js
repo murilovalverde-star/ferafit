@@ -17,7 +17,7 @@
   P.GRUPOS = ["Peito", "Costas", "Ombros", "Bíceps", "Tríceps", "Antebraço", "Abdômen", "Oblíquos", "Lombar",
     "Trapézio", "Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha"];
 
-  // D090/D091 -- divisoes oferecidas (decisao de Murilo 18/10, iguais as da App D282): Full Body, AB, ABC, ABCDE e
+  // D090/D091 -- divisoes oferecidas (decisao de Murilo 18/10, iguais as da App D282): Full Body, AB, ABC, ABCDE, PPLUL (18/12) e
   // Legs Everyday. Nomes/descricoes/musculos = os do app (V37/src/domain/splits.js e onboarding/Divisao.js).
   // `dia` gravado: "A".."G" em todas (Legs Everyday grava A..E e mostra "Dia 1".."Dia 5").
   // Full Body e variavel: de 3 a 7 dias (`min`/`max`), cada dia com a sua lista.
@@ -48,6 +48,14 @@
              dia("C", "Treino C", "Pernas", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha"]),
              dia("D", "Treino D", "Ombros + Core", ["Ombros", "Trapézio", "Abdômen", "Oblíquos", "Lombar"]),
              dia("E", "Treino E", "Especialização", [])] },
+    // 18/12 (Murilo): PPLUL volta (sai em P-D281-2 so porque o site gravava dia A..E; grava A..E normalmente). Musculos = os do app (splits.js).
+    { id: "pplul", nome: "PPLUL", subtitulo: "Push / Pull / Legs + Superior / Inferior",
+      descricao: "Treine de Seg a Qua, descanse na Qui e volte para Superiores e Inferiores.",
+      dias: [dia("A", "Treino A", "Push", ["Peito", "Ombros", "Tríceps"]),
+             dia("B", "Treino B", "Pull", ["Costas", "Trapézio", "Bíceps", "Antebraço"]),
+             dia("C", "Treino C", "Legs", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha"]),
+             dia("D", "Treino D", "Superior", ["Peito", "Costas", "Ombros", "Trapézio", "Bíceps", "Tríceps", "Antebraço"]),
+             dia("E", "Treino E", "Inferior", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha", "Abdômen", "Oblíquos", "Lombar"])] },
     { id: "legs_everyday", nome: "Legs Everyday", subtitulo: "5 dias seguidos, pernas todo dia",
       descricao: "Para quem tem foco e quer treinar pernas todos os dias.",
       nota: "São 5 dias corridos, com pernas em todos eles (mais um pouco de core e superiores). No app, o primeiro e o último exercício de cada dia são de perna.",
@@ -68,19 +76,8 @@
   var LEGADO_NOME_PARA_ID = { "upper_lower": "ab", "AB": "ab", "ABC": "abc", "ABCD": "abcd", "ABCDE": "abcde" };
 
   // Aceita o id ("abc", "legs_everyday"...) ou o nome antigo ("ABC").
-  // 18/12 (Murilo) -- "Fera base" usa as 6 divisoes do app. O PPLUL so existe no Fera base (nao aparece em
-  // "Criar treino base" nem no Personalizado, igual ao app). Musculos = os do app (V37/src/domain/splits.js, pplul).
-  P.DIVISOES_SO_FERA_BASE = [
-    { id: "pplul", nome: "PPLUL", subtitulo: "Push / Pull / Legs + Superior / Inferior",
-      descricao: "Treine de Seg a Qua, descanse na Qui e volte para Superiores e Inferiores.",
-      dias: [dia("A", "Treino A", "Push", ["Peito", "Ombros", "Tríceps"]),
-             dia("B", "Treino B", "Pull", ["Costas", "Trapézio", "Bíceps", "Antebraço"]),
-             dia("C", "Treino C", "Legs", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha"]),
-             dia("D", "Treino D", "Superior", ["Peito", "Costas", "Ombros", "Trapézio", "Bíceps", "Tríceps", "Antebraço"]),
-             dia("E", "Treino E", "Inferior", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha", "Abdômen", "Oblíquos", "Lombar"])] }
-  ];
   P.divisaoPorId = function (id) {
-    var todas = P.DIVISOES.concat(P.DIVISOES_SO_FERA_BASE, P.DIVISOES_LEGADO);
+    var todas = P.DIVISOES.concat(P.DIVISOES_LEGADO);
     var alvo = LEGADO_NOME_PARA_ID[id] || id;
     for (var i = 0; i < todas.length; i++) { if (todas[i].id === alvo) { return todas[i]; } }
     return null;
