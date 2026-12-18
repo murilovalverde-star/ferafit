@@ -456,9 +456,9 @@
               <button type="button" data-sub="novo" class="botao-primario" onclick="irParaSubAlunos('novo')" style="width:auto;padding:8px 16px;border:none;cursor:pointer;font-family:inherit;margin-left:auto;">+ Novo aluno</button>
             </div>
             <div id="psub-treinos" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+              <button type="button" data-sub="fera" onclick="irParaSubTreinos('fera')">Fera Básico</button>
               <button type="button" data-sub="lista" onclick="irParaSubTreinos('lista')">Meus treinos-base</button>
               <button type="button" data-sub="criar" onclick="irParaSubTreinos('criar')">Criar treino base</button>
-              <button type="button" data-sub="fera" onclick="irParaSubTreinos('fera')">Fera base</button>
               <button type="button" data-sub="aparelhos" id="btn-aparelhos-carga" onclick="irParaSubTreinos('aparelhos')">Aparelhos e carga</button>
             </div>
 <div id="minha-conta-real" style="display:none;max-width:560px;margin:0 auto 24px;text-align:left;">
@@ -2030,7 +2030,7 @@
       html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">';
       html += '<button type="button" onclick="abrirSeletorAplicarBase()" style="background:none;border:1px solid var(--card-border);color:var(--texto);border-radius:8px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:0.82rem;">Escolher treino</button>';
       html += '<button type="button" onclick="abrirMontadorTreinoPersonalizado()" style="background:none;border:1px solid var(--card-border);color:var(--texto);border-radius:8px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:0.82rem;">Montar/editar personalizado</button>';
-      html += '<button type="button" onclick="usarTreinoDoFeraClicado()" style="background:none;border:1px solid var(--card-border);color:var(--texto);border-radius:8px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:0.82rem;">Treino do Fera (segue o app)</button>';
+      html += '<button type="button" onclick="usarTreinoDoFeraClicado()" style="background:none;border:1px solid var(--card-border);color:var(--texto);border-radius:8px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:0.82rem;">Fera Clássico (segue o app)</button>';
       html += '</div>';
       html += '<div id="treino-form" style="display:none;margin-top:12px;"></div>';
       }
@@ -2886,12 +2886,12 @@
       var modo = ficha.treino_modo || 'nenhum';
       if (modo === 'nenhum' || exercicios.length === 0) {
         // 18/12 (Murilo): ficha sem lista = Treino do Fera, o aluno segue o app ao vivo.
-        container.innerHTML = '<p style="color:var(--texto-secundario);"><strong style="color:var(--texto);">Treino do Fera</strong>: o aluno segue o app, que monta cada treino na hora.</p>' + htmlValidadeTreino(ficha);
+        container.innerHTML = '<p style="color:var(--texto-secundario);"><strong style="color:var(--texto);">Fera Clássico</strong>: o aluno segue o app, que monta cada treino na hora.</p>' + htmlValidadeTreino(ficha);
         return;
       }
       var cfgTipo = ficha.treino_config && ficha.treino_config.tipoTreino;
       var validadeHtml = htmlValidadeTreino(ficha);
-      var tituloModo = modo === 'base' ? 'Treino-base aplicado' : (cfgTipo === 'fera_base' ? 'Fera base' : 'Treino personalizado');
+      var tituloModo = modo === 'base' ? 'Treino-base aplicado' : (cfgTipo === 'fera_base' ? 'Fera Básico' : 'Treino personalizado');
       var html = '<p style="margin:0 0 8px;"><strong>' + escaparHtmlAluno(tituloModo) + '</strong> — ' +
         exercicios.length + (exercicios.length === 1 ? ' exercício' : ' exercícios') + '</p>';
       exercicios.forEach(function (item) {
@@ -3014,7 +3014,7 @@
 
     // 18/12 (Murilo) -- "Treino do Fera": tira a lista da ficha e o aluno passa a seguir o app ao vivo.
     function usarTreinoDoFeraClicado() {
-      if (!window.confirm('Treino do Fera: o treino salvo deste aluno sai e ele passa a seguir o app, que monta cada treino na hora. Confirmar?')) { return; }
+      if (!window.confirm('Fera Clássico: o treino salvo deste aluno sai e ele passa a seguir o app, que monta cada treino na hora. Confirmar?')) { return; }
       FichasStore.usarTreinoDoFera(alunoAbertoId).then(function () {
         return FichasStore.buscarFicha(alunoAbertoId);
       }).then(function (ficha) {
@@ -5023,7 +5023,7 @@
       function erroWz() { return '<p id="wz-erro" style="display:none;color:#c0392b;font-size:0.85rem;margin:12px 0 0;"></p>'; }
       function mostrarErroWz(msg) { var e = el('wz-erro'); if (e) { e.textContent = msg; e.style.display = 'block'; } }
       function cabecalhoWz(passo, total) {
-        var t = wz.fichaAlvo ? 'Fera base para ' + wz.fichaAlvoNome : (wz.editId ? 'Editar treino base' : 'Criar treino base');
+        var t = wz.fichaAlvo ? 'Fera Básico para ' + wz.fichaAlvoNome : (wz.editId ? 'Editar treino base' : 'Criar treino base');
         return '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 2px;">' + escaparHtmlAluno(t) + '</h2>' +
           '<p id="wz-passo" style="color:var(--texto-secundario);font-size:0.8rem;margin:0 0 14px;">Passo ' + passo + ' de ' + total + '</p>';
       }
@@ -5053,7 +5053,7 @@
         if (!wz.editId) {
           html += '<p class="campo-nota" style="margin:0 0 6px;">Como você quer montar?</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">' +
             cartaoEscolha('wz-caminho-meu', 'Meu treino', 'Você escolhe os músculos e os exercícios de cada dia.', p.caminho === 'meu', false) +
-            cartaoEscolha('wz-caminho-fera', 'Fera base', 'O Fera monta para um aluno: 60 min, 3 séries, 90 s, 7 exercícios. Use "Fera base" no menu.', false, true) +
+            cartaoEscolha('wz-caminho-fera', 'Fera Básico', 'O Fera monta para um aluno: 60 min, 3 séries, 90 s, 7 exercícios. Use "Fera Básico" no menu.', false, true) +
             '</div>';
         }
         html += '<p class="campo-nota" style="margin:0 0 6px;">Divisão (as mesmas do app)</p><div id="wz-divisoes" class="wz-grade-divisoes">';
@@ -5079,7 +5079,7 @@
           b.addEventListener('click', function () { wzEscolherDivisao(b.getAttribute('data-div')); });
         });
         var fera = el('wz-caminho-fera');
-        if (fera) { fera.addEventListener('click', function () { mostrarErroWz('O Treino do Fera é montado para um aluno específico: use "Vincular Treino Fera", no menu Treinos.'); }); }
+        if (fera) { fera.addEventListener('click', function () { mostrarErroWz('O Fera Básico é montado para um aluno específico: use "Fera Básico", no menu Treinos.'); }); }
         var meu = el('wz-caminho-meu');
         if (meu) { meu.addEventListener('click', function () { p.caminho = 'meu'; }); }
       }
@@ -5423,14 +5423,14 @@
         mostrar('vincular-fera-view', true);
         var v = el('vincular-fera-view');
         var divs = [['full_body', 'Full Body'], ['ab', 'AB'], ['abc', 'ABC'], ['abcde', 'ABCDE'], ['pplul', 'PPLUL'], ['legs_everyday', 'Legs Everyday']];
-        var html = '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 6px;">Fera base</h2>' +
+        var html = '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 6px;">Fera Básico</h2>' +
           '<p style="color:var(--texto-secundario);font-size:0.86rem;margin:0 0 14px;">Treino fixo do app: 60 min, 3 séries, 90 s de descanso e 7 exercícios por treino. O Fera monta e você ajusta antes de salvar.</p>' +
           '<div class="campo" style="max-width:360px;"><label for="fera-aluno">Aluno</label><select id="fera-aluno"><option value="">Carregando…</option></select></div>' +
           '<div class="campo" style="max-width:360px;"><label for="fera-sexo">Sexo do aluno</label><select id="fera-sexo"><option value="">Escolha</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option></select></div>' +
           '<div class="campo" style="max-width:360px;"><label for="fera-divisao">Divisão</label><select id="fera-divisao"><option value="">Escolha</option>' +
           divs.map(function (d) { return '<option value="' + d[0] + '">' + d[1] + '</option>'; }).join('') + '</select></div>' +
           '<p id="fera-erro" style="display:none;color:#c0392b;font-size:0.85rem;margin:8px 0 0;"></p>' +
-          '<div style="margin-top:12px;"><button type="button" id="fera-gerar" class="botao-primario" style="width:auto;padding:10px 22px;border:none;cursor:pointer;font-family:inherit;">Gerar Fera base</button></div>';
+          '<div style="margin-top:12px;"><button type="button" id="fera-gerar" class="botao-primario" style="width:auto;padding:10px 22px;border:none;cursor:pointer;font-family:inherit;">Gerar Fera Básico</button></div>';
         v.innerHTML = html;
         FichasStore.listarFichas(parceiroAtual, { pagina: 1, porPagina: 1000 }).then(function (r) {
           var fichas = (r.itens || []).filter(function (f) { return !f.desvinculada_em; });
@@ -5468,12 +5468,12 @@
           if (!nivel) { throw erroAmigavel('Indisponível: este aluno ainda não entrou no app, então o Fera não tem o nível dele. Use o Personalizado.'); }
           return carregarMotorFeraSite().then(function (motor) { return motor.gerarFeraBase({ nivel: nivel, genero: sexo, divisaoId: divisao }); });
         }).then(function (resp) {
-          var plano = resp ? PT.respostaDoMotorParaPlano('Fera base - ' + ficha.nome, resp) : null;
-          if (!plano) { throw erroAmigavel('Não consegui montar o Fera base agora. Use o Personalizado para montar você mesmo.'); }
-          botao.disabled = false; botao.textContent = 'Gerar Fera base';
+          var plano = resp ? PT.respostaDoMotorParaPlano('Fera Básico - ' + ficha.nome, resp) : null;
+          if (!plano) { throw erroAmigavel('Não consegui montar o Fera Básico agora. Use o Personalizado para montar você mesmo.'); }
+          botao.disabled = false; botao.textContent = 'Gerar Fera Básico';
           abrirCriarTreinoBase(plano, null, { fichaAlvo: id, fichaAlvoNome: ficha.nome, sub: 'fera', tipoTreino: 'fera_base' });
         }).catch(function (e) {
-          botao.disabled = false; botao.textContent = 'Gerar Fera base';
+          botao.disabled = false; botao.textContent = 'Gerar Fera Básico';
           if (tratarAlunoIndisponivel(e)) { return; }
           falha(e && e.amigavel ? e.message : mensagemSeguraErro(e));
         });
