@@ -106,7 +106,7 @@
 },
 {
 "id":"Agachamento_Sumo_na_Maquina",
-"nome":"Agachamento Sumô na Máquina",
+"nome":"Agachamento sumo na máquina",
 "grupo":"Adutores",
 "subgrupo":"Adutores",
 "arquivo":"Agachamento_Sumo_na_Maquina_masculino43.jpeg"
@@ -148,7 +148,7 @@
 },
 {
 "id":"Flexao_do_punho",
-"nome":"Flexao do punho",
+"nome":"Flexão do punho",
 "grupo":"Antebraço",
 "subgrupo":"Antebraço",
 "arquivo":"Flexao_do_punho_masculino43.jpeg"
@@ -162,7 +162,7 @@
 },
 {
 "id":"Flexao_do_punho_com_barra_reta",
-"nome":"Flexao do punho com barra reta",
+"nome":"Flexão do punho com barra reta",
 "grupo":"Antebraço",
 "subgrupo":"Antebraço",
 "arquivo":"Flexao_do_punho_com_barra_reta_masculino43.jpeg"
@@ -582,14 +582,14 @@
 },
 {
 "id":"Torcao_russa",
-"nome":"Torcao russa",
+"nome":"Torção russa",
 "grupo":"Oblíquos",
 "subgrupo":"Oblíquos",
 "arquivo":"Torcao_russa_masculino43.jpeg"
 },
 {
 "id":"Elevacao_lateral_unilateral_apoiado",
-"nome":"Elevacao lateral unilateral apoiado em banco inclinado",
+"nome":"Elevação lateral unilateral apoiado em banco inclinado",
 "grupo":"Ombros",
 "subgrupo":"Lateral",
 "arquivo":"Elevacao_lateral_unilateral_apoiado_masculino43.jpeg"
@@ -645,28 +645,28 @@
 },
 {
 "id":"Rotacao_externa_de_ombro",
-"nome":"Rotacao externa de ombro",
+"nome":"Rotação externa de ombro",
 "grupo":"Ombros",
 "subgrupo":"Manguito rotador",
 "arquivo":"Rotacao_externa_de_ombro_masculino43.jpeg"
 },
 {
 "id":"Rotacao_externa_de_ombro_na_Polia",
-"nome":"Rotacao externa de ombro na Polia",
+"nome":"Rotação externa de ombro na polia",
 "grupo":"Ombros",
 "subgrupo":"Manguito rotador",
 "arquivo":"Rotacao_externa_de_ombro_na_Polia_masculino43.jpeg"
 },
 {
 "id":"Rotacao_interna_de_ombro",
-"nome":"Rotacao interna de ombro",
+"nome":"Rotação interna de ombro",
 "grupo":"Ombros",
 "subgrupo":"Manguito rotador",
 "arquivo":"Rotacao_interna_de_ombro_masculino43.jpeg"
 },
 {
 "id":"Rotacao_interna_de_ombro_na_Polia",
-"nome":"Rotacao interna de ombro na Polia",
+"nome":"Rotação interna de ombro na polia",
 "grupo":"Ombros",
 "subgrupo":"Manguito rotador",
 "arquivo":"Rotacao_interna_de_ombro_na_Polia_masculino43.jpeg"
@@ -764,7 +764,7 @@
 },
 {
 "id":"Elevacao_de_panturrilha_em_pe",
-"nome":"Elevacao de panturrilha em pe",
+"nome":"Elevação de panturrilha em pé",
 "grupo":"Panturrilha",
 "subgrupo":"Panturrilha",
 "arquivo":"Elevacao_de_panturrilha_em_pe_masculino43.jpeg"
@@ -1065,7 +1065,7 @@
 },
 {
 "id":"Agachamento_bulgaro",
-"nome":"Agachamento bulgaro",
+"nome":"Agachamento búlgaro",
 "grupo":"Quadríceps",
 "subgrupo":"Quadríceps",
 "arquivo":"Agachamento_bulgaro_masculino43.jpeg"
@@ -1156,7 +1156,7 @@
 },
 {
 "id":"Elevacao_em_Y_Y_raise",
-"nome":"Elevacao em Y (Y-raise)",
+"nome":"Elevação em Y (Y-raise)",
 "grupo":"Trapézio",
 "subgrupo":"Trapézio",
 "arquivo":"Elevacao_em_Y_Y_raise_masculino43.jpeg"
