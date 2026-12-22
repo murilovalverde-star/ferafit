@@ -17,7 +17,7 @@
   P.GRUPOS = ["Peito", "Costas", "Ombros", "Bíceps", "Tríceps", "Antebraço", "Abdômen", "Oblíquos", "Lombar",
     "Trapézio", "Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha"];
 
-  // D090/D091 -- divisoes oferecidas (decisao de Murilo 18/10, iguais as da App D282): Full Body, AB, ABC, ABCDE e
+  // D090/D091 -- divisoes oferecidas (decisao de Murilo 18/10, iguais as da App D282): Full Body, AB, ABC, ABCDE, PPLUL (18/12) e
   // Legs Everyday. Nomes/descricoes/musculos = os do app (V37/src/domain/splits.js e onboarding/Divisao.js).
   // `dia` gravado: "A".."G" em todas (Legs Everyday grava A..E e mostra "Dia 1".."Dia 5").
   // Full Body e variavel: de 3 a 7 dias (`min`/`max`), cada dia com a sua lista.
@@ -48,6 +48,14 @@
              dia("C", "Treino C", "Pernas", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha"]),
              dia("D", "Treino D", "Ombros + Core", ["Ombros", "Trapézio", "Abdômen", "Oblíquos", "Lombar"]),
              dia("E", "Treino E", "Especialização", [])] },
+    // 18/12 (Murilo): PPLUL volta (sai em P-D281-2 so porque o site gravava dia A..E; grava A..E normalmente). Musculos = os do app (splits.js).
+    { id: "pplul", nome: "PPLUL", subtitulo: "Push / Pull / Legs + Superior / Inferior",
+      descricao: "Treine de Seg a Qua, descanse na Qui e volte para Superiores e Inferiores.",
+      dias: [dia("A", "Treino A", "Push", ["Peito", "Ombros", "Tríceps"]),
+             dia("B", "Treino B", "Pull", ["Costas", "Trapézio", "Bíceps", "Antebraço"]),
+             dia("C", "Treino C", "Legs", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha"]),
+             dia("D", "Treino D", "Superior", ["Peito", "Costas", "Ombros", "Trapézio", "Bíceps", "Tríceps", "Antebraço"]),
+             dia("E", "Treino E", "Inferior", ["Quadríceps", "Posteriores de coxa", "Glúteos", "Adutores", "Panturrilha", "Abdômen", "Oblíquos", "Lombar"])] },
     { id: "legs_everyday", nome: "Legs Everyday", subtitulo: "5 dias seguidos, pernas todo dia",
       descricao: "Para quem tem foco e quer treinar pernas todos os dias.",
       nota: "São 5 dias corridos, com pernas em todos eles (mais um pouco de core e superiores). No app, o primeiro e o último exercício de cada dia são de perna.",
@@ -193,13 +201,14 @@
   };
 
   // Liga/desliga um exercicio no dia. Devolve "limite" quando passa do maximo por dia.
-  P.alternarExercicio = function (dia, ex, mapaSrc) {
+  // `limite` opcional (22/12): o painel do personal usa o limite do tipo de treino, como o app; sem ele, MAX_EXERCICIOS_POR_DIA.
+  P.alternarExercicio = function (dia, ex, mapaSrc, limite) {
     var src = mapaSrc && mapaSrc[ex.id];
     if (!src) { return "indisponivel"; }
     for (var i = 0; i < dia.exercicios.length; i++) {
       if (dia.exercicios[i].src === src) { dia.exercicios.splice(i, 1); return "removido"; }
     }
-    if (dia.exercicios.length >= P.MAX_EXERCICIOS_POR_DIA) { return "limite"; }
+    if (dia.exercicios.length >= (limite || P.MAX_EXERCICIOS_POR_DIA)) { return "limite"; }
     dia.exercicios.push(P.itemDoCatalogo(ex, mapaSrc, dia.letra));
     return "adicionado";
   };

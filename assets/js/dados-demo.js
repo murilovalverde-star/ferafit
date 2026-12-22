@@ -59,13 +59,15 @@
   var BUCKET = "capas-43";
   var CHAVE_LOCALSTORAGE = "ferafit_demo_v2";
   var CHAVE_LOCALSTORAGE_V1 = "ferafit_demo_v1";
-  var CATALOGO_URL = "assets/data/catalogo-exercicios.json";
+  var CATALOGO_URL = "assets/data/catalogo-exercicios.json?v=20261222";
   var MAX_TREINOS_BASE = 20;
 
   var catalogoCache = null;
   var catalogoPromise = null;
 
   function urlDaImagem(arquivo) {
+    // 18/12: capas dos exercícios que faltavam no site ficam no próprio site (assets/img/capas-43/), com "local/" no catálogo.
+    if (typeof arquivo === "string" && arquivo.indexOf("local/") === 0) { return "assets/img/capas-43/" + arquivo.slice(6); }
     return SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + arquivo;
   }
 
