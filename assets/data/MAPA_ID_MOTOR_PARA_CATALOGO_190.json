@@ -155,7 +155,7 @@
     "subgrupo": "Adutores",
     "nomeNoMotor": "Agachamento Terra Sumô",
     "idCatalogoSite": "Agachamento_terra_sumo",
-    "nomeOficialSite": "Agachamento Terra Sumô",
+    "nomeOficialSite": "Levantamento terra sumô com barra",
     "arquivoDeCapa": "Agachamento_terra_sumo_masculino43.jpeg",
     "metodoDoMatch": "grupo+subgrupo+nome (normalizado) batem, id/src diferentes"
   },
@@ -225,7 +225,7 @@
     "subgrupo": "Antebraço",
     "nomeNoMotor": "Flexão do punho com barra W",
     "idCatalogoSite": "Flexao_do_punho_com_barra_W",
-    "nomeOficialSite": "Flexao do punho com barra",
+    "nomeOficialSite": "Flexão do punho com barra W",
     "arquivoDeCapa": "Flexao_do_punho_com_barra_W_masculino43.jpeg",
     "metodoDoMatch": "por eliminação: único motor sem par e único site sem par no mesmo grupo/subgrupo"
   },
@@ -525,7 +525,7 @@
     "subgrupo": "Remada",
     "nomeNoMotor": "Remada alta ajoelhado na polia",
     "idCatalogoSite": "Remada_alta_ajoelhado_na_polia_unilateral",
-    "nomeOficialSite": "Remada alta ajoelhado na polia",
+    "nomeOficialSite": "Puxada unilateral ajoelhado na polia",
     "arquivoDeCapa": "Remada_alta_ajoelhado_na_polia_unilateral_masculino43.jpeg",
     "metodoDoMatch": "grupo+subgrupo+nome (normalizado) batem, id/src diferentes"
   },
@@ -1885,7 +1885,7 @@
     "subgrupo": "Testa — empurrando para frente",
     "nomeNoMotor": "Tríceps testa com corda na polia",
     "idCatalogoSite": "Triceps_overhead_na_polia",
-    "nomeOficialSite": "Tríceps testa com corda na polia",
+    "nomeOficialSite": "Tríceps testa com corda",
     "arquivoDeCapa": "Triceps_overhead_na_polia_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -2055,7 +2055,7 @@
     "subgrupo": "Testa — empurrando para frente",
     "nomeNoMotor": "Tríceps testa com corda",
     "idCatalogoSite": "Triceps_overhead_na_polia",
-    "nomeOficialSite": "Tríceps testa com corda na polia",
+    "nomeOficialSite": "Tríceps testa com corda",
     "arquivoDeCapa": "Triceps_overhead_na_polia_masculino43.jpeg",
     "metodoDoMatch": "18/12: o app renomeou o src (legacy.js Triceps_overhead_na_polia -> Triceps_testa_com_corda); mesmo exercício"
   },

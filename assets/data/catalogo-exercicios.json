@@ -113,7 +113,7 @@
 },
 {
 "id":"Agachamento_terra_sumo",
-"nome":"Agachamento Terra Sumô",
+"nome":"Levantamento terra sumô com barra",
 "grupo":"Adutores",
 "subgrupo":"Adutores",
 "arquivo":"Agachamento_terra_sumo_masculino43.jpeg"
@@ -155,7 +155,7 @@
 },
 {
 "id":"Flexao_do_punho_com_barra_W",
-"nome":"Flexao do punho com barra",
+"nome":"Flexão do punho com barra W",
 "grupo":"Antebraço",
 "subgrupo":"Antebraço",
 "arquivo":"Flexao_do_punho_com_barra_W_masculino43.jpeg"
@@ -372,7 +372,7 @@
 },
 {
 "id":"Remada_alta_ajoelhado_na_polia_unilateral",
-"nome":"Remada alta ajoelhado na polia",
+"nome":"Puxada unilateral ajoelhado na polia",
 "grupo":"Costas",
 "subgrupo":"Remada",
 "arquivo":"Remada_alta_ajoelhado_na_polia_unilateral_masculino43.jpeg"
@@ -1310,7 +1310,7 @@
 },
 {
 "id":"Triceps_overhead_na_polia",
-"nome":"Tríceps testa com corda na polia",
+"nome":"Tríceps testa com corda",
 "grupo":"Tríceps",
 "subgrupo":"Testa — empurrando para frente",
 "arquivo":"Triceps_overhead_na_polia_masculino43.jpeg"
