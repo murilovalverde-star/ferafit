@@ -12,8 +12,8 @@
        Versão baixada: @supabase/supabase-js@2.116.0 (dist/umd/supabase.js). Para atualizar, baixar de novo
        de https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.X.X e substituir este arquivo. -->
   <script src="assets/js/supabase.js"></script>
-  <script src="assets/js/dados-demo.js"></script>
-  <script src="assets/js/parceiros-store.js"></script>
+  <script src="assets/js/dados-demo.js?v=20261222"></script>
+  <script src="assets/js/parceiros-store.js?v=20261222a"></script>
   <script src="assets/js/feedback-store.js"></script>
 </head>
 <body>
@@ -1098,7 +1098,7 @@
     // ---------------------------------------------------------
     function carregarMapaNomesExerciciosNumeros() {
       if (_mapaNomePorSrcMotorNumerosPromise) { return _mapaNomePorSrcMotorNumerosPromise; }
-      _mapaNomePorSrcMotorNumerosPromise = fetch('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json')
+      _mapaNomePorSrcMotorNumerosPromise = fetch('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261222')
         .then(function (r) { if (!r.ok) { throw new Error('mapa'); } return r.json(); })
         .then(function (lista) {
           _mapaNomePorSrcMotorNumeros = {};

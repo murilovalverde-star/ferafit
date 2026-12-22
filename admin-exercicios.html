@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="assets/js/supabase.js"></script>
-  <script src="assets/js/admin-comum.js"></script>
+  <script src="assets/js/admin-comum.js?v=20261222a"></script>
   <style>
     .ex-wrap{max-width:860px;margin:0 auto;padding:16px}
     .ex-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
@@ -326,7 +326,7 @@
       return Promise.all([
         cli().rpc('catalogo_listar_admin'),
         // Nomes que já existem no app: a lista do site tem os mesmos exercícios.
-        doApp || fetch('assets/data/catalogo-exercicios.json').then(function (r) { return r.json(); }).then(function (j) { doApp = {}; j.forEach(function (e) { doApp[gerarSrc(e.nome)] = true; }); })
+        doApp || fetch('assets/data/catalogo-exercicios.json?v=20261222').then(function (r) { return r.json(); }).then(function (j) { doApp = {}; j.forEach(function (e) { doApp[gerarSrc(e.nome)] = true; }); })
       ]).then(function (r) {
         if (r[0].error || !r[0].data) throw new Error();
         lista = r[0].data.exercicios; desenharLista(); return true;

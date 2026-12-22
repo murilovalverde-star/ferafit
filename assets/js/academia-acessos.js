@@ -100,7 +100,7 @@
   // ---- catálogo de exercícios
   A.catalogo = function () {
     if (!catalogo) {
-      catalogo = Promise.all(["/assets/data/catalogo-exercicios.json", "/assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json"].map(function (u) {
+      catalogo = Promise.all(["/assets/data/catalogo-exercicios.json?v=20261222", "/assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261222"].map(function (u) {
         return fetch(u).then(function (r) { if (!r.ok) { throw new Error("Não deu para carregar o catálogo de exercícios."); } return r.json(); });
       })).then(function (r) {
         var porId = {}, src = {}; r[1].forEach(function (m) { porId[m.idCatalogoSite] = m.srcMotor; });

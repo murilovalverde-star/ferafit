@@ -59,7 +59,7 @@
   var BUCKET = "capas-43";
   var CHAVE_LOCALSTORAGE = "ferafit_demo_v2";
   var CHAVE_LOCALSTORAGE_V1 = "ferafit_demo_v1";
-  var CATALOGO_URL = "assets/data/catalogo-exercicios.json";
+  var CATALOGO_URL = "assets/data/catalogo-exercicios.json?v=20261222";
   var MAX_TREINOS_BASE = 20;
 
   var catalogoCache = null;
