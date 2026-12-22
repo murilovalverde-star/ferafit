@@ -39,7 +39,7 @@
 .aa-pessoa { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--card-border); flex-wrap:wrap; }
 .aa-pessoa > div:nth-child(2) { flex:1; min-width:180px; font-size:0.92rem; }
 .aa-pessoa small { display:block; color:var(--texto-secundario); overflow-wrap:anywhere; }
-@media print { body.aa-imprimindo > *:not(#aa-papel) { display:none !important; } #aa-papel { color:#000; background:#fff; font:12pt/1.5 Georgia,serif; white-space:pre-line; padding:0; } body.aa-imprimindo { background:#fff; } }
+@media print { body.aa-imprimindo > *:not(#aa-papel) { display:none !important; } #aa-papel { color:#000; background:#fff; font:10.5pt/1.35 Georgia,serif; white-space:pre-line; padding:0; } body.aa-imprimindo { background:#fff; } }
 @media screen { #aa-papel { display:none; } }
 .aa-previa { display:block; max-width:320px; width:100%; border-radius:12px; margin-bottom:10px; }
 .aa-previa[hidden] { display:none; }
