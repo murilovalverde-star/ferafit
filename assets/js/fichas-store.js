@@ -120,7 +120,7 @@
   // atualizarFicha() nunca manda a versão (A117); nenhuma das duas usa
   // o que vier (ou não vier) da tela, pelo mesmo motivo
   // que a Site nunca confia no cliente para a data da declaração.
-  var VERSAO_TERMO_PARCEIRO_ATUAL = "termo_parceiro_v1_1"; // D086: Termo v1.1
+  var VERSAO_TERMO_PARCEIRO_ATUAL = "termo_parceiro_v1_2"; // Termo v1.2: igual a termo_parceiro_versao em parametros_guarda (112)
 
   var MENSAGEM_CONSENTIMENTO_OBRIGATORIO =
     "Marque a declaração de que você tem o consentimento do aluno para registrar os dados de saúde (anamnese) -- sem isso, a ficha não é salva (exigência do banco, migration 029).";

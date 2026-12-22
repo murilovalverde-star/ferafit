@@ -388,7 +388,7 @@
       r.appendChild(el("div", { classe: "aa-quadro" }, [el("p", { texto: texto })]));
       r.appendChild(el("div", { classe: "aa-acoes" }, [botao("Imprimir para assinar", function () {
         var p = document.getElementById("aa-papel") || document.body.appendChild(el("div", { id: "aa-papel" }));
-        p.textContent = texto + "\n\nNome do aluno: ______________________________________________\n\nData: ____/____/________\n\nAssinatura: ______________________________________________";
+        p.textContent = texto;
         document.body.classList.add("aa-imprimindo"); global.print(); document.body.classList.remove("aa-imprimindo");
       })]));
       var c = campo("Data em que o aluno assinou", { type: "date", max: hoje() }), id = "aa-c" + (++serie), m = el("input", { type: "checkbox", id: id }); c.style.marginTop = "20px"; r.appendChild(c);
