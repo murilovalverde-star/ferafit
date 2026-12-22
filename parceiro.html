@@ -725,17 +725,17 @@
   </div>
 
   <script src="assets/js/supabase.js"></script>
-  <script src="assets/js/dados-demo.js?v=20261218"></script>
-  <script src="assets/js/parceiros-store.js"></script>
+  <script src="assets/js/dados-demo.js?v=20261222"></script>
+  <script src="assets/js/parceiros-store.js?v=20261222"></script>
   <script src="assets/js/encerramento-conta-store.js"></script>
   <script src="assets/js/aluno-indisponivel.js"></script>
-  <script src="assets/js/fichas-store.js?v=20261218"></script>
+  <script src="assets/js/fichas-store.js?v=20261222"></script>
   <script src="assets/js/treinos-store.js"></script>
   <script src="assets/js/carga-config-store.js"></script>
   <script src="assets/js/vinculo-convite-store.js"></script>
   <script src="assets/js/painel-alunos.js"></script>
   <script src="assets/js/pagamentos-store.js"></script>
-  <script src="assets/js/painel-treinos.js?v=20261218"></script>
+  <script src="assets/js/painel-treinos.js?v=20261222"></script>
   <script src="assets/js/personal-extra.js?v=20261222"></script>
   <script src="assets/js/timer-aula.js?v=20261222"></script>
   <script src="assets/js/treino-biblioteca.js?v=20261222"></script>
@@ -2300,11 +2300,11 @@
     function carregarCatalogoTreino() {
       if (catalogoTreinoPromise) { return catalogoTreinoPromise; }
       catalogoTreinoPromise = Promise.all([
-        fetch('assets/data/catalogo-exercicios.json?v=20261218').then(function (r) {
+        fetch('assets/data/catalogo-exercicios.json?v=20261222').then(function (r) {
           if (!r.ok) { throw new Error('Não consegui carregar o catálogo de exercícios.'); }
           return r.json();
         }),
-        fetch('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261218').then(function (r) {
+        fetch('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261222').then(function (r) {
           if (!r.ok) { throw new Error('Não consegui carregar o mapa de exercícios do motor.'); }
           return r.json();
         }),
@@ -5723,7 +5723,7 @@
       // nas 6 divisões do app. Escolhe o aluno, o sexo e a divisão; o motor do APP (assets/js/motor-fera-site.js, gerado de
       // V37/src/domain/treinoDoFera.js gerarFeraBase -- nada de regra inventada aqui) monta e o personal ajusta antes de salvar.
       // Igual ao app: precisa do nível do aluno, então só para quem já entrou no app.
-      var MOTOR_FERA_SITE_URL = 'assets/js/motor-fera-site.js?v=20261218';
+      var MOTOR_FERA_SITE_URL = 'assets/js/motor-fera-site.js?v=20261222';
       function erroAmigavel(t) { var e = new Error(t); e.amigavel = true; return e; }
       function carregarMotorFeraSite() {
         if (window.MotorFeraSite) { return Promise.resolve(window.MotorFeraSite); }
