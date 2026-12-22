@@ -179,12 +179,13 @@
       if (edita) { r.appendChild(quadroSaude(r, ctx, fichaId, t.saude, refazer)); }
       if (edita && t.esperando_aprovacao) { r.appendChild(quadroEspera(ctx, fichaId, t.esperando_aprovacao, cat, refazer)); }
       var q = el("section", { classe: "aa-quadro" }, [el("h3", { texto: t.treino_modo === "base" ? "Treino atual (treino base)" : t.treino_modo === "personalizado" ? "Treino atual (individual)" : "Treino atual" })]);
-      if (t.treino_fim) { q.appendChild(el("p", { classe: "aa-nota", texto: "Vale até " + dataBr(t.treino_fim) })); }
+      var vale = [t.treino_fim ? "até " + dataBr(t.treino_fim) : null, nTreinos(t) ? "por " + nTreinos(t) + (nTreinos(t) === 1 ? " treino" : " treinos") : null].filter(Boolean).join(" ou ");
+      if (vale) { q.appendChild(el("p", { classe: "aa-nota", texto: "Vale " + vale })); }
       q.appendChild(desenharTreino(t.treino_exercicios, cat));
       if (edita) {
         q.appendChild(el("div", { classe: "aa-acoes" }, [
           botao("Usar um treino base", function () { escolherBase(r, ctx, t, refazer); }, "pri"),
-          botao(t.treino_exercicios.length ? "Editar o treino" : "Montar treino", function () { A.editorDeTreino(r, { titulo: "Treino de " + t.nome, aviso: "O que você mudar vale só para este aluno.", lista: t.treino_exercicios, fim: t.treino_fim, pedeFim: true, voltar: refazer, salvar: function (v) { return salvarTreino(t, "personalizado", null, v.lista, v.fim); }, depois: function (s) { avisar(r, ctx, s, refazer); } }); })]));
+          botao(t.treino_exercicios.length ? "Editar o treino" : "Montar treino", function () { A.editorDeTreino(r, { titulo: "Treino de " + t.nome, aviso: "O que você mudar vale só para este aluno.", lista: t.treino_exercicios, fim: t.treino_fim, nTreinos: nTreinos(t), pedeFim: true, voltar: refazer, salvar: function (v) { return salvarTreino(t, "personalizado", null, v.lista, v.fim, v.nTreinos); }, depois: function (s) { avisar(r, ctx, s, refazer); } }); })]));
       }
       r.appendChild(q);
     }).catch(function (e) { falhou(r, e, voltar); });
@@ -201,11 +202,17 @@
     limpar(r); r.appendChild(el("section", { classe: "aa-quadro" }, [el("h3", { texto: "Autorização de saúde em papel" }), el("p", { classe: "aa-nota", texto: "Se este aluno tinha assinado, a saúde já está bloqueada e será apagada em 30 dias. Se ele pedir para apagar antes, marque aqui." }),
       el("div", { classe: "aa-acoes" }, [botaoCancelarPapel(fichaId, function () { limpar(r); r.appendChild(el("p", { classe: "aa-ok", role: "status", texto: "Saúde e medidas apagadas." })); })])]));
   };
-  function salvarTreino(t, modo, baseId, lista, fim) {
+  function nTreinos(t) { return (t.treino_config && t.treino_config.validadeTreinos) || null; }
+  function salvarTreino(t, modo, baseId, lista, fim, n) {
     var cfg = Object.assign({}, t.treino_config || {}), d = global.PainelTreinos ? divisaoDe(lista) : null;
     if (d) { cfg.divisao = d; } else { delete cfg.divisao; }
+    if (n) { cfg.validadeTreinos = n; } else { delete cfg.validadeTreinos; }   // treino novo não herda a validade do antigo
     return rpc("academia_salvar_treino", { p_ficha_id: t.ficha_id, p_modo: modo, p_treino_base_id: baseId, p_exercicios: lista, p_config: Object.keys(cfg).length ? cfg : null, p_inicio: hoje(), p_fim: fim || null });
   }
+  // Alerta de saúde por ficha, para "Aplicar a alunos" (parceiro.html): { ficha_id: situacao }
+  A.alertasDeSaude = function (academiaId) {
+    return rpc("academia_alertas_de_saude", { p_academia_id: academiaId }).then(function (l) { var m = {}; l.forEach(function (x) { m[x.ficha_id] = x.situacao; }); return m; });
+  };
   // Aplicar pela lista de treinos base (parceiro.html)
   A.aplicarNaFicha = function (fichaId, modo, baseId, lista) {
     return cliente.from("fichas_aluno_parceiro").select("treino_config").eq("id", fichaId).single().then(function (x) {
@@ -239,7 +246,7 @@
       x[0].forEach(function (b) {
         r.appendChild(el("section", { classe: "aa-quadro" }, [el("h3", { texto: b.nome }), desenharTreino(b.exercicios, x[1]), el("div", { classe: "aa-acoes" }, [
           botao("Usar assim", function (ev) { executar(ev.currentTarget, function () { return salvarTreino(t, "base", b.id, b.exercicios, null).then(function (s) { avisar(r, ctx, s, voltar); }); }); }, "pri"),
-          botao("Ajustar só para este aluno", function () { A.editorDeTreino(r, { titulo: "Treino de " + t.nome, aviso: "Vira treino individual: o treino base não muda.", lista: b.exercicios, pedeFim: true, voltar: voltar, salvar: function (v) { return salvarTreino(t, "personalizado", null, v.lista, v.fim); }, depois: function (s) { avisar(r, ctx, s, voltar); } }); })])]));
+          botao("Ajustar só para este aluno", function () { A.editorDeTreino(r, { titulo: "Treino de " + t.nome, aviso: "Vira treino individual: o treino base não muda.", lista: b.exercicios, pedeFim: true, voltar: voltar, salvar: function (v) { return salvarTreino(t, "personalizado", null, v.lista, v.fim, v.nTreinos); }, depois: function (s) { avisar(r, ctx, s, voltar); } }); })])]));
       });
     }).catch(function (e) { falhou(r, e, voltar); });
   }
@@ -260,6 +267,7 @@
       var grupo = campo("Músculo", { tag: "select", opcoes: [["", "Todos"]].concat(grupos.sort().map(function (g) { return [g, g]; })) }), resultado = el("div", { classe: "aa-catalogo" });
       r.appendChild(abas); r.appendChild(escolhidos); r.appendChild(el("div", { classe: "aa-grade", style: "margin-top:18px" }, [busca, grupo])); r.appendChild(resultado);
       var fim = o.pedeFim ? campo("Vale até (pode deixar em branco)", { type: "date", valor: o.fim, min: hoje() }) : null; if (fim) { fim.style.marginTop = "16px"; r.appendChild(fim); }
+      var qtd = o.pedeFim ? campo("Ou número de treinos (de 1 a 500)", { type: "number", valor: o.nTreinos || "", min: 1, max: 500, inputmode: "numeric" }) : null; if (qtd) { r.appendChild(qtd); }
       function desenhar() {
         abas.innerHTML = "";
         dias.forEach(function (d) { abas.appendChild(el("button", { type: "button", "aria-pressed": d === dia ? "true" : "false", texto: "Treino " + d, onclick: function () { dia = d; desenhar(); } })); });
@@ -286,8 +294,10 @@
         executar(ev.currentTarget, function () {
           if (!lista.length) { return Promise.reject(new Error("Coloque pelo menos um exercício.")); }
           if (nome && !nome.entrada.value.trim()) { return Promise.reject(new Error("Dê um nome ao treino base.")); }
+          var quantos = qtd && qtd.entrada.value !== "" ? Number(qtd.entrada.value) : null;
+          if (qtd && (qtd.entrada.validity.badInput || (quantos !== null && !(quantos >= 1 && quantos <= 500 && quantos % 1 === 0)))) { return Promise.reject(new Error("O número de treinos vai de 1 a 500.")); }
           var final = lista.slice().sort(function (a, b) { return a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0; }); final.forEach(function (x) { delete x.divisao; });
-          return o.salvar({ lista: final, fim: fim ? fim.entrada.value : null, nome: nome ? nome.entrada.value.trim() : null }).then(o.depois);
+          return o.salvar({ lista: final, fim: fim ? fim.entrada.value : null, nTreinos: quantos, nome: nome ? nome.entrada.value.trim() : null }).then(o.depois);
         });
       }, "pri")]));
     }).catch(function (e) { falhou(r, e, o.voltar); });

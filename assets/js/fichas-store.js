@@ -168,7 +168,9 @@
     function montarConsulta(somenteAtivas) {
       var c = cliente
         .from("fichas_aluno_parceiro")
-        .select("id,nome,email,telefone,data_nascimento,treino_modo,aluno_user_id,criado_em", { count: "exact" })
+        .select("id,nome,email,telefone,data_nascimento,treino_modo,aluno_user_id,criado_em" +
+          // 18/12 (Murilo): aplicar treino por filtro (sexo, idade, nível, alerta de saúde)
+          (opcoes.colunasFiltro ? ",sexo,anamnese,observacao" : ""), { count: "exact" })
         .eq(coluna, parceiro.id);
       if (somenteAtivas) {
         c = c.is("desvinculada_em", null);
@@ -407,14 +409,17 @@
   // editar os exercícios de um treino que tinha sido aplicado de uma
   // base também passa por aqui (vira personalizado) -- decidir QUANDO
   // isso acontece é responsabilidade da tela, não desta função.
-  FichasStoreSupabase.aplicarTreinoPersonalizado = function (fichaId, exercicios) {
+  // 18/12 (Murilo): `tipoTreino` ("personalizado" | "fera_base") vai em treino_config -- o app le para reabrir no tipo certo.
+  FichasStoreSupabase.aplicarTreinoPersonalizado = function (fichaId, exercicios, tipoTreino) {
     var cliente = clienteSupabase();
     return lerTreinoConfigAtual(cliente, fichaId).then(function (configAtual) {
+      var cfgNovo = montarTreinoConfig(configAtual, exercicios) || {};
+      cfgNovo.tipoTreino = tipoTreino === "fera_base" ? "fera_base" : "personalizado";
       var corpo = {
         treino_modo: "personalizado",
         treino_base_id: null,
         treino_exercicios: listaDeExerciciosDaFicha(exercicios),
-        treino_config: montarTreinoConfig(configAtual, exercicios),
+        treino_config: cfgNovo,
         treino_atualizado_em: new Date().toISOString()
       };
       return cliente.from("fichas_aluno_parceiro").update(corpo).eq("id", fichaId).select("id").single();
@@ -424,6 +429,29 @@
         throw new Error("Não deu para salvar esse treino agora.");
       }
       return resultado.data;
+    });
+  };
+
+  // 18/12 (Murilo, copiado da ficha da Tecnofit): validade do treino por data
+  // (treino_inicio/treino_fim, colunas que já existem) e/ou por número de treinos
+  // (treino_config.validadeTreinos). O app usa treino_fim para "treinos vencidos".
+  FichasStoreSupabase.definirValidadeTreino = function (fichaId, inicio, fim, nTreinos) {
+    var cliente = clienteSupabase();
+    var n = nTreinos == null || nTreinos === "" ? null : parseInt(nTreinos, 10);
+    if (n !== null && (!(n >= 1) || n > 500)) { return Promise.reject(new Error("Número de treinos deve ficar entre 1 e 500.")); }
+    if (inicio && fim && fim < inicio) { return Promise.reject(new Error("O fim da validade não pode ser antes do início.")); }
+    return lerTreinoConfigAtual(cliente, fichaId).then(function (cfg) {
+      var novo = Object.assign({}, cfg || {});
+      if (n === null) { delete novo.validadeTreinos; } else { novo.validadeTreinos = n; }
+      return cliente.from("fichas_aluno_parceiro")
+        .update({ treino_inicio: inicio || null, treino_fim: fim || null, treino_config: novo })
+        .eq("id", fichaId).select("id").single();
+    }).then(function (r) {
+      if (r.error) {
+        if (ficha_sumiu(r.error, true)) { throw global.AlunoIndisponivel.criarErro(); }
+        throw new Error("Não deu para salvar a validade agora.");
+      }
+      return r.data;
     });
   };
 
@@ -594,6 +622,23 @@
     }
     var alturaM = altura / 100;
     return peso / (alturaM * alturaM);
+  };
+
+  // 18/12 (Murilo) -- "Treino do Fera": o aluno segue o app ao vivo, como se treinasse sozinho. A ficha fica sem
+  // lista (treino_modo "nenhum") e o motor do app monta cada treino na hora. Mesmo gravado pelo app (MontarTreino).
+  FichasStoreSupabase.usarTreinoDoFera = function (fichaId) {
+    var cliente = clienteSupabase();
+    return lerTreinoConfigAtual(cliente, fichaId).then(function (configAtual) {
+      var cfg = (configAtual && typeof configAtual === "object" && !Array.isArray(configAtual)) ? Object.assign({}, configAtual) : {};
+      cfg.tipoTreino = "fera";
+      var corpo = { treino_modo: "nenhum", treino_base_id: null, treino_exercicios: [], treino_config: cfg, treino_atualizado_em: new Date().toISOString() };
+      return cliente.from("fichas_aluno_parceiro").update(corpo).eq("id", fichaId).select("id").single();
+    }).then(function (resultado) {
+      if (resultado.error) {
+        if (ficha_sumiu(resultado.error, true)) { throw global.AlunoIndisponivel.criarErro(); }
+        throw new Error("Não deu para salvar esse treino agora.");
+      }
+    });
   };
 
   FichasStoreSupabase.VERSAO_TERMO_PARCEIRO = VERSAO_TERMO_PARCEIRO_ATUAL;

@@ -66,6 +66,8 @@
   var catalogoPromise = null;
 
   function urlDaImagem(arquivo) {
+    // 18/12: capas dos exercícios que faltavam no site ficam no próprio site (assets/img/capas-43/), com "local/" no catálogo.
+    if (typeof arquivo === "string" && arquivo.indexOf("local/") === 0) { return "assets/img/capas-43/" + arquivo.slice(6); }
     return SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + arquivo;
   }
 
