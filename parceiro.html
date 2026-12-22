@@ -442,7 +442,9 @@
               <div id="pnav-menu" style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" data-secao="inicio" onclick="irParaSecao('inicio')">Início</button>
                 <button type="button" data-secao="alunos" onclick="irParaSecao('alunos')">Alunos</button>
+                <button type="button" data-secao="agenda" data-so-personal="1" onclick="irParaSecao('agenda')">Agenda</button>
                 <button type="button" data-secao="treinos" onclick="irParaSecao('treinos')">Treinos</button>
+                <button type="button" data-secao="interessados" data-so-personal="1" onclick="irParaSecao('interessados')">Interessados</button>
               </div>
               <button type="button" id="pnav-conta" aria-label="Minha conta" title="Minha conta" onclick="irParaSecao('conta')" style="width:40px;height:40px;border-radius:50%;background:none;border:1px solid var(--card-border);color:var(--texto);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
@@ -467,6 +469,8 @@
               <button type="button" onclick="sairDaMinhaConta()" style="background:none;border:1px solid var(--card-border);color:var(--texto-secundario);border-radius:999px;padding:8px 16px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">Sair</button>
             </div>
             <div id="minha-conta-corpo" style="color:var(--texto);font-size:0.9rem;"></div>
+            <!-- 22/12: igual ao Perfil do app -- liga/desliga "Receber contato de alunos novos" (só personal). -->
+            <div id="minha-conta-contato"></div>
             <p style="margin:18px 0 0;"><button type="button" id="btn-abrir-encerramento-conta" onclick="abrirEncerramentoConta()" style="background:none;border:none;color:var(--texto-secundario);text-decoration:underline;cursor:pointer;font-family:inherit;font-size:0.82rem;padding:0;">Encerrar a minha conta de parceiro</button></p>
             <!-- D068 (2026-10-10): a frase antiga ("Alunos e Montar treino
                  ainda nao estao ligados a sua conta real") foi tirada --
@@ -479,10 +483,14 @@
               <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 12px;">Início</h2>
               <div id="inicio-cards"></div>
               <div id="inicio-atalhos" style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" id="atalho-comecar-aula" class="botao-primario" data-so-personal="1" onclick="irParaSecao('agenda')" style="width:auto;padding:10px 20px;border:none;cursor:pointer;font-family:inherit;">Começar aula</button>
                 <button type="button" id="atalho-novo-aluno" class="botao-primario" onclick="irParaSubAlunos('novo')" style="width:auto;padding:10px 20px;border:none;cursor:pointer;font-family:inherit;">+ Novo aluno</button>
                 <button type="button" id="atalho-criar-treino" onclick="irParaSubTreinos('criar')" style="background:none;border:1px solid var(--card-border);color:var(--texto);border-radius:8px;padding:10px 20px;cursor:pointer;font-family:inherit;">Criar treino base</button>
               </div>
             </div>
+            <!-- 22/12: telas que o Modo Personal do app tem (Agenda = "Começar aula"; Interessados = busca do app). -->
+            <div id="agenda-view" style="display:none;"></div>
+            <div id="interessados-view" style="display:none;"></div>
             <div id="criar-treino-view" style="display:none;"></div>
             <div id="vincular-fera-view" style="display:none;"></div>
             <div id="aplicar-alunos-view" style="display:none;"></div>
@@ -727,6 +735,7 @@
   <script src="assets/js/painel-alunos.js"></script>
   <script src="assets/js/pagamentos-store.js"></script>
   <script src="assets/js/painel-treinos.js?v=20261218"></script>
+  <script src="assets/js/personal-extra.js?v=20261222"></script>
   <script>
     // Login real (D045, item 1/6.3) — Supabase Auth, mesma sessao
     // compartilhada (sessionStorage) ja usada em admin.html (D043/D044).
@@ -1479,6 +1488,12 @@
         return;
       }
       view.innerHTML = renderDetalheVinculado(aluno);
+      // 22/12 -- questionário de saúde do aluno, como na ficha do app (só personal; a RPC confere o vínculo).
+      if (parceiroAtual && parceiroAtual.tipo === 'personal' && window.PersonalExtra) {
+        var qsBox = document.createElement('div');
+        view.appendChild(qsBox);
+        window.PersonalExtra.telas.renderQuestionario(qsBox, aluno.user_id);
+      }
       // D070 (2026-10-10) -- os listeners dos botoes novos sao presos
       // DEPOIS do innerHTML, nunca via onclick inline com o nome do aluno
       // interpolado na string (nome pode ter aspas/apostrofo e quebrar o
@@ -1500,7 +1515,7 @@
         ['Dias por semana', aluno.dias_por_semana],
         ['Divisão', aluno.divisao],
         ['Treino atual', aluno.treino_numero ? ('Treino ' + aluno.treino_numero) : null],
-        ['Congelado (vínculo patrocinado)', aluno.congelado === true ? 'Sim' : (aluno.congelado === false ? 'Não' : null)],
+        ['Treino fixo (aluno vinculado)', aluno.congelado === true ? 'Sim' : (aluno.congelado === false ? 'Não' : null)],
         ['Última sincronização', aluno.ultima_sincronizacao ? new Date(aluno.ultima_sincronizacao).toLocaleString('pt-BR') : null]
       ];
       var html = '<button type="button" onclick="mostrarListaAlunos()" style="background:none;border:1px solid var(--card-border);color:var(--texto-secundario);border-radius:8px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:0.82rem;margin-bottom:14px;">← Voltar aos alunos</button>';
@@ -2094,6 +2109,12 @@
       html += '</div>';
 
       document.getElementById('aluno-detalhe-view').innerHTML = html;
+      // 22/12 -- aluno do app: questionário de saúde, como na ficha do app (só personal; a RPC confere o vínculo).
+      if (ficha.aluno_user_id && parceiroAtual && parceiroAtual.tipo === 'personal' && window.PersonalExtra) {
+        var qsBoxF = document.createElement('div');
+        document.getElementById('aluno-detalhe-view').appendChild(qsBoxF);
+        window.PersonalExtra.telas.renderQuestionario(qsBoxF, ficha.aluno_user_id);
+      }
     }
 
     // --- D075 -- "Desvincular" (nunca "excluir") --------------------------
@@ -4738,7 +4759,7 @@
       function el(id) { return document.getElementById(id); }
       function mostrar(id, sim) { var e = el(id); if (e) { e.style.display = sim ? 'block' : 'none'; } }
 
-      var TELAS_NOVAS = ['inicio-view', 'criar-treino-view', 'vincular-fera-view', 'aplicar-alunos-view', 'minha-conta-real'];
+      var TELAS_NOVAS = ['inicio-view', 'criar-treino-view', 'vincular-fera-view', 'aplicar-alunos-view', 'minha-conta-real', 'agenda-view', 'interessados-view'];
       var TELAS_ANTIGAS = ['alunos-lista-view', 'pagamentos-view', 'aluno-form-view', 'aluno-detalhe-view', 'treinos-base-view',
         'aparelhos-carga-view', 'vincular-aluno-view', 'aluno-vinculado-detalhe-view', 'desvinculados-view', 'aluno-desvinculado-detalhe-view'];
 
@@ -4760,6 +4781,7 @@
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
           b.style.cssText = estiloAba(on);
         });
+        acertarBotoesSoPersonal(); // o cssText acima apaga o display:none dos botões só de personal
         var c = el('pnav-conta');
         if (c) { c.setAttribute('aria-pressed', secao === 'conta' ? 'true' : 'false'); c.style.borderColor = secao === 'conta' ? 'var(--texto)' : 'var(--card-border)'; }
         mostrar('psub-alunos', secao === 'alunos');
@@ -4810,8 +4832,37 @@
           esconderTelasAntigas(); esconderTelasNovas();
           marcarMenu('conta', null);
           mostrar('minha-conta-real', true);
+          var cc = el('minha-conta-contato');
+          if (cc) {
+            cc.innerHTML = '';
+            if (ehPersonal() && window.PersonalExtra) {
+              // 22/12 -- igual ao Perfil do app: perfil editável (foto, WhatsApp, Instagram, cidade...) + contato de alunos novos.
+              var perfilBox = document.createElement('div'); var contatoBox = document.createElement('div');
+              cc.appendChild(perfilBox); cc.appendChild(contatoBox);
+              window.PersonalExtra.telas.renderPerfil(perfilBox);
+              window.PersonalExtra.telas.renderContato(contatoBox);
+            }
+          }
+        } else if ((secao === 'agenda' || secao === 'interessados') && ehPersonal() && window.PersonalExtra) {
+          // 22/12 -- mesmas telas do Modo Personal do app.
+          esconderTelasAntigas(); esconderTelasNovas();
+          marcarMenu(secao, null);
+          mostrar(secao + '-view', true);
+          if (secao === 'agenda') {
+            window.PersonalExtra.telas.renderAgenda(el('agenda-view'), parceiroAtual.id, function (a) {
+              // A ficha é lida do servidor pelo id (vale para aluno do app e aluno só de ficha).
+              if (typeof abrirDetalheAluno === 'function') { abrirDetalheAluno(a.fichaId); }
+            });
+          } else {
+            window.PersonalExtra.telas.renderInteressados(el('interessados-view'));
+          }
         }
       };
+      function ehPersonal() { return !!(parceiroAtual && parceiroAtual.tipo === 'personal'); }
+      // Agenda, Interessados e "Começar aula" só aparecem para personal (a academia tem a área própria).
+      function acertarBotoesSoPersonal() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-so-personal]'), function (b) { b.style.display = ehPersonal() ? '' : 'none'; });
+      }
       window.irParaSubAlunos = function (sub) {
         if (sub === 'meus') { carregarListaAlunos(1); }
         else if (sub === 'pagamentos') { carregarListaAlunos(1); abrirPagamentos(); }
@@ -4831,6 +4882,7 @@
       window.renderMeusAlunos = function (conta) {
         contaDoPainel = conta;
         renderMeusAlunosOriginal.apply(this, arguments);
+        acertarBotoesSoPersonal();
         window.irParaSecao('inicio');
       };
 
@@ -4889,6 +4941,17 @@
           grade.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;';
           cards.forEach(function (c) { grade.appendChild(c); });
           corpo.appendChild(grade);
+          // 22/12 -- igual à Home do app: semáforo de quem entra / não entra no app, com mensagem pronta (só personal).
+          if (parceiroAtual && parceiroAtual.tipo === 'personal' && window.PersonalExtra && !vinc.erro) {
+            var alertasBox = document.createElement('div');
+            alertasBox.id = 'inicio-alertas';
+            corpo.appendChild(alertasBox);
+            window.PersonalExtra.telas.renderAlertas(alertasBox, vinc.dados || [], parceiroAtual.id, function (a) {
+              // O detalhe lê o cache da última lista; aqui já temos a lista nova do Início.
+              ultimosAlunosVinculados = vinc.dados || [];
+              if (typeof abrirDetalheVinculado === 'function') { abrirDetalheVinculado(a.user_id); }
+            });
+          }
           if (fichas.erro && !vinc.erro) { corpo.appendChild(notaErro('Fichas cadastradas à mão: ' + (fichas.erro.message || 'indisponível agora'))); }
           if (vinc.erro && !fichas.erro) { corpo.appendChild(notaErro('Alunos do app: ' + (vinc.erro.message || 'indisponível agora'))); }
         });
