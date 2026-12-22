@@ -201,13 +201,14 @@
   };
 
   // Liga/desliga um exercicio no dia. Devolve "limite" quando passa do maximo por dia.
-  P.alternarExercicio = function (dia, ex, mapaSrc) {
+  // `limite` opcional (22/12): o painel do personal usa o limite do tipo de treino, como o app; sem ele, MAX_EXERCICIOS_POR_DIA.
+  P.alternarExercicio = function (dia, ex, mapaSrc, limite) {
     var src = mapaSrc && mapaSrc[ex.id];
     if (!src) { return "indisponivel"; }
     for (var i = 0; i < dia.exercicios.length; i++) {
       if (dia.exercicios[i].src === src) { dia.exercicios.splice(i, 1); return "removido"; }
     }
-    if (dia.exercicios.length >= P.MAX_EXERCICIOS_POR_DIA) { return "limite"; }
+    if (dia.exercicios.length >= (limite || P.MAX_EXERCICIOS_POR_DIA)) { return "limite"; }
     dia.exercicios.push(P.itemDoCatalogo(ex, mapaSrc, dia.letra));
     return "adicionado";
   };
