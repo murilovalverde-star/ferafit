@@ -442,7 +442,7 @@
               <div id="pnav-menu" style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" data-secao="inicio" onclick="irParaSecao('inicio')">Início</button>
                 <button type="button" data-secao="alunos" onclick="irParaSecao('alunos')">Alunos</button>
-                <button type="button" data-secao="agenda" data-so-personal="1" onclick="irParaSecao('agenda')">Agenda</button>
+                <button type="button" data-secao="timer" data-so-personal="1" onclick="irParaSecao('timer')">Timer</button>
                 <button type="button" data-secao="treinos" onclick="irParaSecao('treinos')">Treinos</button>
                 <button type="button" data-secao="interessados" data-so-personal="1" onclick="irParaSecao('interessados')">Interessados</button>
               </div>
@@ -491,6 +491,7 @@
             <!-- 22/12: telas que o Modo Personal do app tem (Agenda = "Começar aula"; Interessados = busca do app). -->
             <div id="agenda-view" style="display:none;"></div>
             <div id="interessados-view" style="display:none;"></div>
+            <div id="timer-view" style="display:none;"></div>
             <div id="criar-treino-view" style="display:none;"></div>
             <div id="vincular-fera-view" style="display:none;"></div>
             <div id="aplicar-alunos-view" style="display:none;"></div>
@@ -736,6 +737,7 @@
   <script src="assets/js/pagamentos-store.js"></script>
   <script src="assets/js/painel-treinos.js?v=20261218"></script>
   <script src="assets/js/personal-extra.js?v=20261222"></script>
+  <script src="assets/js/timer-aula.js?v=20261222"></script>
   <script>
     // Login real (D045, item 1/6.3) — Supabase Auth, mesma sessao
     // compartilhada (sessionStorage) ja usada em admin.html (D043/D044).
@@ -4714,7 +4716,7 @@
       function el(id) { return document.getElementById(id); }
       function mostrar(id, sim) { var e = el(id); if (e) { e.style.display = sim ? 'block' : 'none'; } }
 
-      var TELAS_NOVAS = ['inicio-view', 'criar-treino-view', 'vincular-fera-view', 'aplicar-alunos-view', 'minha-conta-real', 'agenda-view', 'interessados-view'];
+      var TELAS_NOVAS = ['inicio-view', 'criar-treino-view', 'vincular-fera-view', 'aplicar-alunos-view', 'minha-conta-real', 'agenda-view', 'interessados-view', 'timer-view'];
       var TELAS_ANTIGAS = ['alunos-lista-view', 'pagamentos-view', 'aluno-form-view', 'aluno-detalhe-view', 'treinos-base-view',
         'aparelhos-carga-view', 'vincular-aluno-view', 'aluno-vinculado-detalhe-view', 'desvinculados-view', 'aluno-desvinculado-detalhe-view'];
 
@@ -4798,6 +4800,12 @@
               window.PersonalExtra.telas.renderContato(contatoBox);
             }
           }
+        } else if (secao === 'timer' && ehPersonal() && window.TimerAula) {
+          // 22/12 -- Timer de Aula, o mesmo do app (aba Timer do Modo Personal).
+          esconderTelasAntigas(); esconderTelasNovas();
+          marcarMenu('timer', null);
+          mostrar('timer-view', true);
+          window.TimerAula.renderLista(el('timer-view'));
         } else if ((secao === 'agenda' || secao === 'interessados') && ehPersonal() && window.PersonalExtra) {
           // 22/12 -- mesmas telas do Modo Personal do app.
           esconderTelasAntigas(); esconderTelasNovas();
@@ -4808,6 +4816,13 @@
               // A ficha é lida do servidor pelo id (vale para aluno do app e aluno só de ficha).
               if (typeof abrirDetalheAluno === 'function') { abrirDetalheAluno(a.fichaId); }
             });
+            // Igual ao app: no pé da agenda, "Abrir o timer".
+            var abrirTimer = document.createElement('button');
+            abrirTimer.type = 'button'; abrirTimer.className = 'botao-primario'; abrirTimer.id = 'agenda-abrir-timer';
+            abrirTimer.textContent = 'Abrir o timer';
+            abrirTimer.style.cssText = 'width:auto;margin-top:14px;padding:10px 20px;border:none;cursor:pointer;font-family:inherit;';
+            abrirTimer.addEventListener('click', function () { irParaSecao('timer'); });
+            el('agenda-view').appendChild(abrirTimer);
           } else {
             window.PersonalExtra.telas.renderInteressados(el('interessados-view'));
           }
