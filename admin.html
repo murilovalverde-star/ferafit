@@ -366,6 +366,34 @@
       </div>
     </section>
 
+    <!-- PEDIDOS DE EXERCICIO DAS ACADEMIAS (Murilo 22/12/2026): analise em 24 h, inclusao em 7 dias depois de aprovado -->
+    <section class="admin-modulo" id="modulo-sugestoes">
+      <div class="container">
+        <span class="status-modulo pronta">Dado real</span>
+        <h2>Exercícios pedidos pelas academias</h2>
+        <p style="color:var(--texto-secundario);max-width:640px;margin:0 0 12px;">
+          Responda em até 24 horas. Aprovado, o exercício entra no app e no site em até 7 dias, para todos.
+        </p>
+        <div id="sugestoes-lista"></div>
+      </div>
+    </section>
+
+    <!-- Aluno sem app que pediu por e-mail para cancelar a autorização de saúde assinada em papel -->
+    <section class="admin-modulo" id="modulo-papel">
+      <div class="container">
+        <span class="status-modulo pronta">Dado real</span>
+        <h2>Cancelar autorização de saúde em papel</h2>
+        <p style="color:var(--texto-secundario);max-width:640px;margin:0 0 12px;">
+          Para o aluno sem app que pediu por contato@ferafit.app.br. Antes, confirme com ele a academia e a data em que assinou.
+        </p>
+        <form id="papel-busca" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;">
+          <input id="papel-nome" type="text" maxlength="120" aria-label="Nome ou e-mail do aluno" placeholder="Nome ou e-mail do aluno" style="flex:1;min-width:200px;padding:10px 12px;border-radius:12px;border:1px solid var(--card-border);background:transparent;color:var(--texto);font-family:inherit;">
+          <button class="botao-secundario" type="submit">Procurar</button>
+        </form>
+        <div id="papel-lista" role="status"></div>
+      </div>
+    </section>
+
     <!-- MODULO 3 -- CONTATO -->
     <section class="admin-modulo">
       <div class="container">
@@ -481,6 +509,7 @@
           renderAtivosParceiros();
           inicializarPainelNumeros();
           inicializarFeedbackBeta();
+          renderSugestoesExercicio();
         })
         .catch(function (e) {
           erro.textContent = (e && e.message) || 'Não foi possível entrar agora.';
@@ -490,6 +519,84 @@
           botao.disabled = false;
           botao.textContent = 'Entrar';
         });
+    }
+
+    function buscarPapel(aviso) {
+      var lista = document.getElementById('papel-lista'), busca = document.getElementById('papel-nome').value.trim();
+      if (busca.length < 3) { lista.textContent = 'Escreva pelo menos 3 letras.'; return; }
+      clienteAdmin.rpc('admin_autorizacoes_em_papel', { p_busca: busca }).then(function (r) {
+        lista.textContent = r.error ? 'Não deu para procurar agora. Tente de novo.' : aviso || (r.data.length ? '' : 'Nenhuma autorização em papel em vigor com esse nome ou e-mail.');
+        (r.data || []).forEach(function (x) {
+          var d = document.createElement('div'), bt = document.createElement('button');
+          d.className = 'linha-portfolio';
+          d.innerHTML = '<div class="portfolio-principal"><span class="portfolio-nome">' + escaparHtml(x.nome) + '</span></div><div class="portfolio-meta">' + escaparHtml(x.academia) + ' · assinou em ' + x.assinada_em.slice(0, 10).split('-').reverse().join('/') + '</div>';
+          bt.type = 'button'; bt.className = 'botao-secundario'; bt.style.marginTop = '10px'; bt.textContent = 'Cancelar autorização';
+          bt.addEventListener('click', function () {
+            if (!bt.dataset.certeza) { bt.dataset.certeza = '1'; bt.textContent = 'Apagar a saúde e as medidas dele agora? Não tem volta'; return; }
+            bt.disabled = true;
+            clienteAdmin.rpc('academia_cancelar_autorizacao_papel', { p_ficha_id: x.ficha_id }).then(function (c) { buscarPapel(c.error ? 'Não deu para cancelar. Tente de novo.' : 'Autorização cancelada. Saúde e medidas apagadas.'); });
+          });
+          d.appendChild(bt); lista.appendChild(d);
+        });
+      });
+    }
+    document.getElementById('papel-busca').addEventListener('submit', function (ev) { ev.preventDefault(); buscarPapel(); });
+
+    var ROTULO_SUGESTAO = { em_analise: 'Em análise', aprovada: 'Aprovado', implantada: 'No app', recusada: 'Recusado' };
+    function renderSugestoesExercicio(aviso) {
+      var lista = document.getElementById('sugestoes-lista');
+      Promise.all([clienteAdmin.rpc('admin_listar_sugestoes_exercicio', {}), clienteAdmin.rpc('catalogo_listar_admin')]).then(function (rs) {
+        var r = rs[0], cadastros = (rs[1].data && rs[1].data.exercicios) || [];
+        if (r.error) { lista.innerHTML = '<p class="estado-vazio">Não deu para carregar os pedidos agora.</p>'; return; }
+        var ordem = ['em_analise', 'aprovada', 'recusada', 'implantada'];
+        var itens = r.data.slice().sort(function (a, b) { return ordem.indexOf(a.status) - ordem.indexOf(b.status); }); // dentro de cada grupo, o mais antigo primeiro
+        lista.innerHTML = (aviso ? '<p style="color:#ff6a6a;font-size:0.85rem;">' + escaparHtml(aviso) + '</p>' : '') + (itens.length ? '' : '<p class="estado-vazio">Nenhum pedido ainda.</p>');
+        itens.forEach(function (s) {
+          var prazo = s.status === 'em_analise' ? s.analisar_ate : (s.status === 'aprovada' ? s.incluir_ate : null);
+          var vencido = prazo && new Date(prazo) < new Date();
+          var d = document.createElement('div');
+          d.className = 'linha-portfolio';
+          d.innerHTML = '<div class="portfolio-principal"><span class="portfolio-nome">' + escaparHtml(s.nome_exercicio) + '</span><span class="portfolio-status pendente">' + ROTULO_SUGESTAO[s.status] + '</span></div>'
+            + '<div class="portfolio-meta">Aparelho: ' + escaparHtml(s.aparelho || '-') + ' · ' + escaparHtml(s.quem || '') + ' · pedido em ' + formatarDataHora(s.criado_em) + '</div>'
+            + (s.observacao ? '<div class="portfolio-meta">' + escaparHtml(s.observacao) + '</div>' : '')
+            + (prazo ? '<div class="portfolio-meta" style="font-weight:700;' + (vencido ? 'color:#ff6a6a;' : '') + '">' + (vencido ? 'ATRASADO. ' : '') + (s.status === 'em_analise' ? 'Responder até ' : 'Colocar no app até ') + formatarDataHora(prazo) + '</div>' : '')
+            + (s.resposta ? '<div class="portfolio-meta">Resposta: ' + escaparHtml(s.resposta) + '</div>' : '');
+          if (s.foto) {
+            clienteAdmin.storage.from('sugestao-exercicio').createSignedUrl(s.foto, 3600).then(function (u) {
+              if (u.error) { return; }
+              var img = document.createElement('img');
+              img.src = u.data.signedUrl; img.alt = 'Imagem de ' + s.nome_exercicio;
+              img.style.cssText = 'display:block;max-width:320px;width:100%;border-radius:12px;margin-top:10px;';
+              d.insertBefore(img, d.children[1]);
+            });
+          }
+          if (s.status === 'em_analise' || s.status === 'aprovada') {
+            var cad = cadastros.find(function (e) { return e.sugestaoId === Number(s.id); }), link = document.createElement('a');
+            link.className = 'botao-secundario'; link.href = 'admin-exercicios.html?pedido=' + s.id; link.target = '_blank'; link.rel = 'opener'; // outra aba, levando o login desta
+            link.addEventListener('click', function () { window.addEventListener('focus', function () { renderSugestoesExercicio(); }, { once: true }); });
+            link.style.cssText = 'display:inline-block;margin-top:12px;text-decoration:none;';
+            link.textContent = !cad ? 'Enviar capa, vídeo e dados' : cad.prontoEm ? 'Pronto para entrar: ver cadastro' : 'Continuar cadastro do exercício';
+            d.appendChild(link);
+          }
+          if (s.status === 'em_analise' || s.status === 'aprovada') {
+            var texto = document.createElement('input');
+            texto.type = 'text'; texto.maxLength = 500; texto.placeholder = 'Resposta para a academia (obrigatória para recusar)'; texto.setAttribute('aria-label', texto.placeholder);
+            texto.style.cssText = 'width:100%;margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--card-border);background:transparent;color:var(--texto);font-family:inherit;';
+            d.appendChild(texto);
+            (s.status === 'em_analise' ? [['aprovada', 'Aprovar'], ['recusada', 'Recusar']] : [['implantada', 'Já está no app e no site']]).forEach(function (b) {
+              var bt = document.createElement('button');
+              bt.type = 'button'; bt.textContent = b[1]; bt.className = b[0] === 'recusada' ? 'botao-secundario' : 'botao-primario'; bt.style.marginRight = '8px';
+              bt.addEventListener('click', function () {
+                if (b[0] === 'recusada' && !texto.value.trim()) { texto.focus(); return; }
+                bt.disabled = true;
+                clienteAdmin.rpc('admin_responder_sugestao_exercicio', { p_id: s.id, p_status: b[0], p_resposta: texto.value }).then(function (x) { renderSugestoesExercicio(x.error ? 'Não deu para salvar a resposta. Tente de novo.' : null); });
+              });
+              d.appendChild(bt);
+            });
+          }
+          lista.appendChild(d);
+        });
+      });
     }
 
     function sairAdmin() {

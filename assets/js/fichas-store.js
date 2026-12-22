@@ -103,7 +103,7 @@
   // funções dedicadas `aplicarTreinoBase`/`aplicarTreinoPersonalizado`
   // abaixo (item 3 da D045/D050), nunca por aqui.
   var CAMPOS_FICHA_GRAVAVEIS = [
-    "nome", "data_nascimento", "cpf", "rg", "sexo", "email", "telefone",
+    "nome", "matricula", "data_nascimento", "cpf", "rg", "sexo", "email", "telefone",
     "endereco", "contato_emergencia_nome", "contato_emergencia_telefone",
     "observacao", "contrato", "anamnese", "testes_fisicos",
     "tem_foto_inicial", "profissao", "redes_sociais", "preferencia_horario",
@@ -596,6 +596,7 @@
     return peso / (alturaM * alturaM);
   };
 
+  FichasStoreSupabase.VERSAO_TERMO_PARCEIRO = VERSAO_TERMO_PARCEIRO_ATUAL;
   global.FichasStore = FichasStoreSupabase;
   global.FichasStoreSupabase = FichasStoreSupabase;
 })(typeof window !== "undefined" ? window : global);

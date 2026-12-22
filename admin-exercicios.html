@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de exercício — Painel Fera Fit</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/supabase.js"></script>
+  <script src="assets/js/admin-comum.js"></script>
+  <style>
+    .ex-wrap{max-width:860px;margin:0 auto;padding:16px}
+    .ex-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+    .ex-topo h1{font-size:1.35rem;margin:0}
+    .ex-btn{background:var(--card);color:var(--texto);border:1px solid var(--card-border);border-radius:12px;padding:10px 14px;font-size:.95rem;cursor:pointer}
+    .ex-btn.prim{background:var(--gradiente);color:#1a1008;font-weight:700;border:0}
+    .ex-btn[disabled]{opacity:.5;cursor:not-allowed}
+    .ex-aviso{border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:.92rem;display:none}
+    .ex-aviso.ok{display:block;background:rgba(80,200,120,.10);border:1px solid rgba(80,200,120,.45);color:#b9ecc9}
+    .ex-aviso.erro{display:block;background:rgba(255,106,106,.12);border:1px solid #ff6a6a;color:#ffb3b3}
+    .ex-aviso.info{display:block;background:rgba(255,178,56,.14);border:1px solid #ffb238;color:#ffd58a}
+    .ex-nota{color:var(--texto-secundario);font-size:.82rem;margin:0 0 14px}
+    .ex-filtros{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+    .ex-filtros input,.ex-filtros select,.ex-campo input,.ex-campo select,.ex-campo textarea{box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--card-border);background:#0f0d0b;color:var(--texto);font-size:1rem;font-family:inherit}
+    .ex-filtros input{flex:1;min-width:160px}
+    .ex-linha{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--card-border);border-radius:var(--raio);padding:12px 14px;margin:0 0 8px;cursor:pointer}
+    .ex-linha strong{display:block;font-size:.98rem}
+    .ex-linha span.sub{font-size:.8rem;color:var(--texto-secundario)}
+    .ex-sel{font-size:.75rem;padding:3px 8px;border-radius:99px;border:1px solid var(--card-border);white-space:nowrap}
+    .ex-sel.pub{border-color:rgba(80,200,120,.6);color:#b9ecc9}
+    .ex-sel.fora{border-color:#ffb238;color:#ffd58a}
+    .ex-campo{display:block;margin:0 0 12px;font-size:.85rem;color:var(--texto-secundario)}
+    .ex-campo input,.ex-campo select,.ex-campo textarea{width:100%;margin-top:4px}
+    .ex-campo textarea{min-height:120px;resize:vertical}
+    .ex-grade{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+    @media (max-width:560px){.ex-grade{grid-template-columns:1fr}}
+    .ex-check{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--texto);font-size:.95rem}
+    .ex-check input{width:auto;margin:0}
+    .ex-box{background:var(--card);border:1px solid var(--card-border);border-radius:var(--raio);padding:14px;margin:0 0 14px}
+    .ex-box h2{font-size:1.05rem;margin:0 0 10px}
+    .ex-pend{margin:0 0 12px;padding-left:18px;font-size:.88rem;color:#ffd58a}
+    .ex-midia{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:.88rem}
+    .ex-midia input{max-width:55%}
+    .ex-rodape{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap}
+    #ex-login{max-width:380px;margin:24px auto;background:var(--card);border-radius:var(--raio);padding:16px}
+    .ex-campo small{display:block;margin-top:3px}
+    .ex-arquivos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+    .ex-arq{border:1px solid var(--card-border);border-radius:12px;padding:12px;font-size:.88rem}
+    .ex-arq img,.ex-arq video{display:block;width:100%;height:150px;object-fit:contain;margin:8px 0;background:#0f0d0b;border-radius:8px}
+    .ex-arq .ex-btn{width:100%;margin-top:8px}
+    .ex-arq p{margin:6px 0 0}
+    .ex-pend.ok{color:#b9ecc9}
+  </style>
+</head>
+<body>
+  <div class="ex-wrap">
+    <section id="ex-login" style="display:none">
+      <h1 style="font-size:1.2rem;margin:0 0 14px">Entrar no painel</h1>
+      <label class="ex-campo">E-mail<input id="ex-email" type="email" autocomplete="username"></label>
+      <label class="ex-campo">Senha<input id="ex-senha" type="password" autocomplete="current-password"></label>
+      <p id="ex-login-erro" class="ex-aviso erro" style="display:none"></p>
+      <button id="ex-entrar" class="ex-btn prim" type="button" style="width:100%">Entrar</button>
+    </section>
+
+    <main id="ex-painel" style="display:none">
+      <div class="ex-topo">
+        <h1>Cadastro de exercício</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="ex-btn" href="admin.html" onclick="if (window.opener) { window.close(); return false; }" style="text-decoration:none">Voltar ao painel</a>
+          <button id="ex-sair" class="ex-btn" type="button">Sair</button>
+        </div>
+      </div>
+      <div id="ex-aviso" class="ex-aviso" role="status"></div>
+
+      <section id="ex-tela-lista">
+        <p class="ex-nota">Aqui você prepara o exercício novo. Quando estiver completo, ele fica "Pronto para entrar". Os alunos só veem depois da conferência e da próxima atualização do app.</p>
+        <div class="ex-filtros">
+          <input id="ex-busca" type="search" placeholder="Buscar por nome" aria-label="Buscar por nome">
+          <button id="ex-novo" class="ex-btn prim" type="button">+ Novo exercício</button>
+        </div>
+        <div id="ex-lista"></div>
+      </section>
+
+      <section id="ex-tela-form" style="display:none">
+        <div class="ex-box">
+          <h2 id="ex-form-titulo">Novo exercício</h2>
+          <p class="ex-nota" id="ex-pedido"></p>
+          <label class="ex-campo">Nome do exercício<input id="f-nome" type="text" maxlength="60"></label>
+          <div class="ex-grade">
+            <label class="ex-campo">Grupo muscular<select id="f-grupo"></select></label>
+            <label class="ex-campo">Parte do grupo<select id="f-subgrupo"></select></label>
+            <label class="ex-campo">Músculo principal<input id="f-alvo" type="text" maxlength="120" placeholder="Ex.: Vasto lateral"></label>
+            <label class="ex-campo">Aparelho<input id="f-equip" type="text" maxlength="60" list="l-equip" placeholder="Ex.: banco inclinado"></label>
+            <label class="ex-campo">Tipo de carga<select id="f-tipo"></select></label>
+            <label class="ex-campo">Nível<select id="f-nivel"><option value="">Escolha</option><option value="iniciante">Iniciante</option><option value="intermediario">Intermediário</option></select></label>
+          </div>
+          <datalist id="l-equip"></datalist>
+          <label class="ex-check"><input id="f-unilateral" type="checkbox"> Faz um lado de cada vez</label>
+          <label class="ex-check"><input id="f-isometrico" type="checkbox"> Conta por tempo parado, como a prancha</label>
+          <label class="ex-campo">Como fazer: um passo por linha, de 3 a 6 passos<textarea id="f-instr" placeholder="Sente no aparelho e apoie as costas.&#10;Empurre até quase esticar os joelhos.&#10;Volte devagar."></textarea></label>
+        </div>
+
+        <div class="ex-box">
+          <h2>Capas e vídeo</h2>
+          <p class="ex-nota">Imagem JPG, PNG ou WebP: o painel ajusta tamanho e peso sozinho, mas não corta. Deitada precisa ser 4:3 (a partir de 800 × 600) e em pé 9:16 (a partir de 810 × 1440). Vídeo MP4 em pé, 9:16, de até 10 segundos. Sem selo de IA dentro da imagem.</p>
+          <div id="ex-midias" class="ex-arquivos"></div>
+        </div>
+
+        <div class="ex-box">
+          <h2>O que falta</h2>
+          <ul id="ex-pend" class="ex-pend"></ul>
+        </div>
+
+        <div class="ex-rodape">
+          <button id="ex-voltar" class="ex-btn" type="button">Ver todos</button>
+          <button id="ex-salvar" class="ex-btn" type="button">Salvar rascunho</button>
+          <button id="ex-pronto" class="ex-btn prim" type="button">Marcar como pronto para entrar</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    // Listas oficiais (as mesmas travas do banco, migration 091). Texto livre proibido.
+    var SUBGRUPOS = {
+      'Abdômen': ['Superior', 'Médio', 'Inferior'], 'Adutores': ['Adutores'], 'Antebraço': ['Antebraço'],
+      'Bíceps': ['Cabeça longa', 'Braquial', 'Cabeça curta'], 'Costas': ['Remada', 'Puxada'],
+      'Glúteos': ['Glúteo máximo', 'Glúteo médio e mínimo'], 'Lombar': ['Lombar'], 'Oblíquos': ['Oblíquos'],
+      'Ombros': ['Posterior', 'Lateral', 'Superior', 'Manguito rotador'], 'Panturrilha': ['Panturrilha'],
+      'Peito': ['Superior', 'Média', 'Inferior'], 'Posteriores de coxa': ['Posteriores de coxa'],
+      'Quadríceps': ['Quadríceps'], 'Trapézio': ['Trapézio'],
+      'Tríceps': ['Pulley — empurrando para baixo', 'Testa — empurrando para frente', 'Francês — empurrando para cima']
+    };
+    var TIPOS = [['par_halteres', 'Par de halteres (×2)'], ['um_halter', 'Um halter'], ['barra_anilhas', 'Barra e anilhas'],
+                 ['seletor', 'Máquina com seletor'], ['polia', 'Polia'], ['peso_corpo', 'Peso do corpo']];
+    // tipo, rótulo, final do arquivo, largura, altura, obrigatório
+    var MIDIAS = [
+      ['capa43_feminino', 'Capa deitada, feminino', '_feminino43.jpeg', 800, 600, true],
+      ['capa43_masculino', 'Capa deitada, masculino', '_masculino43.jpeg', 800, 600, true],
+      ['capa916_feminino', 'Capa em pé, feminino', '_feminino916.jpeg', 810, 1440, true],
+      ['capa916_masculino', 'Capa em pé, masculino', '_masculino916.jpeg', 810, 1440, true],
+      ['video_masculino', 'Vídeo masculino', '_masculino.mp4', 9, 16, true],
+      ['video_feminino', 'Vídeo feminino (opcional)', '_feminino.mp4', 9, 16, false]
+    ];
+    var EQUIPS = ['banco declinado', 'banco inclinado', 'banco reto', 'banco romano', 'banco scott', 'barra', 'barra fixa', 'barra olimpica', 'barra reta', 'barra W', 'halteres', 'leg press', 'máquina', 'peso corporal', 'polia', 'Smith', 'solo'];
+    var BUCKET = 'catalogo-exercicios', MAX_CAPA = 153600, MAX_VIDEO = 31457280;
+    var CAMPOS = ['f-nome', 'f-grupo', 'f-subgrupo', 'f-alvo', 'f-equip', 'f-tipo', 'f-nivel', 'f-unilateral', 'f-isometrico', 'f-instr'];
+    var FALTA_BANCO = { nome_fora_do_padrao: 'nome fora do padrão', instrucoes_3_a_6_passos: 'os passos', passo_com_reticencias_ou_vazio: 'um passo com reticências', capa_menos_de_4_arquivos: 'as 4 capas', video_masculino: 'o vídeo masculino' };
+
+    var lista = [], doApp = null, atual = null, enviadas = {}, ocupado = false;
+    var pedido = Number(new URLSearchParams(location.search).get('pedido')) || null; // pedido da academia que este cadastro atende
+
+    function $(id) { return document.getElementById(id); }
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    function aviso(cls, txt) { var a = $('ex-aviso'); a.className = 'ex-aviso ' + cls; a.textContent = txt; if (txt) window.scrollTo(0, 0); }
+    function cli() { return AdminComum.obterCliente(); }
+    function opcoes(sel, pares, vazio) {
+      sel.textContent = '';
+      [['', vazio]].concat(pares).forEach(function (p) { var o = el('option', null, p[1]); o.value = p[0]; sel.appendChild(o); });
+    }
+    // Identificador gerado do nome: sem acento, minúsculo, palavras separadas por "_". Não muda mais depois do primeiro salvamento.
+    function gerarSrc(nome) {
+      return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80);
+    }
+    function srcValido(s) { return /^[a-z0-9][a-z0-9 _-]{1,78}[a-z0-9]$/.test(s); }
+
+    function lerForm() {
+      var nome = $('f-nome').value.trim(), src = atual.src || gerarSrc(nome), v = function (id) { return $(id).value.trim() || null; };
+      return {
+        src: src, nome: nome, grupo: v('f-grupo'), subgrupo: v('f-subgrupo'), tipo_carga: v('f-tipo'), equip: v('f-equip'), alvo: v('f-alvo'), nivel: v('f-nivel'),
+        porte: 'pequena', // o banco exige; o app não usa este campo para nada hoje
+        unilateral: $('f-unilateral').checked, isometrico: $('f-isometrico').checked,
+        instr: $('f-instr').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean),
+        capa: src, capa_pasta: atual.capa_pasta || src
+      };
+    }
+
+    // O que trava o envio. "nome" separa o que já impede salvar o rascunho.
+    function problemasDoNome(d) {
+      if (d.nome.length < 3 || !srcValido(d.src)) return 'Escreva o nome do exercício.';
+      if (/[()]|\.\.\.|…|\s{2,}/.test(d.nome) || d.nome.charAt(0) !== d.nome.charAt(0).toUpperCase()) return 'Nome: comece com letra maiúscula e não use parênteses, reticências nem espaço duplo.';
+      if (doApp && doApp[gerarSrc(d.nome)]) return 'Já existe um exercício com esse nome no app.';
+      if (lista.some(function (e) { return e.src !== atual.src && (e.src === d.src || gerarSrc(e.nome) === gerarSrc(d.nome)); })) return 'Já existe um cadastro com esse nome. Abra o existente em "Ver todos".';
+      return null;
+    }
+    function problemasDaCarga(d) {
+      if (d.tipo_carga === 'um_halter' && !d.unilateral) return '"Um halter" pede marcar "Faz um lado de cada vez".';
+      if (d.tipo_carga === 'par_halteres' && d.unilateral) return '"Par de halteres" não combina com "Faz um lado de cada vez".';
+      if (d.isometrico && d.tipo_carga && d.tipo_carga !== 'peso_corpo' && d.tipo_carga !== 'barra_anilhas') return '"Conta por tempo parado" só vale com peso do corpo ou barra e anilhas.';
+      return null;
+    }
+    function pendencias(d) {
+      var p = [problemasDoNome(d), problemasDaCarga(d)];
+      if (!d.grupo) p.push('Escolha o grupo muscular.'); else if (!d.subgrupo) p.push('Escolha a parte do grupo.');
+      if (!d.alvo || d.alvo.length < 2) p.push('Escreva o músculo principal.');
+      if (!d.equip || d.equip.length < 2) p.push('Escreva o aparelho.');
+      if (!d.tipo_carga) p.push('Escolha o tipo de carga.');
+      if (!d.nivel) p.push('Escolha o nível.');
+      if (d.instr.length < 3 || d.instr.length > 6) p.push('Como fazer: de 3 a 6 passos (agora ' + d.instr.length + ').');
+      if (d.instr.some(function (i) { return /\.\.\.|…/.test(i); })) p.push('Como fazer: tire as reticências.');
+      MIDIAS.forEach(function (m) { if (m[5] && !enviadas[m[0]]) p.push('Envie: ' + m[1].toLowerCase() + '.'); });
+      return p.filter(Boolean);
+    }
+    function atualizar() {
+      var p = pendencias(lerForm()), ul = $('ex-pend'), travado = ocupado || atual.publicado;
+      ul.textContent = ''; ul.className = 'ex-pend' + (p.length ? '' : ' ok');
+      (atual.publicado ? ['Este exercício já está publicado e não pode ser mudado aqui.'] : atual.pronto ? ['Pronto para entrar. Se mudar algo, marque de novo.'] : p.length ? p : ['Nada. Já pode marcar como pronto.'])
+        .forEach(function (t) { ul.appendChild(el('li', null, t)); });
+      $('ex-pronto').disabled = travado || atual.pronto || p.length > 0;
+      $('ex-salvar').disabled = travado;
+      CAMPOS.forEach(function (id) { $(id).disabled = travado; });
+      document.querySelectorAll('#ex-midias button').forEach(function (b) { b.disabled = travado; });
+      return p;
+    }
+    function trabalhando(sim) { ocupado = sim; atualizar(); }
+    function mudou() { aviso('', ''); atual.pronto = false; atualizar(); }
+
+    function desenharMidias() {
+      var box = $('ex-midias'); box.textContent = '';
+      MIDIAS.forEach(function (m) {
+        var video = m[0].indexOf('video') === 0, c = el('div', 'ex-arq'), inp = el('input'), b = el('button', 'ex-btn', (enviadas[m[0]] ? 'Trocar ' : 'Enviar ') + (video ? 'vídeo' : 'imagem'));
+        c.appendChild(el('strong', null, m[1]));
+        if (enviadas[m[0]]) {
+          var v = el(video ? 'video' : 'img'); v.src = cli().storage.from(BUCKET).getPublicUrl(enviadas[m[0]]).data.publicUrl + '?v=' + Date.now();
+          if (video) { v.muted = v.loop = v.autoplay = true; v.setAttribute('playsinline', ''); } else { v.alt = m[1]; }
+          c.appendChild(v);
+        }
+        inp.type = 'file'; inp.hidden = true; inp.id = 'arq-' + m[0]; inp.accept = video ? 'video/mp4' : 'image/jpeg,image/png,image/webp';
+        b.type = 'button'; b.setAttribute('aria-label', b.textContent + ': ' + m[1]);
+        b.addEventListener('click', function () { inp.click(); });
+        inp.addEventListener('change', function () { var f = inp.files[0]; inp.value = ''; if (f) enviar(m, f, video); });
+        c.appendChild(b); c.appendChild(inp); box.appendChild(c);
+      });
+    }
+
+    function proporcaoCerta(l, a, m) { return Math.abs(l / a - m[3] / m[4]) < 0.01; }
+    // Capa: confere a proporção, põe na medida exata e baixa a qualidade até caber em 150 KB. Nunca corta.
+    function prepararCapa(m, arq) {
+      return new Promise(function (ok, no) {
+        var url = URL.createObjectURL(arq), im = new Image();
+        im.onerror = function () { URL.revokeObjectURL(url); no(new Error(m[1] + ': não consegui abrir. Use JPG, PNG ou WebP.')); };
+        im.onload = function () {
+          var l = im.naturalWidth, a = im.naturalHeight;
+          URL.revokeObjectURL(url);
+          if (!proporcaoCerta(l, a, m) || l < m[3] || a < m[4]) { no(new Error(m[1] + ': precisa ser ' + (m[3] > m[4] ? '4:3' : '9:16') + ', a partir de ' + m[3] + ' × ' + m[4] + '. Esta tem ' + l + ' × ' + a + '.')); return; }
+          if (arq.type === 'image/jpeg' && l === m[3] && a === m[4] && arq.size <= MAX_CAPA) { ok(arq); return; }
+          var t = el('canvas'), x, q = 0.92; t.width = m[3]; t.height = m[4]; x = t.getContext('2d');
+          x.fillStyle = '#fff'; x.fillRect(0, 0, m[3], m[4]); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, m[3], m[4]);
+          (function tenta() {
+            t.toBlob(function (b) {
+              if (b && b.size <= MAX_CAPA) { ok(b); return; }
+              q -= 0.07; if (q < 0.4) { no(new Error(m[1] + ': não coube em 150 KB. Use uma imagem com fundo mais simples.')); return; }
+              tenta();
+            }, 'image/jpeg', q);
+          })();
+        };
+        im.src = url;
+      });
+    }
+    function conferirVideo(m, arq) {
+      if (arq.type !== 'video/mp4') return Promise.reject(new Error(m[1] + ': só MP4.'));
+      if (arq.size > MAX_VIDEO) return Promise.reject(new Error(m[1] + ': acima de 30 MB.'));
+      return arq.arrayBuffer().then(function (b) {
+        // H.264 ("avc1") é o único formato dos vídeos atuais e o que todo celular toca.
+        if (new TextDecoder('latin1').decode(b).indexOf('avc1') < 0) throw new Error(m[1] + ': exporte em MP4 H.264. Este formato não toca em todos os celulares.');
+        return new Promise(function (ok, no) {
+          var v = el('video'), url = URL.createObjectURL(arq);
+          v.preload = 'metadata';
+          v.onerror = function () { URL.revokeObjectURL(url); no(new Error(m[1] + ': não consegui abrir este vídeo.')); };
+          v.onloadedmetadata = function () {
+            URL.revokeObjectURL(url);
+            if (!proporcaoCerta(v.videoWidth, v.videoHeight, m) || v.videoWidth < 720) { no(new Error(m[1] + ': precisa ser em pé, 9:16, a partir de 720 × 1280. Este tem ' + v.videoWidth + ' × ' + v.videoHeight + '.')); return; }
+            if (!(v.duration <= 10)) { no(new Error(m[1] + ': no máximo 10 segundos.')); return; }
+            ok(arq);
+          };
+          v.src = url;
+        });
+      });
+    }
+
+    function enviar(m, arq, video) {
+      aviso('', '');
+      var ruim = problemasDoNome(lerForm()) || problemasDaCarga(lerForm()); if (ruim) { aviso('erro', 'Antes do arquivo: ' + ruim); return; }
+      trabalhando(true); aviso('info', 'Enviando ' + m[1].toLowerCase() + '…');
+      var d = lerForm(), caminho = d.capa_pasta + '/' + d.capa + m[2], pronto;
+      (video ? conferirVideo(m, arq) : prepararCapa(m, arq)).then(function (b) { pronto = b; return salvar(); }) // o arquivo precisa do cadastro já gravado
+        .then(function () { return cli().storage.from(BUCKET).upload(caminho, pronto, { upsert: true, contentType: video ? 'video/mp4' : 'image/jpeg' }); })
+        .then(function (r) {
+          if (r.error) throw new Error('O envio do arquivo falhou. Tente de novo.');
+          return cli().rpc('catalogo_registrar_midia', { p_src: d.src, p_tipo: m[0], p_caminho: caminho, p_bytes: pronto.size });
+        }).then(function (r) {
+          if (r.error || !r.data || r.data.ok !== true) throw new Error('O arquivo foi recusado. Tente de novo.');
+          enviadas[m[0]] = caminho; atual.pronto = false; desenharMidias(); aviso('ok', m[1] + ': enviado.');
+        }).catch(function (e) { aviso('erro', e.message || 'Falha ao enviar.'); }).then(function () { trabalhando(false); });
+    }
+
+    function salvar() {
+      var d = lerForm(), ruim = problemasDoNome(d) || problemasDaCarga(d);
+      if (ruim) return Promise.reject(new Error(ruim));
+      return cli().rpc('catalogo_salvar_rascunho', { p: d }).then(function (r) {
+        if (r.error || !r.data || r.data.ok !== true) throw new Error('Não deu para salvar. Confira os campos e tente de novo.');
+        atual.src = d.src; atual.pronto = false;
+        if (!pedido || atual.sugestaoId === pedido) return;
+        return cli().rpc('catalogo_ligar_pedido', { p_src: d.src, p_sugestao_id: pedido }).then(function (x) {
+          if (x.error || !x.data || x.data.ok !== true) throw new Error('Salvou, mas não consegui ligar ao pedido da academia.');
+          atual.sugestaoId = pedido;
+        });
+      });
+    }
+    function comEspera(fazer, certo) {
+      aviso('', ''); trabalhando(true);
+      return fazer().then(function () { aviso('ok', certo); }).catch(function (e) { aviso('erro', e.message || 'Falha de conexão.'); }).then(function () { trabalhando(false); });
+    }
+    function marcarPronto() {
+      return salvar().then(function () { return cli().rpc('catalogo_marcar_pronto', { p_src: atual.src }); }).then(function (r) {
+        if (!r.error && r.data && r.data.ok === true) { atual.pronto = true; return; }
+        var f = r.data && r.data.faltando;
+        throw new Error(f ? 'Ainda falta: ' + f.map(function (x) { return FALTA_BANCO[x] || x.replace('campo_vazio_', '').replace(/_/g, ' '); }).join(', ') + '.' : 'Não deu para marcar agora. Tente de novo.');
+      });
+    }
+
+    function carregar() {
+      return Promise.all([
+        cli().rpc('catalogo_listar_admin'),
+        // Nomes que já existem no app: a lista do site tem os mesmos exercícios.
+        doApp || fetch('assets/data/catalogo-exercicios.json').then(function (r) { return r.json(); }).then(function (j) { doApp = {}; j.forEach(function (e) { doApp[gerarSrc(e.nome)] = true; }); })
+      ]).then(function (r) {
+        if (r[0].error || !r[0].data) throw new Error();
+        lista = r[0].data.exercicios; desenharLista(); return true;
+      }).catch(function () { aviso('erro', 'Não consegui carregar os exercícios agora. Recarregue a página.'); return false; });
+    }
+    function desenharLista() {
+      var box = $('ex-lista'), q = gerarSrc($('ex-busca').value); box.textContent = '';
+      var vis = lista.filter(function (e) { return gerarSrc(e.nome).indexOf(q) >= 0; }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+      if (!vis.length) { box.appendChild(el('p', 'ex-nota', lista.length ? 'Nada com esse nome.' : 'Nenhum exercício novo ainda.')); return; }
+      vis.forEach(function (e) {
+        var l = el('button', 'ex-linha'), t = el('div'), pronto = e.publicado || e.prontoEm;
+        l.type = 'button'; l.style.cssText = 'width:100%;text-align:left;color:var(--texto);font-family:inherit';
+        t.appendChild(el('strong', null, e.nome));
+        t.appendChild(el('span', 'sub', [e.grupo, e.subgrupo].filter(Boolean).join(' · ') || 'Sem grupo ainda'));
+        l.appendChild(t); l.appendChild(el('span', 'ex-sel ' + (pronto ? 'pub' : 'fora'), e.publicado ? 'Publicado' : pronto ? 'Pronto para entrar' : 'Rascunho'));
+        l.addEventListener('click', function () { pedido = e.sugestaoId || null; abrir(e); });
+        box.appendChild(l);
+      });
+    }
+    function preencherSub(grupo, valor) {
+      opcoes($('f-subgrupo'), (SUBGRUPOS[grupo] || []).map(function (s) { return [s, s]; }), grupo ? 'Escolha' : 'Escolha o grupo antes');
+      if (SUBGRUPOS[grupo] && SUBGRUPOS[grupo].length === 1) valor = SUBGRUPOS[grupo][0];
+      $('f-subgrupo').value = valor || '';
+    }
+    function abrir(e) {
+      e = e || {}; aviso('', '');
+      atual = { src: e.src || null, publicado: !!e.publicado, pronto: !!e.prontoEm, sugestaoId: e.sugestaoId || null, capa_pasta: e.capaPasta };
+      enviadas = Object.assign({}, e.midias);
+      $('ex-form-titulo').textContent = e.src ? e.nome : 'Novo exercício';
+      $('ex-pedido').textContent = pedido ? 'Atende um pedido de academia.' : '';
+      $('f-nome').value = e.nome || ''; $('f-grupo').value = e.grupo || ''; preencherSub(e.grupo, e.subgrupo);
+      $('f-alvo').value = e.alvo || ''; $('f-equip').value = e.equip || ''; $('f-tipo').value = e.tipoCarga || ''; $('f-nivel').value = e.nivel || '';
+      $('f-unilateral').checked = !!e.unilateral; $('f-isometrico').checked = !!e.isometrico; $('f-instr').value = (e.instr || []).join('\n');
+      $('ex-tela-lista').style.display = 'none'; $('ex-tela-form').style.display = 'block';
+      desenharMidias(); atualizar(); window.scrollTo(0, 0);
+    }
+    function abrirPedido() {
+      var ja = lista.find(function (e) { return e.sugestaoId === pedido; });
+      if (ja) { abrir(ja); return; }
+      return cli().rpc('admin_listar_sugestoes_exercicio', {}).then(function (r) {
+        var s = (r.data || []).find(function (x) { return Number(x.id) === pedido; });
+        if (!s) { pedido = null; aviso('erro', 'Não encontrei esse pedido.'); return; }
+        abrir({ nome: s.nome_exercicio.charAt(0).toUpperCase() + s.nome_exercicio.slice(1), equip: (s.aparelho || '').slice(0, 60) });
+      });
+    }
+
+    opcoes($('f-grupo'), Object.keys(SUBGRUPOS).map(function (g) { return [g, g]; }), 'Escolha');
+    opcoes($('f-tipo'), TIPOS, 'Escolha');
+    EQUIPS.forEach(function (n) { var o = el('option'); o.value = n; $('l-equip').appendChild(o); });
+    CAMPOS.forEach(function (id) { $(id).addEventListener('input', function () { if (id === 'f-grupo') preencherSub($('f-grupo').value); mudou(); }); });
+    $('ex-busca').addEventListener('input', desenharLista);
+    $('ex-novo').addEventListener('click', function () { pedido = null; abrir(); });
+    $('ex-voltar').addEventListener('click', function () { aviso('', ''); $('ex-tela-form').style.display = 'none'; $('ex-tela-lista').style.display = 'block'; carregar(); });
+    $('ex-salvar').addEventListener('click', function () { comEspera(salvar, 'Rascunho salvo.'); });
+    $('ex-pronto').addEventListener('click', function () { comEspera(marcarPronto, 'Pronto para entrar. Falta a conferência e a próxima atualização do app.'); });
+
+    function mostrar(logado) {
+      $('ex-login').style.display = logado ? 'none' : 'block';
+      $('ex-painel').style.display = logado ? 'block' : 'none';
+      if (logado) carregar().then(function (ok) { if (ok && pedido) abrirPedido(); });
+    }
+    $('ex-entrar').addEventListener('click', function () {
+      var erro = $('ex-login-erro'), b = this; erro.style.display = 'none'; b.disabled = true; b.textContent = 'Entrando...';
+      AdminComum.entrar($('ex-email').value, $('ex-senha').value)
+        .then(function () { $('ex-senha').value = ''; mostrar(true); })
+        .catch(function (e) { erro.textContent = e.message; erro.style.display = 'block'; })
+        .then(function () { b.disabled = false; b.textContent = 'Entrar'; });
+    });
+    $('ex-sair').addEventListener('click', function () { AdminComum.sair().then(function () { mostrar(false); }); });
+    AdminComum.jaLogado().then(mostrar);
+  })();
+  </script>
+</body>
+</html>

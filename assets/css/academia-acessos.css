@@ -1,0 +1,45 @@
+/* Três acessos da academia (Master, Educador Físico, Auxiliar) */
+.aa-topo { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+.aa-topo h2, .aa-titulo { font-size:1.15rem; font-weight:800; margin:0; }
+.aa-nota { color:var(--texto-secundario); font-size:0.88rem; margin:0 0 14px; }
+.aa-erro { color:#ff6a6a; font-size:0.9rem; margin:10px 0; }
+.aa-ok { color:#7ddb8a; font-size:0.9rem; margin:10px 0; }
+.aa-btn { background:none; border:1px solid rgba(255,255,255,0.18); color:var(--texto); border-radius:10px; padding:11px 16px; min-height:44px; cursor:pointer; font-family:inherit; font-size:0.9rem; }
+.aa-btn:hover { border-color:var(--laranja); }
+.aa-btn.perigo { color:#ff6a6a; }
+.aa-btn.pri { background:var(--gradiente); color:#1a0f00; border-color:transparent; font-weight:800; }
+.aa-btn:disabled { opacity:0.5; cursor:default; }
+.aa-btn:focus-visible, .aa-linha:focus-visible, .aa-menu button:focus-visible { outline:2px solid var(--ambar); outline-offset:2px; }
+.aa-acoes { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.aa-menu { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; }
+.aa-menu button { border:1px solid rgba(255,255,255,0.14); background:none; color:var(--texto-secundario); border-radius:999px; padding:10px 16px; min-height:44px; font-family:inherit; font-size:0.9rem; cursor:pointer; }
+.aa-menu button[aria-pressed="true"] { background:var(--texto); color:var(--bg); font-weight:800; }
+.aa-linha { display:flex; width:100%; justify-content:space-between; align-items:center; gap:12px; text-align:left; background:none; border:none; border-bottom:1px solid var(--card-border); color:var(--texto); padding:13px 2px; min-height:52px; font-family:inherit; font-size:0.95rem; cursor:pointer; }
+.aa-linha small { display:block; color:var(--texto-secundario); font-size:0.8rem; margin-top:2px; }
+.aa-linha:disabled { cursor:default; opacity:0.75; }
+.aa-selo { font-size:0.78rem; border-radius:999px; padding:4px 10px; border:1px solid rgba(255,255,255,0.16); color:var(--texto-secundario); white-space:nowrap; }
+.aa-selo.atencao { color:var(--ambar); border-color:var(--ambar); }
+.aa-selo.bom { color:#7ddb8a; border-color:rgba(125,219,138,0.5); }
+.aa-quadro { border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:16px; margin:0 0 16px; }
+.aa-quadro h3 { font-size:0.98rem; font-weight:800; margin:0 0 8px; }
+.aa-quadro.atencao { border-color:var(--ambar); }
+.aa-quadro p { margin:0 0 6px; font-size:0.92rem; white-space:pre-line; }
+.aa-dia { font-weight:800; margin:14px 0 4px; }
+.aa-ex { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--card-border); font-size:0.92rem; }
+.aa-ex img { width:44px; height:44px; border-radius:8px; object-fit:cover; flex-shrink:0; }
+.aa-ex > span { flex:1; min-width:120px; }
+.aa-ex small { display:block; color:var(--texto-secundario); }
+.aa-ex.editar { flex-wrap:wrap; }
+.aa-ex label { font-size:0.76rem; color:var(--texto-secundario); }
+.aa-ex input { width:62px; display:block; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.14); color:var(--texto); border-radius:8px; padding:8px; font-family:inherit; }
+.aa-catalogo { max-height:420px; overflow:auto; border:1px solid var(--card-border); border-radius:12px; padding:4px 12px; }
+.aa-grade { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:0 12px; }
+.aa-tela .campo select { width:100%; }
+.aa-foto { width:52px; height:52px; border-radius:50%; object-fit:cover; background:rgba(255,255,255,0.08); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-weight:800; }
+.aa-pessoa { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--card-border); flex-wrap:wrap; }
+.aa-pessoa > div:nth-child(2) { flex:1; min-width:180px; font-size:0.92rem; }
+.aa-pessoa small { display:block; color:var(--texto-secundario); overflow-wrap:anywhere; }
+@media print { body.aa-imprimindo > *:not(#aa-papel) { display:none !important; } #aa-papel { color:#000; background:#fff; font:12pt/1.5 Georgia,serif; white-space:pre-line; padding:0; } body.aa-imprimindo { background:#fff; } }
+@media screen { #aa-papel { display:none; } }
+.aa-previa { display:block; max-width:320px; width:100%; border-radius:12px; margin-bottom:10px; }
+.aa-previa[hidden] { display:none; }

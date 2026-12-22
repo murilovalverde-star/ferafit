@@ -838,6 +838,7 @@
       cnpj: linha.cnpj,
       endereco: linha.endereco,
       responsavel: linha.responsavel_nome,
+      crefResponsavel: linha.responsavel_cref,
       telefone: linha.telefone,
       apresentacao: linha.apresentacao,
       faixaId: linha.faixa_comercial_id,
@@ -1092,9 +1093,8 @@
   // "ajuste" na migration 020 (só `admin_registrar_cobranca` e
   // `admin_registrar_pagamento`), e nenhum botão de `admin.html` chama
   // essa função hoje -- fora do escopo literal da D043.
-  // `admin_listar_sugestoes_exercicio`/`admin_responder_sugestao_exercicio`
-  // (as 2 últimas das 11 funções da migration) também ficam de fora --
-  // nenhuma tela usa sugestão de exercício ainda.
+  // `admin_listar_sugestoes_exercicio`/`admin_responder_sugestao_exercicio`:
+  // chamadas direto por admin.html (pedidos de exercício das academias).
 
   function parametrosPorTipo(tipo, id) {
     if (tipo !== "academia" && tipo !== "personal") {
