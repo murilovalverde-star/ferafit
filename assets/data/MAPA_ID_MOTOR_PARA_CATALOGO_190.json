@@ -165,7 +165,7 @@
     "subgrupo": "Adutores",
     "nomeNoMotor": "Agachamento sumo na máquina",
     "idCatalogoSite": "Agachamento_Sumo_na_Maquina",
-    "nomeOficialSite": "Agachamento Sumô na Máquina",
+    "nomeOficialSite": "Agachamento sumo na máquina",
     "arquivoDeCapa": "Agachamento_Sumo_na_Maquina_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -215,7 +215,7 @@
     "subgrupo": "Antebraço",
     "nomeNoMotor": "Flexão do punho",
     "idCatalogoSite": "Flexao_do_punho",
-    "nomeOficialSite": "Flexao do punho",
+    "nomeOficialSite": "Flexão do punho",
     "arquivoDeCapa": "Flexao_do_punho_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -235,7 +235,7 @@
     "subgrupo": "Antebraço",
     "nomeNoMotor": "Flexão do punho com barra reta",
     "idCatalogoSite": "Flexao_do_punho_com_barra_reta",
-    "nomeOficialSite": "Flexao do punho com barra reta",
+    "nomeOficialSite": "Flexão do punho com barra reta",
     "arquivoDeCapa": "Flexao_do_punho_com_barra_reta_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -835,7 +835,7 @@
     "subgrupo": "Oblíquos",
     "nomeNoMotor": "Torção russa",
     "idCatalogoSite": "Torcao_russa",
-    "nomeOficialSite": "Torcao russa",
+    "nomeOficialSite": "Torção russa",
     "arquivoDeCapa": "Torcao_russa_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -865,7 +865,7 @@
     "subgrupo": "Lateral",
     "nomeNoMotor": "Elevação lateral unilateral apoiado em banco inclinado",
     "idCatalogoSite": "Elevacao_lateral_unilateral_apoiado",
-    "nomeOficialSite": "Elevacao lateral unilateral apoiado em banco inclinado",
+    "nomeOficialSite": "Elevação lateral unilateral apoiado em banco inclinado",
     "arquivoDeCapa": "Elevacao_lateral_unilateral_apoiado_masculino43.jpeg",
     "metodoDoMatch": "grupo+subgrupo+nome (normalizado) batem, id/src diferentes"
   },
@@ -925,7 +925,7 @@
     "subgrupo": "Manguito rotador",
     "nomeNoMotor": "Rotação externa de ombro",
     "idCatalogoSite": "Rotacao_externa_de_ombro",
-    "nomeOficialSite": "Rotacao externa de ombro",
+    "nomeOficialSite": "Rotação externa de ombro",
     "arquivoDeCapa": "Rotacao_externa_de_ombro_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -935,7 +935,7 @@
     "subgrupo": "Manguito rotador",
     "nomeNoMotor": "Rotação externa de ombro na polia",
     "idCatalogoSite": "Rotacao_externa_de_ombro_na_Polia",
-    "nomeOficialSite": "Rotacao externa de ombro na Polia",
+    "nomeOficialSite": "Rotação externa de ombro na polia",
     "arquivoDeCapa": "Rotacao_externa_de_ombro_na_Polia_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -945,7 +945,7 @@
     "subgrupo": "Manguito rotador",
     "nomeNoMotor": "Rotação interna de ombro",
     "idCatalogoSite": "Rotacao_interna_de_ombro",
-    "nomeOficialSite": "Rotacao interna de ombro",
+    "nomeOficialSite": "Rotação interna de ombro",
     "arquivoDeCapa": "Rotacao_interna_de_ombro_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -955,7 +955,7 @@
     "subgrupo": "Manguito rotador",
     "nomeNoMotor": "Rotação interna de ombro na polia",
     "idCatalogoSite": "Rotacao_interna_de_ombro_na_Polia",
-    "nomeOficialSite": "Rotacao interna de ombro na Polia",
+    "nomeOficialSite": "Rotação interna de ombro na polia",
     "arquivoDeCapa": "Rotacao_interna_de_ombro_na_Polia_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -1095,7 +1095,7 @@
     "subgrupo": "Panturrilha",
     "nomeNoMotor": "Elevação de panturrilha em pé",
     "idCatalogoSite": "Elevacao_de_panturrilha_em_pe",
-    "nomeOficialSite": "Elevacao de panturrilha em pe",
+    "nomeOficialSite": "Elevação de panturrilha em pé",
     "arquivoDeCapa": "Elevacao_de_panturrilha_em_pe_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
@@ -1555,7 +1555,7 @@
     "subgrupo": "Quadríceps",
     "nomeNoMotor": "Agachamento búlgaro",
     "idCatalogoSite": "Agachamento_bulgaro",
-    "nomeOficialSite": "Agachamento bulgaro",
+    "nomeOficialSite": "Agachamento búlgaro",
     "arquivoDeCapa": "Agachamento_bulgaro_masculino43.jpeg",
     "metodoDoMatch": "grupo+subgrupo+nome (normalizado) batem, id/src diferentes"
   },
@@ -1655,7 +1655,7 @@
     "subgrupo": "Trapézio",
     "nomeNoMotor": "Elevação em Y (Y-raise)",
     "idCatalogoSite": "Elevacao_em_Y_Y_raise",
-    "nomeOficialSite": "Elevacao em Y (Y-raise)",
+    "nomeOficialSite": "Elevação em Y (Y-raise)",
     "arquivoDeCapa": "Elevacao_em_Y_Y_raise_masculino43.jpeg",
     "metodoDoMatch": "direto (src == id do catálogo do site)"
   },
