@@ -607,6 +607,8 @@
     nome_obrigatorio: "Informe o nome da academia.",
     nao_autenticado: "Sessão inválida — faça login de novo e tente outra vez.",
     metodo_nao_permitido: "Erro interno (método não permitido) — avise o suporte.",
+    cref_invalido: "CREF inválido. Use o formato 000000-G/UF e preencha o cadastro de novo.",
+    termo_desatualizado: "O Termo do Parceiro mudou. Recarregue a página e preencha o cadastro de novo.",
     falha_cadastro: "Não deu para concluir o cadastro agora. Tenta de novo em instantes.",
     // D071 (2026-10-10) -- migration 043 da Backend: as Edge Functions
     // signup-personal/signup-academia agora exigem aceite_termo_parceiro_versao
@@ -637,7 +639,14 @@
     }).then(function (resposta) {
       return resposta.json().catch(function () { return {}; }).then(function (corpoResposta) {
         if (!resposta.ok || !corpoResposta || corpoResposta.ok !== true) {
-          throw new Error(mensagemErroEdgeFunction(corpoResposta));
+          var erroCadastro = new Error(mensagemErroEdgeFunction(corpoResposta));
+          erroCadastro.codigo = corpoResposta && corpoResposta.error;
+          // 400 e 409 não mudam tentando de novo: é dado do formulário ou conta que já tem outro cadastro.
+          erroCadastro.definitivo = resposta.status === 400 || resposta.status === 409;
+          if (erroCadastro.definitivo && !MENSAGENS_ERRO_EDGE_FUNCTION[erroCadastro.codigo]) {
+            erroCadastro.message = "Algum dado do cadastro não foi aceito. Confira cidade e UF (ex.: São Paulo / SP) e preencha de novo.";
+          }
+          throw erroCadastro;
         }
         return corpoResposta;
       });
@@ -652,9 +661,36 @@
     return cliente.auth.signInWithPassword({ email: (email || "").trim(), password: senha || "" })
       .then(function (resultado) {
         if (resultado.error) {
+          // D102 item 1: e-mail ainda nao confirmado nao e "senha errada".
+          var codigoErro = resultado.error.code || "";
+          var textoErro = resultado.error.message || "";
+          if (codigoErro === "email_not_confirmed" || /not confirmed/i.test(textoErro)) {
+            throw new Error("Confirme seu e-mail pelo link que enviamos e tente entrar de novo.");
+          }
           throw new Error("E-mail ou senha incorretos.");
         }
-        return resultado.data;
+        var dadosLogin = resultado.data;
+        var sessaoLogin = dadosLogin && dadosLogin.session;
+        var pendente = lerCadastroPendente(email);
+        if (!pendente || !sessaoLogin || !sessaoLogin.access_token) {
+          return dadosLogin;
+        }
+        // D102 item 1: primeiro login depois da confirmacao -- conclui o cadastro guardado.
+        var concluir = pendente.tipo === "academia"
+          ? concluirCadastroAcademia(sessaoLogin, pendente.dados)
+          : concluirCadastroPersonal(sessaoLogin, pendente.dados);
+        return concluir.then(function () {
+          limparCadastroPendente();
+          return dadosLogin;
+        }, function (erroConclusao) {
+          if (erroConclusao && erroConclusao.definitivo) { limparCadastroPendente(); }
+          // Conta que já é de outro tipo de parceiro: entra normalmente na conta que tem.
+          if (erroConclusao && erroConclusao.codigo === "papel_ja_definido") { return dadosLogin; }
+          // Falha passageira mantem o pendente para uma nova tentativa. Sai só deste navegador.
+          return Promise.resolve(cliente.auth.signOut({ scope: "local" })).catch(function () {}).then(function () {
+            throw new Error((erroConclusao && erroConclusao.message) || "Não deu para concluir o cadastro agora. Tenta de novo em instantes.");
+          });
+        });
       });
   };
 
@@ -703,26 +739,74 @@
     });
   }
 
-  ParceirosStoreSupabase.cadastrarAcademia = function (dados) {
-    dados = dados || {};
-    var cliente = clienteSupabase();
-    var email = (dados.email || "").trim();
-    var senha = dados.senha || "";
-    if (!email || !senha) {
-      return Promise.reject(new Error("E-mail e senha são obrigatórios para o cadastro."));
+  // D102 item 1 (auditoria 04/11/2026, achado A15) -- com "Confirm email" LIGADO
+  // no Supabase o signUp nao devolve sessao e o cadastro de parceiro parava no
+  // meio (a conta nascia em auth.users, mas nunca virava personal/academia).
+  // Agora: guarda os dados do formulario NESTE navegador (nunca a senha e nunca
+  // as fotos -- arquivo nao se serializa) e conclui o cadastro no primeiro login
+  // depois da confirmacao, em entrarComEmailSenha. Expira em 7 dias.
+  var CHAVE_CADASTRO_PENDENTE = "ferafit_cadastro_parceiro_pendente";
+  var VALIDADE_CADASTRO_PENDENTE_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function limparCadastroPendente() {
+    try { global.localStorage.removeItem(CHAVE_CADASTRO_PENDENTE); } catch (e) { /* sem storage: nada a limpar */ }
+  }
+
+  // Passou de 7 dias: apaga ao abrir a página, mesmo que a pessoa nunca mais entre.
+  function apagarCadastroPendenteVencido() {
+    try {
+      var obj = JSON.parse(global.localStorage.getItem(CHAVE_CADASTRO_PENDENTE) || "null");
+      if (obj && !(Date.now() - obj.criadoEm <= VALIDADE_CADASTRO_PENDENTE_MS)) { limparCadastroPendente(); }
+    } catch (e) { /* sem storage ou texto corrompido: tratado na leitura */ }
+  }
+  apagarCadastroPendenteVencido();
+
+  function guardarCadastroPendente(tipo, email, dados) {
+    var copia = {};
+    Object.keys(dados || {}).forEach(function (chave) {
+      if (chave === "senha" || chave === "fotoPerfil" || chave === "galeria") { return; }
+      copia[chave] = dados[chave];
+    });
+    try {
+      global.localStorage.setItem(CHAVE_CADASTRO_PENDENTE, JSON.stringify({
+        tipo: tipo,
+        email: (email || "").trim().toLowerCase(),
+        dados: copia,
+        criadoEm: Date.now()
+      }));
+      return true;
+    } catch (e) {
+      return false;
     }
-    return cliente.auth.signUp({ email: email, password: senha }).then(function (resultado) {
-      if (resultado.error) {
-        throw new Error(resultado.error.message || "Não deu para criar a conta agora.");
-      }
-      var sessao = resultado.data && resultado.data.session;
-      if (!sessao || !sessao.access_token) {
-        // Projeto configurado para exigir confirmação de e-mail antes de
-        // liberar sessão — a Edge Function só pode ser chamada com um
-        // access_token válido, então paramos aqui com uma mensagem clara
-        // em vez de estourar um erro genérico de "token indefinido".
-        throw new Error("Conta criada. Confirme seu e-mail antes de continuar o cadastro.");
-      }
+  }
+
+  function lerCadastroPendente(email) {
+    try {
+      var bruto = global.localStorage.getItem(CHAVE_CADASTRO_PENDENTE);
+      if (!bruto) { return null; }
+      var obj = JSON.parse(bruto);
+      if (!obj || !obj.dados || (obj.tipo !== "academia" && obj.tipo !== "personal")) { limparCadastroPendente(); return null; }
+      if (!obj.criadoEm || Date.now() - obj.criadoEm > VALIDADE_CADASTRO_PENDENTE_MS) { limparCadastroPendente(); return null; }
+      if (obj.email !== (email || "").trim().toLowerCase()) { return null; }
+      return obj;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function erroConfirmarEmail(tipo, email, dados) {
+    guardarCadastroPendente(tipo, email, dados);
+    var temFotos = !!(dados && (dados.fotoPerfil || (dados.galeria && dados.galeria.length)));
+    var erro = new Error(
+      "Confirme seu e-mail para continuar. Enviamos um link para " + (email || "o seu e-mail") +
+      ". Depois de confirmar, entre aqui com o mesmo e-mail e senha para concluir o cadastro." +
+      (temFotos ? " As fotos que você escolheu não ficam guardadas e precisarão ser enviadas de novo." : "")
+    );
+    erro.codigo = "confirmar_email";
+    return erro;
+  }
+
+  function concluirCadastroAcademia(sessao, dados) {
       var cidadeUf = dividirCidadeUf(dados.cidade);
       // D071 (2026-10-10) -- migration 043 da Backend (D144 dela): a Edge
       // Function agora exige este campo (gatilho BEFORE INSERT em `academias`).
@@ -743,6 +827,8 @@
         // (FOR ALL, migration 004, a 024 so acrescentou colunas e nao mudou
         // nenhuma politica -- conferido no arquivo real antes de escrever
         // esta funcao, nao presumido). Nunca bloqueia o cadastro em si.
+        // Conta que já existia: não troca o perfil dela pelo formulário.
+        if (corpoResposta.ja_existia) { return { id: academiaId, jaExistia: true, userId: sessao.user && sessao.user.id }; }
         return ParceirosStoreSupabase.atualizarMeuPerfil("academia", academiaId, {
           cnpj: dados.cnpj,
           endereco: dados.endereco,
@@ -763,25 +849,9 @@
           };
         });
       });
-    });
-  };
+  }
 
-  ParceirosStoreSupabase.cadastrarPersonal = function (dados) {
-    dados = dados || {};
-    var cliente = clienteSupabase();
-    var email = (dados.email || "").trim();
-    var senha = dados.senha || "";
-    if (!email || !senha) {
-      return Promise.reject(new Error("E-mail e senha são obrigatórios para o cadastro."));
-    }
-    return cliente.auth.signUp({ email: email, password: senha }).then(function (resultado) {
-      if (resultado.error) {
-        throw new Error(resultado.error.message || "Não deu para criar a conta agora.");
-      }
-      var sessao = resultado.data && resultado.data.session;
-      if (!sessao || !sessao.access_token) {
-        throw new Error("Conta criada. Confirme seu e-mail antes de continuar o cadastro.");
-      }
+  function concluirCadastroPersonal(sessao, dados) {
       // D071 (2026-10-10) -- mesma exigencia nova da migration 043, ver o
       // comentario equivalente em cadastrarAcademia acima.
       return chamarEdgeFunctionCadastro("signup-personal", sessao.access_token, {
@@ -794,6 +864,8 @@
         // bairro, experiencias, telefone, apresentacao) nao existem na Edge
         // Function signup-personal (019) -- gravados a seguir por UPDATE
         // direto, mesma logica e mesmo motivo do cadastro de academia acima.
+        // Conta que já existia: não troca o perfil dela pelo formulário.
+        if (corpoResposta.ja_existia) { return { id: personalId, jaExistia: true, userId: sessao.user && sessao.user.id }; }
         return ParceirosStoreSupabase.atualizarMeuPerfil("personal", personalId, {
           formacao: dados.formacao,
           especializacao: dados.especializacao,
@@ -816,6 +888,49 @@
           };
         });
       });
+  }
+
+  ParceirosStoreSupabase.cadastrarAcademia = function (dados) {
+    dados = dados || {};
+    var cliente = clienteSupabase();
+    var email = (dados.email || "").trim();
+    var senha = dados.senha || "";
+    if (!email || !senha) {
+      return Promise.reject(new Error("E-mail e senha são obrigatórios para o cadastro."));
+    }
+    return cliente.auth.signUp({ email: email, password: senha }).then(function (resultado) {
+      if (resultado.error) {
+        throw new Error(resultado.error.message || "Não deu para criar a conta agora.");
+      }
+      var sessao = resultado.data && resultado.data.session;
+      if (!sessao || !sessao.access_token) {
+        // Projeto configurado para exigir confirmação de e-mail antes de
+        // liberar sessão — a Edge Function só pode ser chamada com um
+        // access_token válido, então paramos aqui com uma mensagem clara
+        // em vez de estourar um erro genérico de "token indefinido".
+        throw erroConfirmarEmail("academia", email, dados);
+      }
+      return concluirCadastroAcademia(sessao, dados);
+    });
+  };
+
+  ParceirosStoreSupabase.cadastrarPersonal = function (dados) {
+    dados = dados || {};
+    var cliente = clienteSupabase();
+    var email = (dados.email || "").trim();
+    var senha = dados.senha || "";
+    if (!email || !senha) {
+      return Promise.reject(new Error("E-mail e senha são obrigatórios para o cadastro."));
+    }
+    return cliente.auth.signUp({ email: email, password: senha }).then(function (resultado) {
+      if (resultado.error) {
+        throw new Error(resultado.error.message || "Não deu para criar a conta agora.");
+      }
+      var sessao = resultado.data && resultado.data.session;
+      if (!sessao || !sessao.access_token) {
+        throw erroConfirmarEmail("personal", email, dados);
+      }
+      return concluirCadastroPersonal(sessao, dados);
     });
   };
 
