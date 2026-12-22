@@ -211,7 +211,7 @@
   }
   // Alerta de saúde por ficha, para "Aplicar a alunos" (parceiro.html): { ficha_id: situacao }
   A.alertasDeSaude = function (academiaId) {
-    return rpc("academia_alertas_de_saude", { p_academia_id: academiaId }).then(function (l) { var m = {}; l.forEach(function (x) { m[x.ficha_id] = x.situacao; }); return m; });
+    return rpc("academia_alertas_de_saude", { p_academia_id: academiaId });
   };
   // Aplicar pela lista de treinos base (parceiro.html)
   A.aplicarNaFicha = function (fichaId, modo, baseId, lista) {

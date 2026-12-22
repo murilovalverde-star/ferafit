@@ -5784,16 +5784,20 @@
         if (h.getMonth() < d.getMonth() || (h.getMonth() === d.getMonth() && h.getDate() < d.getDate())) { i--; }
         return i;
       }
-      function aaTemTexto(v) {
-        if (v == null) { return false; }
-        if (Array.isArray(v)) { return v.some(aaTemTexto); }
-        if (typeof v === 'object') { return Object.keys(v).some(function (k) { return aaTemTexto(v[k]); }); }
-        var t = String(v).trim().toLowerCase(); return !!t && t !== 'nao' && t !== 'não' && t !== 'nenhum' && t !== 'nenhuma' && t !== 'false';
-      }
-      function aaAlertaSaude(f) {
+      // Personal: a saúde está na ficha. Mesma regra da academia (script 111): "sem alerta" só com doenças, lesões e
+      // restrições respondidas com "não"; campo em branco não é "não". Aluno do app tem questionário próprio, lido na ficha dele.
+      function aaSituacaoSaude(f) {
         var a = f.anamnese || {};
-        return aaTemTexto(a.lesoes) || aaTemTexto(a.restricoesMedicas) || aaTemTexto(a.doencas) || aaTemTexto(a.observacoesSaude);
+        var r = ['doencas', 'lesoes', 'restricoesMedicas', 'medicamentos', 'gestacaoPosParto'].map(function (k) {
+          var v = a[k] == null ? '' : typeof a[k] === 'object' ? JSON.stringify(a[k]) : String(a[k]);
+          v = v.toLowerCase().replace(/^[\s.!]+|[\s.!]+$/g, '');
+          return !v || v === '[]' || v === '{}' ? 'branco' : ['não', 'nao', 'nenhum', 'nenhuma', 'nada', 'false'].indexOf(v) !== -1 ? 'nao' : 'sim';
+        });
+        if (r.indexOf('sim') !== -1) { return 'com_alerta'; }
+        if (f.aluno_user_id) { return 'ver_questionario'; }
+        return r[0] === 'nao' && r[1] === 'nao' && r[2] === 'nao' ? 'sem_alerta' : 'nao_informada';
       }
+      var AA_SEM_SAUDE = { com_alerta: '', sem_alerta: '', nao_informada: 'Saúde não informada', ver_questionario: 'Veja o questionário de saúde na ficha' };
       function aaNivel(f, niveisApp) {
         var n = (f.aluno_user_id && niveisApp[f.aluno_user_id]) || (f.anamnese && f.anamnese.nivelExperiencia) || '';
         n = String(n).toLowerCase();
@@ -5829,8 +5833,8 @@
         Promise.all([aaTodasAsFichas(), pNiveis, pSaude]).then(function (res) {
           var saude = res[2];
           aaFichas = (res[0] || []).filter(function (f) { return !f.desvinculada_em; }).map(function (f) {
-            return { id: f.id, nome: f.nome, sexo: f.sexo || '', idade: aaIdade(f.data_nascimento), nivel: aaNivel(f, niveisApp), alerta: saude ? saude[f.id] === 'com_alerta' : aaAlertaSaude(f),
-              semSaude: saude && saude[f.id] !== 'com_alerta' && saude[f.id] !== 'sem_alerta' ? (saude[f.id] === 'nao_informada' ? 'Saúde não informada' : 'Saúde não autorizada') : '' };
+            var sit = saude ? saude[f.id] : aaSituacaoSaude(f);
+            return { id: f.id, nome: f.nome, sexo: f.sexo || '', idade: aaIdade(f.data_nascimento), nivel: aaNivel(f, niveisApp), alerta: sit === 'com_alerta', semSaude: sit in AA_SEM_SAUDE ? AA_SEM_SAUDE[sit] : 'Saúde não autorizada' };
           });
           var html = '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 2px;">Aplicar a alunos</h2>' +
             '<p style="color:var(--texto-secundario);font-size:0.84rem;margin:0 0 12px;">Treino base: <strong>' + escaparHtmlAluno(tb.nome) + '</strong>. Cada aluno recebe uma cópia; mudar o treino base depois não muda quem já recebeu.</p>';
@@ -5843,7 +5847,7 @@
             sel('aa-f-sexo', 'Sexo', [['', 'Todos'], ['masculino', 'Masculino'], ['feminino', 'Feminino']]) +
             sel('aa-f-idade', 'Idade', [['', 'Todas'], ['0-17', 'Até 17'], ['18-29', '18 a 29'], ['30-44', '30 a 44'], ['45-59', '45 a 59'], ['60-200', '60 ou mais']]) +
             sel('aa-f-nivel', 'Nível', [['', 'Todos'], ['iniciante', 'Iniciante'], ['intermediario', 'Intermediário'], ['avancado', 'Avançado']]) +
-            sel('aa-f-alerta', 'Saúde', [['', 'Todos'], ['com', 'Com alerta de saúde'], ['sem', 'Sem alerta']].concat(saude ? [['nd', 'Não informada ou não autorizada']] : [])) +
+            sel('aa-f-alerta', 'Saúde', [['', 'Todos'], ['com', 'Com alerta de saúde'], ['sem', 'Sem alerta'], ['nd', saude ? 'Não informada ou não autorizada' : 'Não informada ou a conferir']]) +
             '</div>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;"><strong id="aa-contagem" style="font-size:0.9rem;"></strong>' +
             '<span style="display:flex;gap:8px;"><button type="button" onclick="aaMarcar(true)" style="background:none;border:1px solid var(--card-border);color:var(--texto);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:0.8rem;">Marcar todos</button>' +

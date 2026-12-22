@@ -170,7 +170,7 @@
         .from("fichas_aluno_parceiro")
         .select("id,nome,email,telefone,data_nascimento,treino_modo,aluno_user_id,criado_em" +
           // 18/12 (Murilo): aplicar treino por filtro (sexo, idade, nível, alerta de saúde)
-          (opcoes.colunasFiltro ? ",sexo,anamnese,observacao" : ""), { count: "exact" })
+          (opcoes.colunasFiltro ? ",sexo,anamnese" : ""), { count: "exact" })
         .eq(coluna, parceiro.id);
       if (somenteAtivas) {
         c = c.is("desvinculada_em", null);
@@ -437,11 +437,13 @@
   // (treino_config.validadeTreinos). O app usa treino_fim para "treinos vencidos".
   FichasStoreSupabase.definirValidadeTreino = function (fichaId, inicio, fim, nTreinos) {
     var cliente = clienteSupabase();
-    var n = nTreinos == null || nTreinos === "" ? null : parseInt(nTreinos, 10);
-    if (n !== null && (!(n >= 1) || n > 500)) { return Promise.reject(new Error("Número de treinos deve ficar entre 1 e 500.")); }
+    var n = nTreinos == null || nTreinos === "" ? null : Number(nTreinos);
+    if (n !== null && (!(n >= 1) || n > 500 || n % 1 !== 0)) { return Promise.reject(new Error("Número de treinos deve ficar entre 1 e 500.")); }
     if (inicio && fim && fim < inicio) { return Promise.reject(new Error("O fim da validade não pode ser antes do início.")); }
-    return lerTreinoConfigAtual(cliente, fichaId).then(function (cfg) {
-      var novo = Object.assign({}, cfg || {});
+    // Se a leitura falhar, para: gravar por cima apagaria a divisão e o tipo do treino.
+    return cliente.from("fichas_aluno_parceiro").select("treino_config").eq("id", fichaId).single().then(function (lido) {
+      if (lido.error) { return lido; }
+      var novo = Object.assign({}, lido.data.treino_config || {});
       if (n === null) { delete novo.validadeTreinos; } else { novo.validadeTreinos = n; }
       return cliente.from("fichas_aluno_parceiro")
         .update({ treino_inicio: inicio || null, treino_fim: fim || null, treino_config: novo })
