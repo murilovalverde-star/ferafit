@@ -284,7 +284,8 @@
       categoria: linha.categoria,
       telaAtual: linha.tela_atual,
       versaoApp: linha.versao_app,
-      pontos: linha.pontos
+      pontos: linha.pontos,
+      texto: linha.texto
     };
   }
 
@@ -294,7 +295,7 @@
     filtros = filtros || {};
     var cliente = clienteSupabaseFeedback();
     var consulta = cliente.from("beta_feedback")
-      .select("id, created_at, canal, reacao, categoria, tela_atual, versao_app, pontos")
+      .select("id, created_at, canal, reacao, categoria, tela_atual, versao_app, pontos, texto")
       .order("created_at", { ascending: false });
     if (filtros.versaoApp) { consulta = consulta.eq("versao_app", filtros.versaoApp); }
     if (filtros.tela) { consulta = consulta.eq("tela_atual", filtros.tela); }
@@ -310,7 +311,7 @@
   FeedbackStoreSupabase.listarTodosSemFiltro = function () {
     var cliente = clienteSupabaseFeedback();
     return cliente.from("beta_feedback")
-      .select("id, created_at, canal, reacao, categoria, tela_atual, versao_app, pontos")
+      .select("id, created_at, canal, reacao, categoria, tela_atual, versao_app, pontos, texto")
       .order("created_at", { ascending: false })
       .then(function (resultado) {
         if (resultado.error) {

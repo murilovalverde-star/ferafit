@@ -26,9 +26,9 @@
         return c.rpc('sou_admin');
       })
       .then(function (r) {
-        if (r.error) throw new Error('Nao foi possivel entrar agora. Tente de novo em instantes.');
+        if (r.error) throw new Error('Não foi possível entrar agora. Tente de novo em instantes.');
         if (r.data !== true) {
-          return c.auth.signOut().then(function () { throw new Error('Esta conta nao tem acesso ao painel.'); });
+          return c.auth.signOut().then(function () { throw new Error('Esta conta não tem acesso ao painel.'); });
         }
         return true;
       });

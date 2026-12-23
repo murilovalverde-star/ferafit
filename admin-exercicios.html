@@ -3,33 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cadastro de exercício — Painel Fera Fit</title>
+  <title>Incluir exercício — Painel do dono — Fera Fit</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/admin-painel.css?v=20261223">
   <script src="assets/js/supabase.js"></script>
-  <script src="assets/js/admin-comum.js?v=20261222a"></script>
+  <script src="assets/js/admin-comum.js?v=20261223"></script>
+  <script src="assets/js/admin-casca.js?v=20261223"></script>
   <style>
-    .ex-wrap{max-width:860px;margin:0 auto;padding:16px}
-    .ex-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
-    .ex-topo h1{font-size:1.35rem;margin:0}
-    .ex-btn{background:var(--card);color:var(--texto);border:1px solid var(--card-border);border-radius:12px;padding:10px 14px;font-size:.95rem;cursor:pointer}
-    .ex-btn.prim{background:var(--gradiente);color:#1a1008;font-weight:700;border:0}
-    .ex-btn[disabled]{opacity:.5;cursor:not-allowed}
     .ex-aviso{border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:.92rem;display:none}
     .ex-aviso.ok{display:block;background:rgba(80,200,120,.10);border:1px solid rgba(80,200,120,.45);color:#b9ecc9}
     .ex-aviso.erro{display:block;background:rgba(255,106,106,.12);border:1px solid #ff6a6a;color:#ffb3b3}
     .ex-aviso.info{display:block;background:rgba(255,178,56,.14);border:1px solid #ffb238;color:#ffd58a}
     .ex-nota{color:var(--texto-secundario);font-size:.82rem;margin:0 0 14px}
-    .ex-filtros{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-    .ex-filtros input,.ex-filtros select,.ex-campo input,.ex-campo select,.ex-campo textarea{box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--card-border);background:#0f0d0b;color:var(--texto);font-size:1rem;font-family:inherit}
-    .ex-filtros input{flex:1;min-width:160px}
-    .ex-linha{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--card-border);border-radius:var(--raio);padding:12px 14px;margin:0 0 8px;cursor:pointer}
-    .ex-linha strong{display:block;font-size:.98rem}
-    .ex-linha span.sub{font-size:.8rem;color:var(--texto-secundario)}
-    .ex-sel{font-size:.75rem;padding:3px 8px;border-radius:99px;border:1px solid var(--card-border);white-space:nowrap}
-    .ex-sel.pub{border-color:rgba(80,200,120,.6);color:#b9ecc9}
-    .ex-sel.fora{border-color:#ffb238;color:#ffd58a}
     .ex-campo{display:block;margin:0 0 12px;font-size:.85rem;color:var(--texto-secundario)}
     .ex-campo input,.ex-campo select,.ex-campo textarea{width:100%;margin-top:4px}
     .ex-campo textarea{min-height:120px;resize:vertical}
@@ -40,52 +27,29 @@
     .ex-box{background:var(--card);border:1px solid var(--card-border);border-radius:var(--raio);padding:14px;margin:0 0 14px}
     .ex-box h2{font-size:1.05rem;margin:0 0 10px}
     .ex-pend{margin:0 0 12px;padding-left:18px;font-size:.88rem;color:#ffd58a}
-    .ex-midia{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:.88rem}
-    .ex-midia input{max-width:55%}
-    .ex-rodape{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap}
-    #ex-login{max-width:380px;margin:24px auto;background:var(--card);border-radius:var(--raio);padding:16px}
+    .ex-rodape{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap}
+    @media (max-width:900px){.ex-rodape{position:static}}
     .ex-campo small{display:block;margin-top:3px}
     .ex-arquivos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
     .ex-arq{border:1px solid var(--card-border);border-radius:12px;padding:12px;font-size:.88rem}
     .ex-arq img,.ex-arq video{display:block;width:100%;height:150px;object-fit:contain;margin:8px 0;background:#0f0d0b;border-radius:8px}
-    .ex-arq .ex-btn{width:100%;margin-top:8px}
+    .ex-arq .pn-btn{width:100%;margin-top:8px}
     .ex-arq p{margin:6px 0 0}
     .ex-pend.ok{color:#b9ecc9}
   </style>
 </head>
 <body>
-  <div class="ex-wrap">
-    <section id="ex-login" style="display:none">
-      <h1 style="font-size:1.2rem;margin:0 0 14px">Entrar no painel</h1>
-      <label class="ex-campo">E-mail<input id="ex-email" type="email" autocomplete="username"></label>
-      <label class="ex-campo">Senha<input id="ex-senha" type="password" autocomplete="current-password"></label>
-      <p id="ex-login-erro" class="ex-aviso erro" style="display:none"></p>
-      <button id="ex-entrar" class="ex-btn prim" type="button" style="width:100%">Entrar</button>
-    </section>
-
-    <main id="ex-painel" style="display:none">
-      <div class="ex-topo">
-        <h1>Cadastro de exercício</h1>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="ex-btn" href="admin.html" onclick="if (window.opener) { window.close(); return false; }" style="text-decoration:none">Voltar ao painel</a>
-          <button id="ex-sair" class="ex-btn" type="button">Sair</button>
-        </div>
-      </div>
+  <main id="pn-tela" class="pn-tela" hidden>
+      <a class="pn-voltar" id="ex-volta" href="admin.html#exercicios/cadastros">‹ Exercícios e aparelhos</a>
+      <div class="pn-cabeca"><div>
+        <h1 id="ex-form-titulo">Incluir exercício</h1>
+        <p id="ex-pedido">Preencha, envie as capas e o vídeo e marque como pronto. Os alunos só veem depois da conferência e da próxima atualização do app.</p>
+      </div></div>
       <div id="ex-aviso" class="ex-aviso" role="status"></div>
 
-      <section id="ex-tela-lista">
-        <p class="ex-nota">Aqui você prepara o exercício novo. Quando estiver completo, ele fica "Pronto para entrar". Os alunos só veem depois da conferência e da próxima atualização do app.</p>
-        <div class="ex-filtros">
-          <input id="ex-busca" type="search" placeholder="Buscar por nome" aria-label="Buscar por nome">
-          <button id="ex-novo" class="ex-btn prim" type="button">+ Novo exercício</button>
-        </div>
-        <div id="ex-lista"></div>
-      </section>
-
-      <section id="ex-tela-form" style="display:none">
+      <section id="ex-tela-form" hidden>
         <div class="ex-box">
-          <h2 id="ex-form-titulo">Novo exercício</h2>
-          <p class="ex-nota" id="ex-pedido"></p>
+          <h2>Dados do exercício</h2>
           <label class="ex-campo">Nome do exercício<input id="f-nome" type="text" maxlength="60"></label>
           <div class="ex-grade">
             <label class="ex-campo">Grupo muscular<select id="f-grupo"></select></label>
@@ -113,18 +77,16 @@
         </div>
 
         <div class="ex-rodape">
-          <button id="ex-voltar" class="ex-btn" type="button">Ver todos</button>
-          <button id="ex-salvar" class="ex-btn" type="button">Salvar rascunho</button>
-          <button id="ex-pronto" class="ex-btn prim" type="button">Marcar como pronto para entrar</button>
+          <button id="ex-salvar" class="pn-btn" type="button">Salvar rascunho</button>
+          <button id="ex-pronto" class="pn-btn pri" type="button">Marcar como pronto para entrar</button>
         </div>
       </section>
-    </main>
-  </div>
+  </main>
 
   <script>
   (function () {
     'use strict';
-    // Listas oficiais (as mesmas travas do banco, migration 091). Texto livre proibido.
+    // Listas oficiais (as mesmas travas do banco, migration 091). O aparelho é a exceção: pode ser um nome novo.
     var SUBGRUPOS = {
       'Abdômen': ['Superior', 'Médio', 'Inferior'], 'Adutores': ['Adutores'], 'Antebraço': ['Antebraço'],
       'Bíceps': ['Cabeça longa', 'Braquial', 'Cabeça curta'], 'Costas': ['Remada', 'Puxada'],
@@ -150,8 +112,8 @@
     var CAMPOS = ['f-nome', 'f-grupo', 'f-subgrupo', 'f-alvo', 'f-equip', 'f-tipo', 'f-nivel', 'f-unilateral', 'f-isometrico', 'f-instr'];
     var FALTA_BANCO = { nome_fora_do_padrao: 'nome fora do padrão', instrucoes_3_a_6_passos: 'os passos', passo_com_reticencias_ou_vazio: 'um passo com reticências', capa_menos_de_4_arquivos: 'as 4 capas', video_masculino: 'o vídeo masculino' };
 
-    var lista = [], doApp = null, atual = null, enviadas = {}, ocupado = false;
-    var pedido = Number(new URLSearchParams(location.search).get('pedido')) || null; // pedido da academia que este cadastro atende
+    var lista = [], doApp = null, atual = null, enviadas = {}, ocupado = false, sujo = false;
+    var url = new URLSearchParams(location.search), pedido = Number(url.get('pedido')) || null; // pedido da academia que este cadastro atende
 
     function $(id) { return document.getElementById(id); }
     function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -183,7 +145,7 @@
       if (d.nome.length < 3 || !srcValido(d.src)) return 'Escreva o nome do exercício.';
       if (/[()]|\.\.\.|…|\s{2,}/.test(d.nome) || d.nome.charAt(0) !== d.nome.charAt(0).toUpperCase()) return 'Nome: comece com letra maiúscula e não use parênteses, reticências nem espaço duplo.';
       if (doApp && doApp[gerarSrc(d.nome)]) return 'Já existe um exercício com esse nome no app.';
-      if (lista.some(function (e) { return e.src !== atual.src && (e.src === d.src || gerarSrc(e.nome) === gerarSrc(d.nome)); })) return 'Já existe um cadastro com esse nome. Abra o existente em "Ver todos".';
+      if (lista.some(function (e) { return e.src !== atual.src && (e.src === d.src || gerarSrc(e.nome) === gerarSrc(d.nome)); })) return 'Já existe um cadastro com esse nome. Abra o existente em "Novos cadastros".';
       return null;
     }
     function problemasDaCarga(d) {
@@ -216,12 +178,12 @@
       return p;
     }
     function trabalhando(sim) { ocupado = sim; atualizar(); }
-    function mudou() { aviso('', ''); atual.pronto = false; atualizar(); }
+    function mudou() { sujo = true; aviso('', ''); atual.pronto = false; atualizar(); }
 
     function desenharMidias() {
       var box = $('ex-midias'); box.textContent = '';
       MIDIAS.forEach(function (m) {
-        var video = m[0].indexOf('video') === 0, c = el('div', 'ex-arq'), inp = el('input'), b = el('button', 'ex-btn', (enviadas[m[0]] ? 'Trocar ' : 'Enviar ') + (video ? 'vídeo' : 'imagem'));
+        var video = m[0].indexOf('video') === 0, c = el('div', 'ex-arq'), inp = el('input'), b = el('button', 'pn-btn', (enviadas[m[0]] ? 'Trocar ' : 'Enviar ') + (video ? 'vídeo' : 'imagem'));
         c.appendChild(el('strong', null, m[1]));
         if (enviadas[m[0]]) {
           var v = el(video ? 'video' : 'img'); v.src = cli().storage.from(BUCKET).getPublicUrl(enviadas[m[0]]).data.publicUrl + '?v=' + Date.now();
@@ -302,7 +264,7 @@
       if (ruim) return Promise.reject(new Error(ruim));
       return cli().rpc('catalogo_salvar_rascunho', { p: d }).then(function (r) {
         if (r.error || !r.data || r.data.ok !== true) throw new Error('Não deu para salvar. Confira os campos e tente de novo.');
-        atual.src = d.src; atual.pronto = false;
+        atual.src = d.src; atual.pronto = false; sujo = false;
         if (!pedido || atual.sugestaoId === pedido) return;
         return cli().rpc('catalogo_ligar_pedido', { p_src: d.src, p_sugestao_id: pedido }).then(function (x) {
           if (x.error || !x.data || x.data.ok !== true) throw new Error('Salvou, mas não consegui ligar ao pedido da academia.');
@@ -329,22 +291,8 @@
         doApp || fetch('assets/data/catalogo-exercicios.json?v=20261222').then(function (r) { return r.json(); }).then(function (j) { doApp = {}; j.forEach(function (e) { doApp[gerarSrc(e.nome)] = true; }); })
       ]).then(function (r) {
         if (r[0].error || !r[0].data) throw new Error();
-        lista = r[0].data.exercicios; desenharLista(); return true;
+        lista = r[0].data.exercicios; return true;
       }).catch(function () { aviso('erro', 'Não consegui carregar os exercícios agora. Recarregue a página.'); return false; });
-    }
-    function desenharLista() {
-      var box = $('ex-lista'), q = gerarSrc($('ex-busca').value); box.textContent = '';
-      var vis = lista.filter(function (e) { return gerarSrc(e.nome).indexOf(q) >= 0; }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
-      if (!vis.length) { box.appendChild(el('p', 'ex-nota', lista.length ? 'Nada com esse nome.' : 'Nenhum exercício novo ainda.')); return; }
-      vis.forEach(function (e) {
-        var l = el('button', 'ex-linha'), t = el('div'), pronto = e.publicado || e.prontoEm;
-        l.type = 'button'; l.style.cssText = 'width:100%;text-align:left;color:var(--texto);font-family:inherit';
-        t.appendChild(el('strong', null, e.nome));
-        t.appendChild(el('span', 'sub', [e.grupo, e.subgrupo].filter(Boolean).join(' · ') || 'Sem grupo ainda'));
-        l.appendChild(t); l.appendChild(el('span', 'ex-sel ' + (pronto ? 'pub' : 'fora'), e.publicado ? 'Publicado' : pronto ? 'Pronto para entrar' : 'Rascunho'));
-        l.addEventListener('click', function () { pedido = e.sugestaoId || null; abrir(e); });
-        box.appendChild(l);
-      });
     }
     function preencherSub(grupo, valor) {
       opcoes($('f-subgrupo'), (SUBGRUPOS[grupo] || []).map(function (s) { return [s, s]; }), grupo ? 'Escolha' : 'Escolha o grupo antes');
@@ -355,12 +303,13 @@
       e = e || {}; aviso('', '');
       atual = { src: e.src || null, publicado: !!e.publicado, pronto: !!e.prontoEm, sugestaoId: e.sugestaoId || null, capa_pasta: e.capaPasta };
       enviadas = Object.assign({}, e.midias);
-      $('ex-form-titulo').textContent = e.src ? e.nome : 'Novo exercício';
-      $('ex-pedido').textContent = pedido ? 'Atende um pedido de academia.' : '';
+      if (e.src) $('ex-form-titulo').textContent = e.nome;
+      else if (url.get('aparelho')) { $('ex-form-titulo').textContent = 'Incluir aparelho'; $('ex-pedido').textContent = 'Escreva o nome do aparelho novo e cadastre o primeiro exercício feito nele. Os dois entram juntos, na próxima atualização do app.'; }
+      if (pedido) { $('ex-pedido').textContent = 'Este cadastro atende um pedido de academia. Os alunos só veem depois da conferência e da próxima atualização do app.'; $('ex-volta').href = 'admin.html#exercicios/pedidos'; }
       $('f-nome').value = e.nome || ''; $('f-grupo').value = e.grupo || ''; preencherSub(e.grupo, e.subgrupo);
       $('f-alvo').value = e.alvo || ''; $('f-equip').value = e.equip || ''; $('f-tipo').value = e.tipoCarga || ''; $('f-nivel').value = e.nivel || '';
       $('f-unilateral').checked = !!e.unilateral; $('f-isometrico').checked = !!e.isometrico; $('f-instr').value = (e.instr || []).join('\n');
-      $('ex-tela-lista').style.display = 'none'; $('ex-tela-form').style.display = 'block';
+      $('ex-tela-form').hidden = false;
       desenharMidias(); atualizar(); window.scrollTo(0, 0);
     }
     function abrirPedido() {
@@ -368,7 +317,7 @@
       if (ja) { abrir(ja); return; }
       return cli().rpc('admin_listar_sugestoes_exercicio', {}).then(function (r) {
         var s = (r.data || []).find(function (x) { return Number(x.id) === pedido; });
-        if (!s) { pedido = null; aviso('erro', 'Não encontrei esse pedido.'); return; }
+        if (!s) { aviso('erro', 'Não encontrei esse pedido.'); return; }
         abrir({ nome: s.nome_exercicio.charAt(0).toUpperCase() + s.nome_exercicio.slice(1), equip: (s.aparelho || '').slice(0, 60) });
       });
     }
@@ -377,26 +326,20 @@
     opcoes($('f-tipo'), TIPOS, 'Escolha');
     EQUIPS.forEach(function (n) { var o = el('option'); o.value = n; $('l-equip').appendChild(o); });
     CAMPOS.forEach(function (id) { $(id).addEventListener('input', function () { if (id === 'f-grupo') preencherSub($('f-grupo').value); mudou(); }); });
-    $('ex-busca').addEventListener('input', desenharLista);
-    $('ex-novo').addEventListener('click', function () { pedido = null; abrir(); });
-    $('ex-voltar').addEventListener('click', function () { aviso('', ''); $('ex-tela-form').style.display = 'none'; $('ex-tela-lista').style.display = 'block'; carregar(); });
     $('ex-salvar').addEventListener('click', function () { comEspera(salvar, 'Rascunho salvo.'); });
     $('ex-pronto').addEventListener('click', function () { comEspera(marcarPronto, 'Pronto para entrar. Falta a conferência e a próxima atualização do app.'); });
 
-    function mostrar(logado) {
-      $('ex-login').style.display = logado ? 'none' : 'block';
-      $('ex-painel').style.display = logado ? 'block' : 'none';
-      if (logado) carregar().then(function (ok) { if (ok && pedido) abrirPedido(); });
-    }
-    $('ex-entrar').addEventListener('click', function () {
-      var erro = $('ex-login-erro'), b = this; erro.style.display = 'none'; b.disabled = true; b.textContent = 'Entrando...';
-      AdminComum.entrar($('ex-email').value, $('ex-senha').value)
-        .then(function () { $('ex-senha').value = ''; mostrar(true); })
-        .catch(function (e) { erro.textContent = e.message; erro.style.display = 'block'; })
-        .then(function () { b.disabled = false; b.textContent = 'Entrar'; });
+    window.addEventListener('beforeunload', function (ev) { if (sujo) ev.preventDefault(); }); // não perder o que foi digitado
+    AdminCasca.iniciar('exercicios', function () {
+      carregar().then(function (ok) {
+        if (!ok) return;
+        if (pedido) { abrirPedido(); return; }
+        var e = url.get('src') && lista.find(function (x) { return x.src === url.get('src'); });
+        if (url.get('src') && !e) { aviso('erro', 'Não encontrei esse cadastro.'); return; }
+        if (e) pedido = e.sugestaoId || null;
+        abrir(e); if (url.get('aparelho')) $('f-equip').focus();
+      });
     });
-    $('ex-sair').addEventListener('click', function () { AdminComum.sair().then(function () { mostrar(false); }); });
-    AdminComum.jaLogado().then(mostrar);
   })();
   </script>
 </body>
