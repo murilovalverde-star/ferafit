@@ -109,7 +109,7 @@ body.ff {
   .ff-moldura { align-content: flex-start; }
   .pn-marca { padding: 0; }
   .pn-abrir { display: inline-flex; }
-  .ff-menu:not(.aberto) > *:not(.pn-marca) { display: none; }
+  .ff-menu:not(.aberto) > *:not(.pn-marca) { display: none !important; }
   .pn-quem { margin-top: 0; padding-top: 12px; border-top: 1px solid var(--ff-borda); }
   .ff-conteudo { flex-basis: 100%; }
 }
