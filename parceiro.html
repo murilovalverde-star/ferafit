@@ -3376,7 +3376,7 @@
         erro.style.display = 'block';
         return;
       }
-      if (!telefoneWhatsappValido(document.getElementById('ac-telefone').value)) {
+      if (!document.getElementById('ac-telefone').value.trim() || !telefoneWhatsappValido(document.getElementById('ac-telefone').value)) {
         erro.textContent = 'Telefone precisa ser um WhatsApp v\u00e1lido: (DDD) 9XXXX-XXXX, com DDD brasileiro real.';
         erro.style.display = 'block';
         return;

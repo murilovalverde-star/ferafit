@@ -838,7 +838,8 @@
   function faltaPerfil(corpoResposta, tabela, id) {
     if (!corpoResposta.ja_existia) { return Promise.resolve(true); }
     return clienteSupabase().from(tabela).select("telefone").eq("id", id).maybeSingle().then(function (r) {
-      return !r.error && !!r.data && !r.data.telefone;
+      if (r.error) { throw new Error("Não deu para concluir o cadastro agora. Tenta de novo em instantes."); }
+      return !!r.data && !r.data.telefone;
     });
   }
 
