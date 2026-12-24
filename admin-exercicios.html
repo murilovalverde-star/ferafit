@@ -6,37 +6,11 @@
   <title>Incluir exercício — Painel do dono — Fera Fit</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.png">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/admin-painel.css?v=20261223">
+  <link rel="stylesheet" href="assets/css/fera-base.css?v=20261224">
+  <link rel="stylesheet" href="assets/css/admin-painel.css?v=20261224">
   <script src="assets/js/supabase.js"></script>
   <script src="assets/js/admin-comum.js?v=20261223"></script>
-  <script src="assets/js/admin-casca.js?v=20261223"></script>
-  <style>
-    .ex-aviso{border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:.92rem;display:none}
-    .ex-aviso.ok{display:block;background:rgba(80,200,120,.10);border:1px solid rgba(80,200,120,.45);color:#b9ecc9}
-    .ex-aviso.erro{display:block;background:rgba(255,106,106,.12);border:1px solid #ff6a6a;color:#ffb3b3}
-    .ex-aviso.info{display:block;background:rgba(255,178,56,.14);border:1px solid #ffb238;color:#ffd58a}
-    .ex-nota{color:var(--texto-secundario);font-size:.82rem;margin:0 0 14px}
-    .ex-campo{display:block;margin:0 0 12px;font-size:.85rem;color:var(--texto-secundario)}
-    .ex-campo input,.ex-campo select,.ex-campo textarea{width:100%;margin-top:4px}
-    .ex-campo textarea{min-height:120px;resize:vertical}
-    .ex-grade{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-    @media (max-width:560px){.ex-grade{grid-template-columns:1fr}}
-    .ex-check{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--texto);font-size:.95rem}
-    .ex-check input{width:auto;margin:0}
-    .ex-box{background:var(--card);border:1px solid var(--card-border);border-radius:var(--raio);padding:14px;margin:0 0 14px}
-    .ex-box h2{font-size:1.05rem;margin:0 0 10px}
-    .ex-pend{margin:0 0 12px;padding-left:18px;font-size:.88rem;color:#ffd58a}
-    .ex-rodape{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap}
-    @media (max-width:900px){.ex-rodape{position:static}}
-    .ex-campo small{display:block;margin-top:3px}
-    .ex-arquivos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-    .ex-arq{border:1px solid var(--card-border);border-radius:12px;padding:12px;font-size:.88rem}
-    .ex-arq img,.ex-arq video{display:block;width:100%;height:150px;object-fit:contain;margin:8px 0;background:#0f0d0b;border-radius:8px}
-    .ex-arq .pn-btn{width:100%;margin-top:8px}
-    .ex-arq p{margin:6px 0 0}
-    .ex-pend.ok{color:#b9ecc9}
-  </style>
+  <script src="assets/js/admin-casca.js?v=20261224"></script>
 </head>
 <body>
   <main id="pn-tela" class="pn-tela" hidden>
@@ -48,7 +22,7 @@
       <div id="ex-aviso" class="ex-aviso" role="status"></div>
 
       <section id="ex-tela-form" hidden>
-        <div class="ex-box">
+        <div class="pn-quadro">
           <h2>Dados do exercício</h2>
           <label class="ex-campo">Nome do exercício<input id="f-nome" type="text" maxlength="60"></label>
           <div class="ex-grade">
@@ -65,13 +39,13 @@
           <label class="ex-campo">Como fazer: um passo por linha, de 3 a 6 passos<textarea id="f-instr" placeholder="Sente no aparelho e apoie as costas.&#10;Empurre até quase esticar os joelhos.&#10;Volte devagar."></textarea></label>
         </div>
 
-        <div class="ex-box">
+        <div class="pn-quadro">
           <h2>Capas e vídeo</h2>
           <p class="ex-nota">Imagem JPG, PNG ou WebP: o painel ajusta tamanho e peso sozinho, mas não corta. Deitada precisa ser 4:3 (a partir de 800 × 600) e em pé 9:16 (a partir de 810 × 1440). Vídeo MP4 em pé, 9:16, de até 10 segundos. Sem selo de IA dentro da imagem.</p>
           <div id="ex-midias" class="ex-arquivos"></div>
         </div>
 
-        <div class="ex-box">
+        <div class="pn-quadro">
           <h2>O que falta</h2>
           <ul id="ex-pend" class="ex-pend"></ul>
         </div>

@@ -96,8 +96,9 @@
         alto.append(abas([['todos', 'Tod' + o + lista.length + ')'], ['aguardando', 'Aguardando (' + quantos('aguardando') + ')'], ['ativo', 'Em uso (' + quantos('ativo') + ')'], ['suspenso', 'Suspens' + o + quantos('suspenso') + ')'], ['recusado', 'Recusad' + o + quantos('recusado') + ')']], filtro, function (f) { filtro = f; desenhar(); }));
         linhas.textContent = '';
         if (!vis.length) linhas.append(h('p', { class: 'pn-vazio' }, t.vazio));
+        else linhas.append(h('div', { class: 'pn-cab pn-colunado', 'aria-hidden': 'true' }, h('span', {}, 'Nome'), h('span', {}, 'Cidade'), h('span', {}, 'Cadastro'), h('span', {}, 'Situação')));
         vis.forEach(function (p) {
-          linhas.append(h('a', { class: 'pn-linha', href: '#' + t.rota + '/' + p.id }, h('div', {}, h('strong', {}, p.nomeTela), h('small', {}, [lugar(p), 'desde ' + data(p.desde)].filter(Boolean).join(' · '))), selo(tipo, p.situacao)));
+          linhas.append(h('a', { class: 'pn-linha pn-colunado', href: '#' + t.rota + '/' + p.id }, h('strong', {}, p.nomeTela), h('span', {}, lugar(p) || 'Sem cidade'), h('span', {}, 'desde ' + data(p.desde)), selo(tipo, p.situacao)));
         });
       }
       busca.addEventListener('input', desenhar); desenhar();
@@ -135,7 +136,7 @@
       var plano = quadro('Plano e alunos', null, dados([['Alunos ativos', num(perfil.alunosAtivos)], ['Limite de alunos', perfil.limiteAlunos ? num(perfil.limiteAlunos) : 'Sem limite definido'], ['Plano', perfil.faixaNome || 'Nenhum escolhido'], ['Mensalidade', perfil.faixaNome ? reais(perfil.precoMensal) : null]]));
       plano.append(h('div', { class: 'pn-acoes' }, botao('Trocar plano', function () {
         if (plano.querySelector('.pn-form')) return;
-        var s = opcoes([['', 'Escolha']].concat(faixas.map(function (f) { return [f.id, f.rotulo]; })), p.faixa_comercial_id);
+        var s = opcoes([['', 'Escolha']].concat(faixas.filter(function (f) { return !f.publico || f.publico === tipo; }).map(function (f) { return [f.id, f.rotulo]; })), p.faixa_comercial_id);
         plano.append(formulario('Trocar plano', [campo('Novo plano', s)], 'Salvar plano', function () { if (!s.value) throw new Error('Escolha um plano.'); return P.definirFaixaParceiro(tipo, id, s.value).then(function () { recarregar('Plano salvo.'); }); }));
       })));
 
@@ -209,7 +210,7 @@
       if (!r.pedidos.length) caixa.append(quadro(null, null, h('p', { class: 'pn-vazio' }, 'Nenhuma academia pediu exercício ainda.')));
       r.pedidos.slice().sort(function (a, b) { return ordem.indexOf(a.status) - ordem.indexOf(b.status); }).forEach(function (s) { // dentro de cada grupo, o mais antigo primeiro
         var aberto = s.status === 'em_analise' || s.status === 'aprovada', prazo = s.status === 'em_analise' ? s.analisar_ate : s.status === 'aprovada' ? s.incluir_ate : null, tarde = prazo && new Date(prazo) < new Date();
-        var q = h('section', { class: 'pn-quadro' }, h('div', { class: 'pn-cabeca', style: 'margin:0' }, h('h2', {}, s.nome_exercicio), h('span', { class: 'pn-selo ' + (tarde ? 'ruim' : SITUACAO_PEDIDO[s.status][1]) }, tarde ? 'Atrasado' : SITUACAO_PEDIDO[s.status][0])),
+        var q = h('section', { class: 'pn-quadro' }, h('div', { class: 'pn-cabeca dentro' }, h('h2', {}, s.nome_exercicio), h('span', { class: 'pn-selo ' + (tarde ? 'ruim' : SITUACAO_PEDIDO[s.status][1]) }, tarde ? 'Atrasado' : SITUACAO_PEDIDO[s.status][0])),
           dados([['Quem pediu', s.quem], ['Aparelho', s.aparelho], ['Grupo muscular', s.grupo_muscular], ['Observação', s.observacao], ['Pedido em', dataHora(s.criado_em)], [s.status === 'em_analise' ? 'Responder até' : 'Colocar no app até', prazo && dataHora(prazo)], ['Sua resposta', s.resposta]]));
         if (s.foto) AdminComum.obterCliente().storage.from('sugestao-exercicio').createSignedUrl(s.foto, 3600).then(function (u) { if (!u.error) q.insertBefore(h('img', { class: 'pn-foto-pedido', src: u.data.signedUrl, alt: 'Foto enviada: ' + s.nome_exercicio }), q.children[1]); });
         if (aberto) {
@@ -373,7 +374,7 @@
     var agora = new Date(), seg = Date.parse(iso(agora)) - ((agora.getUTCDay() + 6) % 7) * DIA, ini = [7, 6, 5, 4, 3, 2, 1, 0].map(function (n) { return seg - n * 7 * DIA; });
     return Promise.all(ini.map(function (d) { return chama('metricas_periodo', { ini: iso(new Date(d)), fim: iso(new Date(d + 6 * DIA)) }).then(um); })).then(function (r) {
       var ok = r.every(Boolean), maior = ok ? Math.max.apply(null, r.map(function (m) { return m.treinos_concluidos; })) : 0;
-      return quadro('Treinos concluídos por semana', 'Últimas 8 semanas. A última ainda está em andamento.', ok ? h('div', { class: 'pn-colunas' }, r.map(function (m, i) { return h('div', {}, num(m.treinos_concluidos), h('i', { style: 'height:' + (maior ? m.treinos_concluidos / maior * 115 : 0) + 'px' + (i === 7 ? ';opacity:.5' : '') }), h('small', {}, data(iso(new Date(ini[i]))).slice(0, 5))); })) : falhou());
+      return quadro('Treinos concluídos por semana', 'Últimas 8 semanas. A última ainda está em andamento.', ok ? h('div', { class: 'pn-colunas' }, r.map(function (m, i) { return h('div', { class: maior && m.treinos_concluidos === maior ? 'maior' : null }, num(m.treinos_concluidos), h('i', { style: 'height:' + (maior ? m.treinos_concluidos / maior * 115 : 0) + 'px' + (i === 7 ? ';opacity:.5' : '') }), h('small', {}, data(iso(new Date(ini[i]))).slice(0, 5))); })) : falhou());
     });
   }
 
@@ -393,7 +394,7 @@
         var base = todos.filter(function (i) { return !versao.value || i.versaoApp === versao.value; }), vis = base.filter(F[filtro]);
         alto.textContent = ''; alto.append(abas([['todas', 'Todas'], ['problemas', 'Problemas'], ['sugestao', 'Sugestões'], ['duvida', 'Dúvidas'], ['elogio', 'Elogios'], ['treino', 'Depois do treino']].map(function (a) { return [a[0], a[1] + ' (' + base.filter(F[a[0]]).length + ')']; }), filtro, function (f) { filtro = f; desenhar(); }));
         linhas.textContent = ''; if (!vis.length) linhas.append(h('p', { class: 'pn-vazio' }, 'Nada aqui.'));
-        vis.forEach(function (i) { linhas.append(h('div', { style: 'padding:12px 0;border-bottom:1px solid var(--card-border)' }, h('strong', {}, rotulo(i)), i.texto && h('p', { style: 'white-space:pre-line;overflow-wrap:anywhere;margin:4px 0' }, i.texto), h('p', { class: 'pn-nota' }, [dataHora(i.criadoEm), i.telaAtual && 'tela ' + (TELAS[i.telaAtual] || i.telaAtual), i.versaoApp && 'versão ' + i.versaoApp].filter(Boolean).join(' · ')))); });
+        vis.forEach(function (i) { linhas.append(h('div', { style: 'padding:12px 0;border-bottom:1px solid var(--ff-borda)' }, h('strong', {}, rotulo(i)), i.texto && h('p', { style: 'white-space:pre-line;overflow-wrap:anywhere;margin:4px 0' }, i.texto), h('p', { class: 'pn-nota' }, [dataHora(i.criadoEm), i.telaAtual && 'tela ' + (TELAS[i.telaAtual] || i.telaAtual), i.versaoApp && 'versão ' + i.versaoApp].filter(Boolean).join(' · ')))); });
       }
       versao.addEventListener('change', desenhar); desenhar(); corpo.textContent = '';
       if (urgentes.length) corpo.append(quadro('Precisa de atenção', null, urgentes.map(function (u) { return h('p', { style: 'margin-top:6px' }, u.item ? 'Problema logo depois do treino, em ' + dataHora(u.item.criadoEm) + '.' : u.quantidade + ' problemas na tela ' + (TELAS[u.tela] || u.tela) + ' em ' + data(u.dia) + '.'); })));
@@ -408,7 +409,7 @@
     P.listarFaixas().then(function (faixas) {
       if (minha !== vez) return; corpo.textContent = '';
       faixas.forEach(function (f) {
-        var q = quadro(f.rotulo, null, dados([['Mensalidade', reais(f.precoMensal)], ['Por aluno além do limite', reais(f.precoExcedentePorAluno)]]));
+        var q = quadro((f.publico ? TIPOS[f.publico].um + ': ' : '') + f.rotulo, null, dados([['Mensalidade', f.precoMensal === 0 ? 'Grátis' : reais(f.precoMensal)], ['Anual (10 meses)', f.precoAnual ? reais(f.precoAnual) : null], ['Por aluno além do limite', reais(f.precoExcedentePorAluno)]]));
         q.append(h('div', { class: 'pn-acoes' }, botao('Mudar preço', function () {
           if (q.querySelector('.pn-form')) return;
           function br(v) { return v === null ? '' : Number(v).toFixed(2).replace('.', ','); }
@@ -430,7 +431,7 @@
         lista.textContent = ''; if (recado) lista.append(aviso('ok', recado));
         if (!r.length && !recado) lista.append(h('p', { class: 'pn-vazio' }, 'Nenhuma autorização em papel em vigor com esse nome ou e-mail.'));
         r.forEach(function (x) {
-          var c = h('div', { style: 'padding:14px 0;border-top:1px solid var(--card-border)' }, h('strong', {}, x.nome), h('p', { class: 'pn-nota' }, x.academia + ' · assinou em ' + data(x.assinada_em)));
+          var c = h('div', { style: 'padding:14px 0;border-top:1px solid var(--ff-borda)' }, h('strong', {}, x.nome), h('p', { class: 'pn-nota' }, x.academia + ' · assinou em ' + data(x.assinada_em)));
           c.append(h('div', { class: 'pn-acoes' }, botao('Cancelar autorização', function () {
             if (c.querySelector('.pn-form')) return;
             c.append(formulario('Apagar a saúde e as medidas de ' + x.nome + '?', [h('p', { class: 'pn-nota' }, 'É para sempre. Não tem como desfazer.')], 'Apagar e cancelar autorização', function () {
@@ -468,8 +469,8 @@
   function telaInicio(minha) {
     var fazer = quadro('Esperando você', null, h('p', { class: 'pn-vazio' }, 'Carregando...')), geral = h('div', { class: 'pn-cartoes' }), mes = h('div', { class: 'pn-cartoes' });
     mostrar(cabeca('Início', null, h('a', { class: 'pn-btn pri', href: 'admin-exercicios.html' }, 'Incluir exercício ou aparelho')), fazer,
-      h('h2', { style: 'margin:26px 0 4px' }, 'Contas'), h('p', { class: 'pn-nota', style: 'margin-bottom:12px' }, 'Sem as contas de teste.'), geral,
-      h('h2', { style: 'margin:26px 0 4px' }, 'Últimos 30 dias'), h('p', { class: 'pn-nota', style: 'margin-bottom:12px' }, 'As contas de teste entram nesta soma. "Antes" são os 30 dias anteriores.'), mes, h('a', { class: 'pn-btn', href: '#numeros' }, 'Ver todos os números'));
+      h('div', { class: 'pn-secao' }, h('h2', {}, 'Contas'), h('p', { class: 'pn-nota' }, 'Sem as contas de teste.')), geral,
+      h('div', { class: 'pn-secao' }, h('h2', {}, 'Últimos 30 dias'), h('p', { class: 'pn-nota' }, 'As contas de teste entram nesta soma. "Antes" são os 30 dias anteriores.')), mes, h('a', { class: 'pn-btn', href: '#numeros' }, 'Ver todos os números'));
     atualizarContas().then(function (c) {
       if (minha !== vez) return;
       function linha(href, titulo, texto, cls, seloTxt) { return h('a', { class: 'pn-linha', href: href }, h('div', {}, h('strong', {}, titulo), h('small', {}, texto)), h('span', { class: 'pn-selo ' + cls }, seloTxt)); }
