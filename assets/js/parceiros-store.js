@@ -1285,18 +1285,20 @@
   ParceirosStoreSupabase.listarFaixas = function () {
     var cliente = clienteSupabase();
     return cliente.from("parceiro_faixas_comerciais")
-      .select("id, nome_comercial, limite_alunos, preco_mensal, preco_excedente_por_aluno, ordem")
+      .select("*") // publico e preco_anual só existem depois da 113
       .order("ordem", { ascending: true })
       .then(function (resultado) {
         if (resultado.error) {
           throw new Error("Não deu para ler as faixas comerciais agora — confira se o login de admin está ativo.");
         }
-        return (resultado.data || []).map(function (linha) {
+        return (resultado.data || []).filter(function (linha) { return linha.ativa !== false; }).map(function (linha) {
           return {
             id: linha.id,
             rotulo: linha.nome_comercial,
+            publico: linha.publico || null,
             limiteAlunos: linha.limite_alunos,
             precoMensal: linha.preco_mensal,
+            precoAnual: linha.preco_anual,
             precoExcedentePorAluno: linha.preco_excedente_por_aluno
           };
         });

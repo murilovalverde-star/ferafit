@@ -40,9 +40,9 @@
 /* ---------- Página ---------- */
 body.ff { margin: 0; background: var(--ff-fundo); color: var(--ff-texto); font-family: var(--ff-corpo); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 .ff *, .ff *::before, .ff *::after { box-sizing: border-box; }
-.ff img { max-width: 100%; height: auto; }
-.ff a { color: var(--ff-laranja-texto); }
-.ff a:hover { color: var(--ff-laranja-hover); }
+:where(.ff) img { max-width: 100%; height: auto; }
+:where(.ff) a { color: var(--ff-laranja-texto); }
+:where(.ff) a:hover { color: var(--ff-laranja-hover); }
 .ff :focus-visible { outline: 2px solid var(--ff-laranja); outline-offset: 4px; }
 .ff [hidden] { display: none !important; }
 .ff .num { font-variant-numeric: tabular-nums; }

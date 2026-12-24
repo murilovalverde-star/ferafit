@@ -3,127 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fera Fit — Solta a fera</title>
-  <meta name="description" content="Fera Fit é um app de treino gamificado: você evolui, e seu mascote evolui junto. Disponível para Android e iOS.">
+  <title>Fera Fit — painel para personal trainer e academia</title>
+  <meta name="description" content="Fera Fit: você monta o treino, o aluno faz no app e a carga sobe na hora certa. Para personal trainer e academia.">
   <link rel="icon" href="assets/img/favicon.png">
-  <!-- D094: prévia de link (Open Graph + Twitter Card) -->
   <link rel="canonical" href="https://ferafit.app.br/">
   <meta property="og:site_name" content="Fera Fit">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://ferafit.app.br/">
-  <meta property="og:title" content="Fera Fit — Solta a fera">
-  <meta property="og:description" content="Fera Fit é um app de treino gamificado: você evolui, e seu mascote evolui junto. Disponível para Android e iOS.">
+  <meta property="og:title" content="Fera Fit — painel para personal trainer e academia">
+  <meta property="og:description" content="Você monta o treino, o aluno faz no app Fera Fit e a carga sobe na hora certa.">
   <meta property="og:image" content="https://ferafit.app.br/assets/img/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Fera Fit: logotipo e a onça mascote levantando uma barra com anilhas. Frase: Solta a fera.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Fera Fit — Solta a fera">
-  <meta name="twitter:description" content="Fera Fit é um app de treino gamificado: você evolui, e seu mascote evolui junto. Disponível para Android e iOS.">
+  <meta name="twitter:title" content="Fera Fit — painel para personal trainer e academia">
+  <meta name="twitter:description" content="Você monta o treino, o aluno faz no app Fera Fit e a carga sobe na hora certa.">
   <meta name="twitter:image" content="https://ferafit.app.br/assets/img/og-image.jpg">
-  <meta name="twitter:image:alt" content="Fera Fit: logotipo e a onça mascote levantando uma barra com anilhas. Frase: Solta a fera.">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preload" href="assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fera-base.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Fera Fit",
     "url": "https://ferafit.app.br/",
-    "description": "Fera Fit é um app de treino gamificado: você evolui, e seu mascote evolui junto.",
+    "description": "Painel para personal trainer e academia: o aluno treina no app Fera Fit e a carga sobe na hora certa.",
     "applicationCategory": "HealthApplication",
-    "operatingSystem": "Android, iOS",
+    "operatingSystem": "Android, iOS, Web",
     "inLanguage": "pt-BR",
     "image": "https://ferafit.app.br/assets/img/og-image.jpg",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "BRL"
-    }
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
   }
   </script>
+  <style>
+    .c-topo { position: absolute; top: 0; left: 0; right: 0; z-index: 5; padding: 20px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .c-topo nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+    .c-topo nav a { color: var(--ff-texto); text-decoration: none; font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
+    .split { position: relative; overflow: hidden; height: max(640px, 100vh); }
+    .lado { position: absolute; top: 0; bottom: 0; width: 62.5%; display: block; text-decoration: none; color: var(--ff-texto); background-size: cover; background-position: center; transition: transform 560ms var(--ff-curva); }
+    .ff a.lado, .ff a.lado:hover { color: var(--ff-texto); }
+    .lado-p { left: 0; background-image: linear-gradient(90deg, rgba(20,18,16,.92) 0%, rgba(20,18,16,.55) 60%, rgba(20,18,16,.75) 100%), url(assets/img/site/fundo-personal.jpg); }
+    .lado-a { right: 0; z-index: 2; transform: translateX(20%); border-left: 2px solid var(--ff-laranja); background-image: linear-gradient(90deg, rgba(20,18,16,.92) 0%, rgba(20,18,16,.6) 55%, rgba(20,18,16,.8) 100%), url(assets/img/site/fundo-academia.jpg); }
+    .split:has(.lado-p:hover) .lado-a, .split:has(.lado-p:focus-visible) .lado-a { transform: translateX(40%); }
+    .split:has(.lado-a:hover) .lado-a, .split:has(.lado-a:focus-visible) .lado-a { transform: translateX(0); }
+    .lado-texto { position: absolute; left: 0; bottom: 0; box-sizing: border-box; padding: 0 0 72px 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+    .lado-p .lado-texto { width: 72%; }
+    .lado-a .lado-texto { width: 58%; }
+    .lado-tit { font-family: var(--ff-tit); font-size: clamp(56px, 8vw, 128px); line-height: .92; text-transform: uppercase; }
+    .lado-sub { font-size: 18px; line-height: 1.5; color: #D8D0C8; max-width: 440px; }
+    .lado-cta { font-weight: 600; font-size: 17px; border-bottom: 2px solid var(--ff-laranja); padding-bottom: 6px; }
+    .seta { display: inline-block; transition: transform 180ms var(--ff-curva); }
+    .lado:hover .seta { transform: translateX(6px); }
+    .grao { position: absolute; inset: 0; pointer-events: none; opacity: .07; z-index: 3; background-image: url(assets/img/site/grao.svg); }
+    .c-rodape { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: flex-end; font-size: 13px; pointer-events: none; }
+    .c-rodape a { color: var(--ff-texto-3); pointer-events: auto; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media (max-width: 767px) {
+      .c-topo { padding: 14px 20px; }
+      .split { height: auto; }
+      .lado { position: relative; width: 100%; min-height: 50vh; transform: none !important; border-left: 0; }
+      .lado-a { border-top: 2px solid var(--ff-laranja); }
+      .lado-p .lado-texto, .lado-a .lado-texto { width: 100%; padding: 0 20px 48px; }
+      .lado-p { padding-top: 72px; }
+      .c-rodape { position: static; justify-content: flex-start; padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lado, .seta { transition: none; } }
+  </style>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <a class="marca" href="index.html">
-        <img src="assets/img/logo.png" alt="Logotipo do Fera Fit: as letras F e F com a cabeça de uma onça">
-        <span>Fera Fit</span>
-      </a>
-      <nav class="site-nav">
-        <a class="ativo" href="index.html">Home</a>
-        <a href="apresentacao.html">Como funciona</a>
-        <a href="contato.html">Contato</a>
-        <a href="parceiro.html">Área do Parceiro</a>
-        <a href="privacidade.html">Privacidade</a>
-        <a href="termos.html">Termos</a>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="container">
-        <div class="hero-texto">
-          <span class="eyebrow">App de treino gamificado</span>
-          <h1>Solta a <span class="gradiente-texto">fera</span>.</h1>
-          <p class="subtitle">
-            Seu treino com progressão automática, calibrado para o seu corpo
-            e seus aparelhos. A cada treino concluído, seu mascote evolui junto com você.
-          </p>
-          <div class="lojas">
-            <a class="selo-loja selo-play" href="https://play.google.com/store/apps/details?id=com.ferafit.app" rel="noopener" aria-label="Baixar o Fera Fit no Google Play"><img src="assets/img/lojas/selo-google-play-pt-br.png" alt="Disponível no Google Play" width="646" height="250"></a>
-            <a class="selo-loja selo-apple" href="https://apps.apple.com/br/app/id6816204714" rel="noopener" aria-label="Baixar o Fera Fit na App Store"><img src="assets/img/lojas/selo-app-store-pt-br.svg" alt="Baixar na App Store" width="120" height="40"></a>
-          </div>
-        </div>
-        <div class="hero-img">
-          <img src="assets/img/mascote-hero.png" alt="Mascote do Fera Fit: uma onça musculosa de pé, com faixa preta no braço e a pata apoiada em um halter">
-        </div>
+<body class="ff">
+<header class="c-topo">
+  <a class="ff-marca" href="./"><img src="assets/img/logo.png" alt="" width="32" height="32" style="height:32px;"><span class="ff-marca-nome">Fera Fit</span></a>
+  <nav aria-label="Principal">
+    <a href="baixar.html" style="color:var(--ff-texto-2);font-weight:400;">Sou aluno</a>
+    <a href="parceiro.html#entrar">Entrar</a>
+  </nav>
+</header>
+<main>
+  <h1 class="sr">Fera Fit: painel para personal trainer e academia</h1>
+  <div class="split">
+    <a class="lado lado-p" href="personal.html" aria-label="Sou personal: conhecer o Fera Fit para personal trainer">
+      <div class="lado-texto">
+        <span class="ff-etiqueta" style="color:var(--ff-laranja-texto);">Para personal trainer</span>
+        <span class="lado-tit">Sou<br>personal</span>
+        <span class="lado-sub">Seu aluno treina com o seu treino, no app dele. Você cuida de gente, o Fera cuida da planilha.</span>
+        <span class="lado-cta">Começar como personal <span class="seta" aria-hidden="true">→</span></span>
       </div>
-    </section>
-
-    <section class="bloco">
-      <div class="container">
-        <p class="label-secao">Sobre</p>
-        <div class="card">
-          <h2>Treinar vira um hábito que você quer manter</h2>
-          <p>
-            O Fera Fit nasceu para tornar o treino mais consistente. Em vez de depender
-            só de força de vontade, você acompanha a evolução do seu mascote a cada treino
-            concluído — um jeito simples de visualizar o seu progresso e manter a motivação
-            no dia a dia.
-          </p>
-        </div>
+    </a>
+    <a class="lado lado-a" href="academia.html" aria-label="Sou academia: conhecer o Fera Fit para academias">
+      <div class="lado-texto">
+        <span class="ff-etiqueta" style="color:var(--ff-laranja-texto);">Para academias</span>
+        <span class="lado-tit">Sou<br>academia</span>
+        <span class="lado-sub">O treino no app do aluno e cada pessoa da equipe com o acesso certo. Um painel, uma conversa.</span>
+        <span class="lado-cta">Conhecer para academia <span class="seta" aria-hidden="true">→</span></span>
       </div>
-    </section>
-
-    <section class="bloco">
-      <div class="container">
-        <p class="label-secao">O que você encontra</p>
-        <div class="grid-cards">
-          <div class="mini-card">
-            <div class="valor">🔥</div>
-            <div class="rotulo">Progressão automática</div>
-          </div>
-          <div class="mini-card">
-            <div class="valor">🐆</div>
-            <div class="rotulo">Mascote evolutivo</div>
-          </div>
-          <div class="mini-card">
-            <div class="valor">📊</div>
-            <div class="rotulo">Evolução acompanhada</div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <span>&copy; 2026 Fera Fit. Todos os direitos reservados.</span>
-      <a href="privacidade.html">Privacidade</a>
-    </div>
-  </footer>
+    </a>
+    <div class="grao" aria-hidden="true"></div>
+  </div>
+</main>
+<footer class="c-rodape">
+  <a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="contato.html">Contato</a>
+</footer>
 </body>
 </html>

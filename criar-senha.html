@@ -8,18 +8,23 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/fera-base.css">
+  <link rel="stylesheet" href="assets/css/fera-legado.css">
   <!-- Biblioteca hospedada localmente (não via CDN de terceiro) — D010, 17/09/2026, achado da Segurança.
        Versão baixada: @supabase/supabase-js@2.116.0 (dist/umd/supabase.js). Para atualizar, baixar de novo
        de https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.X.X e substituir este arquivo. -->
   <script src="assets/js/supabase.js"></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <a class="marca" href="index.html">
-        <img src="assets/img/logo.png" alt="Logotipo do Fera Fit: as letras F e F com a cabeça de uma onça">
-        <span>Fera Fit</span>
-      </a>
+<body class="ff ff-legado">
+  <header class="ff-topo">
+    <div class="ff-topo-dentro">
+      <a class="ff-marca" href="./"><img src="assets/img/logo.png" alt="" width="30" height="30"><span class="ff-marca-nome">Fera Fit</span></a>
+      <nav class="ff-nav" aria-label="Principal">
+        <a href="personal.html">Sou personal</a>
+        <a href="academia.html">Sou academia</a>
+        <a href="baixar.html">Sou aluno</a>
+        <a href="parceiro.html#entrar" style="color:var(--ff-texto);font-weight:500;">Entrar</a>
+      </nav>
     </div>
   </header>
 
@@ -82,10 +87,10 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <span>&copy; 2026 Fera Fit. Todos os direitos reservados.</span>
-      <a href="privacidade.html">Privacidade</a>
+  <footer class="ff-rodape">
+    <div class="ff-rodape-dentro">
+      <span>© 2026 Fera Fit · Feito no Brasil</span>
+      <nav aria-label="Rodapé"><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="termo-parceiro.html">Termo do Parceiro</a><a href="excluir-conta.html">Excluir conta</a><a href="contato.html">Contato</a></nav>
     </div>
   </footer>
 

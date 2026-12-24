@@ -1,0 +1,23 @@
+/* Fera Fit — veste as páginas simples antigas (textos legais, contato, baixar, criar senha)
+   com o visual novo da fera-base.css, sem mexer no style.css (que o parceiro.html ainda usa).
+   Carregar DEPOIS de style.css e fera-base.css, com <body class="ff ff-legado">. */
+.ff-legado {
+  --bg: #141210; --bg-glow: none; --card: #1D1A17; --card-border: #2C2723;
+  --texto: #F3EEE9; --texto-secundario: #C9C0B7; --laranja: #FF6A1A; --ambar: #F5B82E;
+  --gradiente: #FF6A1A; --raio: 6px;
+  background: var(--ff-fundo); font-family: var(--ff-corpo);
+}
+.ff-legado main { padding: 24px 0 64px; }
+.ff-legado .container { max-width: 880px; }
+.ff-legado h1 { font-family: var(--ff-tit); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 1.02; font-size: clamp(36px, 5vw, 60px); }
+.ff-legado h2 { font-family: var(--ff-tit); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 1.1; }
+.ff-legado .gradiente-texto { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ff-laranja); }
+.ff-legado .eyebrow, .ff-legado .label-secao { color: var(--ff-ambar); }
+.ff-legado main a { color: var(--ff-laranja-texto); }
+.ff-legado .legal-content { max-width: none; }
+.ff-legado .botao-primario, .ff-legado a.botao-primario { background: var(--ff-laranja); color: var(--ff-texto-escuro); border-radius: var(--ff-raio); box-shadow: none; font-weight: 600; }
+.ff-legado .botao-primario:hover { background: #FF7F3A; }
+.ff-legado .card, .ff-legado .mini-card { border-radius: var(--ff-raio); border-color: var(--ff-borda); }
+.ff-legado input, .ff-legado textarea, .ff-legado select { border-radius: var(--ff-raio); }
+.ff-legado .legal-content th { color: var(--ff-ambar); }
+.ff-legado .legal-content blockquote { border-left-color: var(--ff-laranja); background: var(--ff-fundo-2); border-radius: 0 var(--ff-raio) var(--ff-raio) 0; }

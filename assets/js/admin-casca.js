@@ -62,7 +62,7 @@
     function dentro() {
       document.body.textContent = '';
       document.body.append(
-        h('div', { class: 'pn-topo-cel' }, h('img', { src: 'assets/img/logo.png', alt: '' }), 'Fera Fit · Painel do dono'),
+        h('div', { class: 'pn-topo-cel' }, h('img', { src: 'assets/img/logo.png', alt: '' }), 'Fera Fit', h('small', {}, 'Painel do dono')),
         h('div', { class: 'pn-moldura' },
           h('nav', { class: 'pn-lateral', 'aria-label': 'Menu do painel' }, marca(), MENU.map(function (m) { return item(m[0], m[1]); }),
             h('button', { class: 'pn-item sair', type: 'button', onclick: sair }, icone('sair'), h('span', {}, 'Sair'))),
@@ -75,15 +75,16 @@
     function fora() {
       var email = h('input', { type: 'email', autocomplete: 'username', required: true }), senha = h('input', { type: 'password', autocomplete: 'current-password', required: true });
       var erro = h('p', { class: 'pn-erro', role: 'alert' }), bt = h('button', { class: 'pn-btn pri', type: 'submit' }, 'Entrar');
-      var f = h('form', { class: 'pn-login' }, marca(), h('label', { class: 'pn-campo' }, 'E-mail', email), h('label', { class: 'pn-campo' }, 'Senha', senha), bt, erro);
-      f.addEventListener('submit', function (ev) {
+      var form = h('form', {}, h('label', { class: 'pn-campo' }, 'E-mail', email), h('label', { class: 'pn-campo' }, 'Senha', senha), bt, erro);
+      var f = h('div', { class: 'pn-login' }, h('header', {}, marca()), h('div', {}, h('h1', {}, 'Entrar no painel'), form));
+      form.addEventListener('submit', function (ev) {
         ev.preventDefault(); erro.textContent = ''; bt.disabled = true; bt.textContent = 'Entrando...';
         AdminComum.entrar(email.value, senha.value).then(function () { f.remove(); dentro(); })
           .catch(function (e) { erro.textContent = e.message; bt.disabled = false; bt.textContent = 'Entrar'; });
       });
       document.body.appendChild(f); email.focus();
     }
-    document.body.classList.add('pn');
+    document.body.classList.add('ff', 'pn');
     AdminComum.jaLogado().then(function (sim) { if (sim) dentro(); else fora(); });
   }
 
