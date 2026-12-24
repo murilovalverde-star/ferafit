@@ -687,8 +687,8 @@
         var concluir = pendente.tipo === "academia"
           ? concluirCadastroAcademia(sessaoLogin, pendente.dados)
           : concluirCadastroPersonal(sessaoLogin, pendente.dados);
-        return concluir.then(function () {
-          limparCadastroPendente();
+        return concluir.then(function (feito) {
+          if (!feito.perfilPendente) { limparCadastroPendente(); }
           return dadosLogin;
         }, function (erroConclusao) {
           if (erroConclusao && erroConclusao.definitivo) { limparCadastroPendente(); }
@@ -810,7 +810,12 @@
       var sessao = !resultado.error && resultado.data && resultado.data.session;
       if (!sessao || !sessao.access_token) { throw erroConfirmarEmail(tipo, email, dados); }
       return (tipo === "academia" ? concluirCadastroAcademia(sessao, dados) : concluirCadastroPersonal(sessao, dados))
-        .then(function (feito) { limparCadastroPendente(); return feito; }, function (erro) {
+        .then(function (feito) {
+          if (feito.jaExistia) { throw new Error("Você já tem cadastro no Fera Fit. Entre na sua conta."); }
+          // Perfil não gravou: fica guardado e o próximo login neste aparelho tenta de novo.
+          if (feito.perfilPendente) { guardarCadastroPendente(tipo, email, dados); } else { limparCadastroPendente(); }
+          return feito;
+        }).catch(function (erro) {
           return Promise.resolve(cliente.auth.signOut({ scope: "local" })).catch(function () {}).then(function () { throw erro; });
         });
     });
@@ -822,11 +827,19 @@
     var erro = new Error(
       "Confirme seu e-mail para continuar. Enviamos um link para " + (email || "o seu e-mail") +
       ". Depois de confirmar, entre aqui, neste mesmo aparelho, com o mesmo e-mail e senha para concluir o cadastro." +
-      " Se você já tem conta no Fera Fit com este e-mail, use a senha dela neste formulário." +
+      " Se você já tem conta no Fera Fit com este e-mail, use a senha dela neste formulário. Se não lembra, toque em Entrar e depois em Esqueci a senha." +
       (temFotos ? " As fotos que você escolheu não ficam guardadas e precisarão ser enviadas de novo." : "")
     );
     erro.codigo = "confirmar_email";
     return erro;
+  }
+
+  // Cadastro que já existia mas ficou sem o perfil (a gravação falhou antes): completa agora.
+  function faltaPerfil(corpoResposta, tabela, id) {
+    if (!corpoResposta.ja_existia) { return Promise.resolve(true); }
+    return clienteSupabase().from(tabela).select("telefone").eq("id", id).maybeSingle().then(function (r) {
+      return !r.error && !!r.data && !r.data.telefone;
+    });
   }
 
   function concluirCadastroAcademia(sessao, dados) {
@@ -851,7 +864,9 @@
         // nenhuma politica -- conferido no arquivo real antes de escrever
         // esta funcao, nao presumido). Nunca bloqueia o cadastro em si.
         // Conta que já existia: não troca o perfil dela pelo formulário.
-        if (corpoResposta.ja_existia) { return { id: academiaId, jaExistia: true, userId: sessao.user && sessao.user.id }; }
+        return faltaPerfil(corpoResposta, "academias", academiaId).then(function (falta) {
+        if (!falta) { return { id: academiaId, jaExistia: true, userId: sessao.user && sessao.user.id }; }
+        var perfilPendente = false;
         return ParceirosStoreSupabase.atualizarMeuPerfil("academia", academiaId, {
           cnpj: dados.cnpj,
           endereco: dados.endereco,
@@ -859,6 +874,7 @@
           telefone: dados.telefone,
           apresentacao: dados.apresentacao
         }).catch(function (erroPerfil) {
+          perfilPendente = true;
           if (global.console && global.console.warn) {
             global.console.warn("Cadastro de academia criado, mas o perfil completo (024) nao salvou:", erroPerfil);
           }
@@ -867,9 +883,11 @@
         }).then(function () {
           return {
             id: academiaId,
-            jaExistia: !!corpoResposta.ja_existia,
+            jaExistia: false,
+            perfilPendente: perfilPendente,
             userId: sessao.user && sessao.user.id
           };
+        });
         });
       });
   }
@@ -888,7 +906,9 @@
         // Function signup-personal (019) -- gravados a seguir por UPDATE
         // direto, mesma logica e mesmo motivo do cadastro de academia acima.
         // Conta que já existia: não troca o perfil dela pelo formulário.
-        if (corpoResposta.ja_existia) { return { id: personalId, jaExistia: true, userId: sessao.user && sessao.user.id }; }
+        return faltaPerfil(corpoResposta, "personais", personalId).then(function (falta) {
+        if (!falta) { return { id: personalId, jaExistia: true, userId: sessao.user && sessao.user.id }; }
+        var perfilPendente = false;
         return ParceirosStoreSupabase.atualizarMeuPerfil("personal", personalId, {
           nome: dados.nome,
           formacao: dados.formacao,
@@ -899,6 +919,7 @@
           telefone: dados.telefone,
           apresentacao: dados.apresentacao
         }).catch(function (erroPerfil) {
+          perfilPendente = true;
           if (global.console && global.console.warn) {
             global.console.warn("Cadastro de personal criado, mas o perfil completo (024) nao salvou:", erroPerfil);
           }
@@ -907,9 +928,11 @@
         }).then(function () {
           return {
             id: personalId,
-            jaExistia: !!corpoResposta.ja_existia,
+            jaExistia: false,
+            perfilPendente: perfilPendente,
             userId: sessao.user && sessao.user.id
           };
+        });
         });
       });
   }
@@ -1074,8 +1097,7 @@
 
   // Atualiza so os campos de perfil publico/privado da 024 -- nunca
   // mexe em faixa comercial, aprovacao ou cobranca (isso e escopo so
-  // do admin, nas funcoes abaixo). Campos ausentes em `campos` nao sao
-  // tocados (permite atualizacao parcial).
+  // do admin, nas funcoes abaixo). Mande sempre todos os campos: ausente vira vazio.
   // O banco não libera UPDATE direto nestas colunas: grava pelas funções próprias
   // (personal: a mesma do app, 098; academia: 117). Experiências: coluna liberada na 117.
   ParceirosStoreSupabase.atualizarMeuPerfil = function (tipo, id, campos) {
