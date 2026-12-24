@@ -25,6 +25,8 @@
   <meta name="twitter:image" content="https://ferafit.app.br/assets/img/og-image.jpg">
   <meta name="twitter:image:alt" content="Fera Fit: logotipo e a onça mascote levantando uma barra com anilhas. Frase: Solta a fera.">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/fera-base.css">
+  <link rel="stylesheet" href="assets/css/fera-legado.css">
   <style>
     /* Complemento local: estilos para as tabelas e avisos dos documentos legais.
        Se estes estilos forem movidos para assets/css/style.css, este bloco pode sair. */
@@ -38,18 +40,15 @@
     .legal-content blockquote p { margin: .2rem 0; }
   </style>
 </head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <a class="marca" href="index.html">
-        <img src="assets/img/logo.png" alt="Logotipo do Fera Fit: as letras F e F com a cabeça de uma onça">
-        <span>Fera Fit</span>
-      </a>
-      <nav class="site-nav">
-        <a href="index.html">Home</a>
-        <a href="contato.html">Contato</a>
-        <a href="privacidade.html">Privacidade</a>
-        <a href="termos.html">Termos</a>
+<body class="ff ff-legado">
+  <header class="ff-topo">
+    <div class="ff-topo-dentro">
+      <a class="ff-marca" href="./"><img src="assets/img/logo.png" alt="" width="30" height="30"><span class="ff-marca-nome">Fera Fit</span></a>
+      <nav class="ff-nav" aria-label="Principal">
+        <a href="personal.html">Sou personal</a>
+        <a href="academia.html">Sou academia</a>
+        <a href="baixar.html">Sou aluno</a>
+        <a href="parceiro.html#entrar" style="color:var(--ff-texto);font-weight:500;">Entrar</a>
       </nav>
     </div>
   </header>
@@ -132,10 +131,10 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <span>&copy; 2026 Fera Fit. Todos os direitos reservados.</span>
-      <a href="index.html">Home</a>
+  <footer class="ff-rodape">
+    <div class="ff-rodape-dentro">
+      <span>© 2026 Fera Fit · Feito no Brasil</span>
+      <nav aria-label="Rodapé"><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="termo-parceiro.html">Termo do Parceiro</a><a href="excluir-conta.html">Excluir conta</a><a href="contato.html">Contato</a></nav>
     </div>
   </footer>
 </body>
