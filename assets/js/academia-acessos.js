@@ -46,7 +46,9 @@
     nome_invalido: "Digite o seu nome.", whatsapp_invalido: "Digite o WhatsApp com DDD.",
     cref_invalido: "Digite o CREF neste formato: 123456-G/SP.", medidas_invalidas: "Confira as medidas: só números, de 0 a 500.",
     sugestao_incompleta: "Escreva o nome do exercício e o aparelho.", sugestao_sem_foto: "Escolha uma imagem do aparelho ou do exercício.",
-    sugestao_limite: "A academia já tem 20 pedidos em análise. Espere a resposta para enviar outro."
+    sugestao_limite: "A academia já tem 20 pedidos em análise. Espere a resposta para enviar outro.",
+    numero_invalido: "Confira o número: de 1 a 9999. Pode ter uma letra no fim, como 24A.", numero_repetido: "Este número já está em outro aparelho desta unidade.",
+    aparelho_sem_nome: "Escreva o nome do aparelho.", aparelho_sem_exercicio: "Marque de 1 a 60 exercícios feitos neste aparelho.", limite_de_aparelhos: "Esta unidade chegou ao limite de 500 aparelhos."
   };
   function erroDe(e) {
     var m = (e && e.message) || "";
@@ -116,7 +118,7 @@
     (lista || []).forEach(function (x) { var d = x.dia || ""; if (!g[d]) { g[d] = []; ordem.push(d); } g[d].push(x); });
     return ordem.sort().map(function (d) { return [d, g[d]]; });
   }
-  function desenharTreino(lista, cat) {
+  function desenharTreino(lista, cat, numeros) {
     var caixa = el("div");
     if (!lista || !lista.length) { caixa.appendChild(el("p", { classe: "aa-nota", texto: "Nenhum treino montado pela academia. O aluno segue o treino do próprio app." })); return caixa; }
     porDia(lista).forEach(function (g) {
@@ -124,11 +126,25 @@
       g[1].forEach(function (x) {
         var c = cat.porSrc[x.src];
         caixa.appendChild(el("div", { classe: "aa-ex" }, [c ? el("img", { src: c.capa, alt: "", loading: "lazy" }) : null, el("span", {}, [c ? c.nome : (x.src || "Exercício fora do catálogo"),
-          el("small", { texto: [x.series && x.repeticoes ? x.series + " séries de " + x.repeticoes : "", x.descanso ? "descanso de " + x.descanso + " s" : ""].filter(Boolean).join(", ") })])]));
+          el("small", { texto: [x.series && x.repeticoes ? x.series + " séries de " + x.repeticoes : "", x.descanso ? "descanso de " + x.descanso + " s" : ""].filter(Boolean).join(", ") })]), seloNumero(numeros, x.src)]));
       });
     });
     return caixa;
   }
+
+  // ---- número dos aparelhos (script 114): { src: "24 ou 25" }. Com ficha, só a unidade do aluno. É um complemento: se falhar, o treino abre sem número.
+  function numerosDe(ctx, fichaId) {
+    return rpc("aparelhos_da_academia", { p_academia_id: ctx.academiaId, p_ficha_id: fichaId || null }).then(numerosPorExercicio, function () { return {}; });
+  }
+  function numerosPorExercicio(aparelhos) {
+    var unidades = {}, por = {}, txt = {};
+    aparelhos.forEach(function (a) { unidades[a.unidade_id] = 1; a.exercicios.forEach(function (s) { var p = por[s] = por[s] || {}; (p[a.unidade_id] = p[a.unidade_id] || { nome: a.unidade, n: [] }).n.push(a.numero); }); });
+    var varias = Object.keys(unidades).length > 1;
+    Object.keys(por).forEach(function (s) { txt[s] = Object.keys(por[s]).map(function (u) { return por[s][u].n.join(" ou ") + (varias ? " (" + por[s][u].nome + ")" : ""); }).join(", "); });
+    return txt;
+  }
+  A.numerosPorExercicio = numerosPorExercicio;
+  function seloNumero(numeros, src) { return numeros && numeros[src] ? el("span", { classe: "aa-aparelho", texto: "Aparelho " + numeros[src] }) : null; }
 
   // ===== Alunos: pesquisa =====
   // ctx = { academiaId, papel }
@@ -171,21 +187,21 @@
     carregando(r);
     var refazer = function () { A.telaAluno(r, ctx, fichaId, voltar); };
     var ligar = ctx.papel === "auxiliar" ? Promise.resolve([]) : rpc("academia_fichas_a_ligar", { p_academia_id: ctx.academiaId }).catch(function () { return []; });   // é só um aviso: não derruba a ficha
-    return Promise.all([rpc("academia_treino_do_aluno", { p_ficha_id: fichaId }), A.catalogo(), ligar]).then(function (x) {
-      var t = x[0], cat = x[1], edita = ctx.papel !== "auxiliar";
+    return Promise.all([rpc("academia_treino_do_aluno", { p_ficha_id: fichaId }), A.catalogo(), ligar, numerosDe(ctx, fichaId)]).then(function (x) {
+      var t = x[0], cat = x[1], numeros = x[3], edita = ctx.papel !== "auxiliar";
       limpar(r);
       if (voltar) { r.appendChild(el("div", { classe: "aa-topo" }, [el("h2", { texto: t.nome + (t.matricula ? " · matrícula " + t.matricula : "") }), botao("Voltar", voltar)])); }
       x[2].filter(function (l) { return l.ficha_id === fichaId; }).forEach(function (l) { r.appendChild(quadroLigar(l, ctx, refazer)); });
       if (edita) { r.appendChild(quadroSaude(r, ctx, fichaId, t.saude, refazer)); }
-      if (edita && t.esperando_aprovacao) { r.appendChild(quadroEspera(ctx, fichaId, t.esperando_aprovacao, cat, refazer)); }
+      if (edita && t.esperando_aprovacao) { r.appendChild(quadroEspera(ctx, fichaId, t.esperando_aprovacao, cat, refazer, numeros)); }
       var q = el("section", { classe: "aa-quadro" }, [el("h3", { texto: t.treino_modo === "base" ? "Treino atual (treino base)" : t.treino_modo === "personalizado" ? "Treino atual (individual)" : "Treino atual" })]);
       var vale = [t.treino_fim ? "até " + dataBr(t.treino_fim) : null, nTreinos(t) ? "por " + nTreinos(t) + (nTreinos(t) === 1 ? " treino" : " treinos") : null].filter(Boolean).join(" ou ");
       if (vale) { q.appendChild(el("p", { classe: "aa-nota", texto: "Vale " + vale })); }
-      q.appendChild(desenharTreino(t.treino_exercicios, cat));
+      q.appendChild(desenharTreino(t.treino_exercicios, cat, numeros));
       if (edita) {
         q.appendChild(el("div", { classe: "aa-acoes" }, [
-          botao("Usar um treino base", function () { escolherBase(r, ctx, t, refazer); }, "pri"),
-          botao(t.treino_exercicios.length ? "Editar o treino" : "Montar treino", function () { A.editorDeTreino(r, { titulo: "Treino de " + t.nome, aviso: "O que você mudar vale só para este aluno.", lista: t.treino_exercicios, fim: t.treino_fim, nTreinos: nTreinos(t), pedeFim: true, voltar: refazer, salvar: function (v) { return salvarTreino(t, "personalizado", null, v.lista, v.fim, v.nTreinos); }, depois: function (s) { avisar(r, ctx, s, refazer); } }); })]));
+          botao("Usar um treino base", function () { escolherBase(r, ctx, t, refazer, numeros); }, "pri"),
+          botao(t.treino_exercicios.length ? "Editar o treino" : "Montar treino", function () { A.editorDeTreino(r, { numeros: numeros, titulo: "Treino de " + t.nome, aviso: "O que você mudar vale só para este aluno.", lista: t.treino_exercicios, fim: t.treino_fim, nTreinos: nTreinos(t), pedeFim: true, voltar: refazer, salvar: function (v) { return salvarTreino(t, "personalizado", null, v.lista, v.fim, v.nTreinos); }, depois: function (s) { avisar(r, ctx, s, refazer); } }); })]));
       }
       r.appendChild(q);
     }).catch(function (e) { falhou(r, e, voltar); });
@@ -230,29 +246,29 @@
       limpar(r); r.appendChild(el("div", { classe: "aa-quadro atencao" }, [el("h3", { texto: "Treino enviado para aprovação" }), el("p", { texto: "Você não tem CREF cadastrado. O treino passa a valer quando um Educador Físico da academia aprovar. Até lá, o aluno continua com o treino atual." }), el("div", { classe: "aa-acoes" }, [botao("Entendi", depois, "pri")])]));
     } else { depois(); }
   }
-  function quadroEspera(ctx, fichaId, p, cat, refazer) {
-    var q = el("section", { classe: "aa-quadro atencao" }, [el("h3", { texto: "Treino esperando aprovação" }), el("p", { classe: "aa-nota", texto: "Enviado pelo Master em " + new Date(p.enviado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) + ". Ainda não vale para o aluno." }), desenharTreino(p.treino_exercicios, cat)]);
+  function quadroEspera(ctx, fichaId, p, cat, refazer, numeros) {
+    var q = el("section", { classe: "aa-quadro atencao" }, [el("h3", { texto: "Treino esperando aprovação" }), el("p", { classe: "aa-nota", texto: "Enviado pelo Master em " + new Date(p.enviado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) + ". Ainda não vale para o aluno." }), desenharTreino(p.treino_exercicios, cat, numeros)]);
     if (ctx.papel === "educador") {
       var decidir = function (ok) { return function (ev) { executar(ev.currentTarget, function () { return rpc("academia_decidir_treino", { p_ficha_id: fichaId, p_enviado_em: p.enviado_em, p_aprovar: ok }).then(refazer); }); }; };
       q.appendChild(el("div", { classe: "aa-acoes" }, [botao("Aprovar este treino", decidir(true), "pri"), botao("Recusar", decidir(false), "perigo")]));
     }
     return q;
   }
-  function escolherBase(r, ctx, t, voltar) {
+  function escolherBase(r, ctx, t, voltar, numeros) {
     carregando(r);
     Promise.all([A.listarBases(ctx), A.catalogo()]).then(function (x) {
       limpar(r); r.appendChild(el("div", { classe: "aa-topo" }, [el("h2", { texto: "Treino base para " + t.nome }), botao("Voltar", voltar)]));
       if (!x[0].length) { r.appendChild(el("p", { classe: "aa-nota", texto: "A academia ainda não tem treino base." })); return; }
       x[0].forEach(function (b) {
-        r.appendChild(el("section", { classe: "aa-quadro" }, [el("h3", { texto: b.nome }), desenharTreino(b.exercicios, x[1]), el("div", { classe: "aa-acoes" }, [
+        r.appendChild(el("section", { classe: "aa-quadro" }, [el("h3", { texto: b.nome }), desenharTreino(b.exercicios, x[1], numeros), el("div", { classe: "aa-acoes" }, [
           botao("Usar assim", function (ev) { executar(ev.currentTarget, function () { return salvarTreino(t, "base", b.id, b.exercicios, null).then(function (s) { avisar(r, ctx, s, voltar); }); }); }, "pri"),
-          botao("Ajustar só para este aluno", function () { A.editorDeTreino(r, { titulo: "Treino de " + t.nome, aviso: "Vira treino individual: o treino base não muda.", lista: b.exercicios, pedeFim: true, voltar: voltar, salvar: function (v) { return salvarTreino(t, "personalizado", null, v.lista, v.fim, v.nTreinos); }, depois: function (s) { avisar(r, ctx, s, voltar); } }); })])]));
+          botao("Ajustar só para este aluno", function () { A.editorDeTreino(r, { numeros: numeros, titulo: "Treino de " + t.nome, aviso: "Vira treino individual: o treino base não muda.", lista: b.exercicios, pedeFim: true, voltar: voltar, salvar: function (v) { return salvarTreino(t, "personalizado", null, v.lista, v.fim, v.nTreinos); }, depois: function (s) { avisar(r, ctx, s, voltar); } }); })])]));
       });
     }).catch(function (e) { falhou(r, e, voltar); });
   }
 
   // ===== Editor de treino =====
-  // o = { titulo, aviso, lista, nome (treino base), fim, pedeFim, salvar(v), depois(resposta), voltar }
+  // o = { titulo, aviso, numeros, lista, nome (treino base), fim, pedeFim, salvar(v), depois(resposta), voltar }
   A.editorDeTreino = function (r, o) {
     carregando(r);
     return A.catalogo().then(function (cat) {
@@ -276,7 +292,7 @@
         if (!doDia.length) { escolhidos.appendChild(el("p", { classe: "aa-nota", texto: "Nenhum exercício no Treino " + dia + "." })); }
         doDia.forEach(function (x) {
           var c = cat.porSrc[x.src], num = function (rot, k, max) { var i = el("input", { type: "number", min: 1, max: max, inputmode: "numeric" }); i.value = x[k] || ""; i.addEventListener("change", function () { var n = parseInt(i.value, 10); if (n >= 1 && n <= max) { x[k] = n; } else { i.value = x[k] || ""; } }); return el("label", {}, [rot, i]); };
-          escolhidos.appendChild(el("div", { classe: "aa-ex editar" }, [c ? el("img", { src: c.capa, alt: "", loading: "lazy" }) : null, el("span", { texto: c ? c.nome : "Exercício fora do catálogo" }), num("Séries", "series", 20), num("Repetições", "repeticoes", 100), num("Descanso (s)", "descanso", 900),
+          escolhidos.appendChild(el("div", { classe: "aa-ex editar" }, [c ? el("img", { src: c.capa, alt: "", loading: "lazy" }) : null, el("span", {}, [c ? c.nome : "Exercício fora do catálogo", seloNumero(o.numeros, x.src)]), num("Séries", "series", 20), num("Repetições", "repeticoes", 100), num("Descanso (s)", "descanso", 900),
             botao("Tirar", function () { lista.splice(lista.indexOf(x), 1); desenhar(); }, "perigo")]));
         });
         procurar();
@@ -286,7 +302,7 @@
         cat.lista.filter(function (x) { return (!t || semAcento(x.nome).indexOf(t) >= 0) && (!g || x.grupo === g); }).forEach(function (x) {
           var tem = lista.some(function (y) { return y.dia === dia && y.src === x.src; });
           resultado.appendChild(el("button", { type: "button", classe: "aa-linha", disabled: tem, onclick: function () { lista.push({ grupo: x.grupo, subgrupo: x.subgrupo, src: x.src, series: 3, repeticoes: 10, descanso: 60, dia: dia }); desenhar(); } }, [
-            el("span", { classe: "aa-ex", style: "border:none;padding:0" }, [el("img", { src: x.capa, alt: "", loading: "lazy" }), el("span", {}, [x.nome, el("small", { texto: x.grupo })])]), el("span", { classe: "aa-selo", texto: tem ? "No treino" : "Adicionar" })]));
+            el("span", { classe: "aa-ex", style: "border:none;padding:0" }, [el("img", { src: x.capa, alt: "", loading: "lazy" }), el("span", {}, [x.nome, el("small", { texto: x.grupo }), seloNumero(o.numeros, x.src)])]), el("span", { classe: "aa-selo", texto: tem ? "No treino" : "Adicionar" })]));
         });
       }
       busca.entrada.addEventListener("input", procurar); grupo.entrada.addEventListener("change", procurar); desenhar();
@@ -309,8 +325,9 @@
     return cliente.from("treinos_base_parceiro").select("id, nome, exercicios, criado_por_equipe_id").eq("academia_id", ctx.academiaId).order("nome").then(function (x) { if (x.error) { throw erroDe(x.error); } return x.data; });
   };
   A.telaBases = function (r, ctx) {
-    carregando(r); var voltar = function () { A.telaBases(r, ctx); };
-    Promise.all([A.listarBases(ctx), rpc("meu_id_de_educador", { p_academia_id: ctx.academiaId })]).then(function (x) {
+    carregando(r); var numeros = {}, voltar = function () { A.telaBases(r, ctx); };
+    Promise.all([A.listarBases(ctx), rpc("meu_id_de_educador", { p_academia_id: ctx.academiaId }), numerosDe(ctx)]).then(function (x) {
+      numeros = x[2];
       limpar(r);
       r.appendChild(el("div", { classe: "aa-topo" }, [el("h2", { texto: "Treinos base da academia" }), botao("Criar treino base", function () { abrir(null); }, "pri")]));
       r.appendChild(el("p", { classe: "aa-nota", texto: "Você usa todos e edita os que criou. Mudar um treino base não muda o treino de quem já recebeu." }));
@@ -321,7 +338,7 @@
       });
     }).catch(function (e) { falhou(r, e); });
     function abrir(b) {
-      A.editorDeTreino(r, { titulo: b ? "Editar treino base" : "Novo treino base", nome: b ? b.nome : "", lista: b ? b.exercicios : [], rotulo: "Salvar treino base", voltar: voltar, depois: voltar, salvar: function (v) {
+      A.editorDeTreino(r, { numeros: numeros, titulo: b ? "Editar treino base" : "Novo treino base", nome: b ? b.nome : "", lista: b ? b.exercicios : [], rotulo: "Salvar treino base", voltar: voltar, depois: voltar, salvar: function (v) {
         return cliente.auth.getUser().then(function (u) {
           var t = cliente.from("treinos_base_parceiro"), dados = { nome: v.nome, exercicios: v.lista };
           return (b ? t.update(dados).eq("id", b.id) : t.insert(Object.assign(dados, { academia_id: ctx.academiaId, criado_por: u.data.user.id }))).select("id").single();
@@ -491,6 +508,71 @@
         cliente.storage.from(IMAGENS).createSignedUrl(s.foto, 3600).then(function (u) { if (!u.error) { quadro.replaceWith(el("img", { classe: "aa-foto", src: u.data.signedUrl, alt: "Imagem de " + s.nome })); } }, function () {});
         return el("div", { classe: "aa-pessoa" }, [quadro, el("div", {}, [s.nome, el("small", { texto: s.aparelho }), el("small", { texto: t[2] }), s.resposta ? el("small", { texto: "Resposta: " + s.resposta }) : null]), el("span", { classe: "aa-selo " + t[1], texto: t[0] })]);
       }) : [el("p", { classe: "aa-nota", texto: "Nenhum pedido ainda." })])));
+    }).catch(function (e) { falhou(r, e); });
+  };
+
+  // ===== Número dos aparelhos (só o Master mexe) =====
+  // O número é do aparelho, por unidade: um aparelho serve a vários exercícios, e dois aparelhos iguais têm cada um o seu número.
+  A.telaAparelhos = function (r, ctx) {
+    carregando(r);
+    var refazer = function () { return A.telaAparelhos(r, ctx); };
+    return Promise.all([rpc("aparelhos_da_academia", { p_academia_id: ctx.academiaId }), rpc("minha_rede"), A.catalogo()]).then(function (x) {
+      var aparelhos = x[0], unidades = x[1].filter(function (u) { return u.academia_id === ctx.academiaId; }), cat = x[2], varias = unidades.length > 1;
+      function nomes(a) { return a.exercicios.map(function (s) { return cat.porSrc[s] ? cat.porSrc[s].nome : s; }); }
+      limpar(r);
+      r.appendChild(el("div", { classe: "aa-topo" }, [el("h2", { texto: "Número dos aparelhos" }), botao("Numerar aparelho", function () { abrir({ exercicios: [] }); }, "pri")]));
+      r.appendChild(el("p", { classe: "aa-nota", texto: "Use o número que está colado no aparelho. Um aparelho pode servir a vários exercícios. Quem monta ou confere o treino na academia vê o número ao lado do exercício." }));
+      if (!aparelhos.length) { r.appendChild(el("p", { classe: "aa-nota", texto: "Nenhum aparelho numerado ainda." })); return; }
+      var busca = campo("Procurar", { type: "search", autocomplete: "off", placeholder: "Número, aparelho ou exercício" }), lista = el("div", { "aria-live": "polite" });
+      r.appendChild(busca); r.appendChild(lista);
+      function desenhar() {
+        var t = semAcento(busca.entrada.value), so = /^\d+[a-z]?$/.test(t);
+        lista.innerHTML = "";
+        var achados = aparelhos.filter(function (a) { return !t || (so && a.numero.toLowerCase().indexOf(t) === 0) || semAcento([a.nome].concat(nomes(a)).join(" ")).indexOf(t) >= 0; });
+        if (!achados.length) { lista.appendChild(el("p", { classe: "aa-nota", texto: "Nenhum aparelho encontrado." })); }
+        unidades.forEach(function (u) {
+          var daqui = achados.filter(function (a) { return a.unidade_id === u.unidade_id; }); if (!daqui.length) { return; }
+          if (varias) { lista.appendChild(el("div", { classe: "aa-dia", texto: u.unidade_nome })); }
+          lista.appendChild(el("div", { classe: "ff-cartao" }, daqui.map(function (a) {
+            return el("button", { type: "button", classe: "aa-linha", onclick: function () { abrir(a); } }, [el("span", { classe: "aa-numero", texto: a.numero }), el("span", { classe: "aa-cresce" }, [a.nome, el("small", { texto: nomes(a).join(", ") })]), el("span", { classe: "aa-selo", texto: "Editar" })]);
+          })));
+        });
+      }
+      busca.entrada.addEventListener("input", desenhar); desenhar();
+
+      function abrir(a) {
+        var marcados = a.exercicios.slice(), grupos = [];
+        limpar(r);
+        r.appendChild(el("div", { classe: "aa-topo" }, [el("h2", { texto: a.id ? "Aparelho " + a.numero : "Numerar aparelho" }), botao("Voltar sem salvar", refazer)]));
+        var numero = campo("Número", { valor: a.numero, maxlength: 5, autocomplete: "off", placeholder: "Ex.: 24" }), nome = campo("Nome do aparelho", { valor: a.nome, maxlength: 60, autocomplete: "off", placeholder: "Ex.: Leg Press 45" });
+        var unidade = varias ? campo("Unidade", { tag: "select", disabled: !!a.id, opcoes: unidades.map(function (u) { return [u.unidade_id, u.unidade_nome]; }), valor: a.unidade_id || unidades[0].unidade_id }) : null;
+        cat.lista.forEach(function (e) { if (grupos.indexOf(e.grupo) < 0) { grupos.push(e.grupo); } });
+        var procura = campo("Exercícios feitos neste aparelho", { type: "search", autocomplete: "off", placeholder: "Nome do exercício" }), grupo = campo("Músculo", { tag: "select", opcoes: [["", "Todos"]].concat(grupos.sort().map(function (g) { return [g, g]; })) });
+        var resumo = el("p", { classe: "aa-nota", role: "status" }), resultado = el("div", { classe: "aa-catalogo" });
+        r.appendChild(el("div", { classe: "aa-grade" }, [numero, nome, unidade])); r.appendChild(el("div", { classe: "aa-grade" }, [procura, grupo])); r.appendChild(resumo); r.appendChild(resultado);
+        function contar() { resumo.textContent = marcados.length ? "Marcados: " + nomes({ exercicios: marcados }).join(", ") + "." : "Nenhum exercício marcado."; }
+        function procurar() {
+          var t = semAcento(procura.entrada.value), g = grupo.entrada.value; resultado.innerHTML = "";
+          cat.lista.filter(function (e) { return (!t || semAcento(e.nome).indexOf(t) >= 0) && (!g || e.grupo === g); }).sort(function (p, q) { return (a.exercicios.indexOf(q.src) >= 0) - (a.exercicios.indexOf(p.src) >= 0); }).forEach(function (e) {
+            var tem = marcados.indexOf(e.src) >= 0, selo = el("span", { classe: "aa-selo" + (tem ? " atencao" : ""), texto: tem ? "Marcado" : "Marcar" });
+            var b = el("button", { type: "button", classe: "aa-linha", "aria-pressed": String(tem), onclick: function () {
+              var i = marcados.indexOf(e.src), liga = i < 0; if (liga) { marcados.push(e.src); if (!nome.entrada.value.trim()) { nome.entrada.value = e.nome.slice(0, 60); } } else { marcados.splice(i, 1); }
+              b.setAttribute("aria-pressed", String(liga)); selo.className = "aa-selo" + (liga ? " atencao" : ""); selo.textContent = liga ? "Marcado" : "Marcar"; contar();
+            } }, [el("span", { classe: "aa-ex", style: "border:none;padding:0" }, [el("img", { src: e.capa, alt: "", loading: "lazy" }), el("span", {}, [e.nome, el("small", { texto: e.grupo })])]), selo]);
+            resultado.appendChild(b);
+          });
+        }
+        procura.entrada.addEventListener("input", procurar); grupo.entrada.addEventListener("change", procurar); procurar(); contar();
+        function salvar(depois) {
+          return function (ev) { executar(ev.currentTarget, function () {
+            return rpc("salvar_aparelho", { p_unidade_id: unidade ? unidade.entrada.value : unidades[0].unidade_id, p_id: a.id || null, p_numero: numero.entrada.value, p_nome: nome.entrada.value, p_exercicios: marcados }).then(depois);
+          }); };
+        }
+        r.appendChild(el("div", { classe: "aa-acoes" }, [botao("Salvar", salvar(refazer), "pri"),
+          botao("Salvar e numerar outro igual", salvar(function () { abrir({ nome: nome.entrada.value.trim(), unidade_id: unidade ? unidade.entrada.value : null, exercicios: marcados }); r.scrollIntoView(); })),
+          a.id ? botao("Apagar número", function (ev) { var b = ev.currentTarget; if (!b.dataset.certeza) { b.dataset.certeza = "1"; b.textContent = "Tem certeza?"; return; } executar(b, function () { return rpc("remover_aparelho", { p_id: a.id }).then(refazer); }); }, "perigo") : null]));
+        numero.entrada.focus();
+      }
     }).catch(function (e) { falhou(r, e); });
   };
 
