@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fera Fit para academias — o treino da sua academia no celular do aluno</title>
+  <meta name="description" content="Educadores montam o treino, o aluno faz no app Fera Fit e a carga sobe na hora certa. Master, Educador físico e Auxiliar, cada um com o acesso dele.">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="canonical" href="https://ferafit.app.br/academia.html">
+  <meta property="og:site_name" content="Fera Fit">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://ferafit.app.br/academia.html">
+  <meta property="og:title" content="Fera Fit para academias">
+  <meta property="og:description" content="O treino da sua academia no celular do aluno, com cada pessoa da equipe no acesso certo.">
+  <meta property="og:image" content="https://ferafit.app.br/assets/img/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fera-base.css">
+  <style>
+    .a-larga { max-width: 1200px; margin: 0 auto; padding: 64px 24px; }
+    .a-hero { position: relative; overflow: hidden; }
+    .a-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .28; }
+    .a-hero-dentro { position: relative; max-width: 1200px; margin: 0 auto; padding: 96px 24px 80px; display: flex; flex-direction: column; gap: 22px; }
+    .dores { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; padding-top: 48px; padding-bottom: 48px; }
+    .dor-n { margin: 0 0 4px; font-family: var(--ff-tit); font-size: 36px; color: var(--ff-laranja); }
+    .acessos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; background: var(--ff-borda); border: 1px solid var(--ff-borda); border-radius: var(--ff-raio); overflow: hidden; }
+    .acessos > div { background: var(--ff-fundo); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .acessos ul, .lista { margin: 0; padding-left: 18px; color: var(--ff-texto-3); display: flex; flex-direction: column; gap: 6px; }
+    .acessos .nao { color: #7D756D; }
+    .grafico { flex: 1 1 520px; min-width: 0; background: var(--ff-fundo-2); border: 1px solid var(--ff-borda); border-radius: var(--ff-raio); padding: 20px; }
+    .barras { display: flex; gap: 8px; align-items: flex-end; height: 180px; margin-top: 16px; }
+    .barras div { flex: 1 1 0; background: #5A534C; border-radius: 3px 3px 0 0; }
+    .barras .pico { background: var(--ff-laranja); }
+    .horas { display: flex; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--ff-texto-3); }
+    .horas span { flex: 1 1 0; text-align: center; }
+    .gestao { display: flex; flex-wrap: wrap; gap: 32px; }
+    .gestao-itens { flex: 2 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+    .gestao-itens strong { display: block; font-size: 17px; }
+    .gestao-itens p { margin: 6px 0 0; color: var(--ff-texto-3); font-size: 15px; }
+    .form { flex: 1 1 360px; display: flex; flex-direction: column; gap: 14px; }
+    @media (max-width: 720px) { .a-hero-dentro { padding-top: 48px; padding-bottom: 56px; } }
+  </style>
+</head>
+<body class="ff">
+
+<header class="ff-topo">
+  <div class="ff-topo-dentro">
+    <a class="ff-marca" href="./"><img src="assets/img/logo.png" alt="" width="30" height="30"><span class="ff-marca-nome">Fera Fit</span><span class="ff-marca-sub">para academias</span></a>
+    <nav class="ff-nav" aria-label="Principal">
+      <a href="#equipe">Equipe</a>
+      <a href="#gestao">Gestão</a>
+      <a href="#personal">Personal na academia</a>
+      <a href="personal.html">Sou personal</a>
+      <a href="parceiro.html#entrar" style="color:var(--ff-texto);font-weight:500;">Entrar</a>
+      <a class="ff-btn ff-btn-pri" href="parceiro.html#cadastro-academia">Cadastrar a academia</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="a-hero">
+  <img src="assets/img/site/fundo-academia.jpg" width="1600" height="1067" alt="">
+  <div class="a-hero-dentro">
+    <p class="ff-etiqueta">Para academias e estúdios</p>
+    <h1 class="ff-tit ff-tit-1" style="max-width:900px;">O treino da sua academia <span class="ff-destaque">no celular do aluno.</span></h1>
+    <p class="ff-lead">Seus educadores montam o treino com os aparelhos da academia, o aluno faz no app Fera Fit e a carga sobe na hora certa. Cada pessoa da equipe com o acesso certo.</p>
+    <div class="ff-acoes">
+      <a class="ff-btn ff-btn-pri ff-btn-grande" href="parceiro.html#cadastro-academia">Cadastrar a academia</a>
+      <a class="ff-btn ff-btn-claro ff-btn-grande" href="#contato">Fale com a gente</a>
+    </div>
+  </div>
+</section>
+
+<section aria-label="As dores" style="border-top:1px solid var(--ff-borda);border-bottom:1px solid var(--ff-borda);">
+  <div class="a-larga dores">
+    <div class="ff-rev"><p class="dor-n">01</p><p class="ff-tit" style="margin:0 0 6px;font-size:22px;">A ficha de papel some</p><p class="ff-texto-3" style="margin:0;">O aluno improvisa e o treino não evolui.</p></div>
+    <div class="ff-rev"><p class="dor-n">02</p><p class="ff-tit" style="margin:0 0 6px;font-size:22px;">Professor sem controle</p><p class="ff-texto-3" style="margin:0;">Quem montou qual treino, para quem, e quando.</p></div>
+    <div class="ff-rev"><p class="dor-n">03</p><p class="ff-tit" style="margin:0 0 6px;font-size:22px;">A lesão que ninguém sabe</p><p class="ff-texto-3" style="margin:0;">O professor do salão precisa saber da saúde de qualquer aluno.</p></div>
+  </div>
+</section>
+
+<section id="equipe" aria-label="Equipe e acessos">
+  <div class="a-larga ff-pilha" style="gap:24px;">
+    <div class="ff-pilha ff-rev" style="gap:12px;max-width:760px;">
+      <p class="ff-etiqueta">Equipe</p>
+      <h2 class="ff-tit ff-tit-2">Cada um vê só o que precisa.</h2>
+      <p class="ff-texto-2" style="margin:0;">Você convida a equipe por e-mail. A pessoa completa os dados dela e você confirma a entrada.</p>
+    </div>
+    <div class="acessos ff-rev">
+      <div>
+        <h3 class="ff-tit ff-tit-3">Master</h3>
+        <ul><li>Tudo da academia: alunos, equipe e cobrança</li><li>Monta treino; sem CREF, o treino só vale depois que um educador aprova</li></ul>
+      </div>
+      <div>
+        <h3 class="ff-tit ff-tit-3">Educador físico</h3>
+        <ul><li>Monta e edita o treino de qualquer aluno</li><li>Lê a ficha de saúde de todos os alunos da academia</li><li class="nao">Não vê cobrança nem equipe</li></ul>
+      </div>
+      <div>
+        <h3 class="ff-tit ff-tit-3">Auxiliar</h3>
+        <ul><li>Busca qualquer aluno pelo nome ou matrícula</li><li>Lê o treino completo</li><li class="nao">Não vê a ficha de saúde e não muda o treino</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gestao" aria-label="Gestão" class="ff-secao-faixa">
+  <div class="a-larga ff-pilha" style="gap:28px;">
+    <h2 class="ff-tit ff-tit-2 ff-rev">A academia inteira num painel.</h2>
+    <div class="gestao">
+      <div class="gestao-itens ff-rev">
+        <div><strong>Treino no app do aluno</strong><p>Montado com os aparelhos da sua academia. Mais de 200 exercícios com vídeo.</p></div>
+        <div><strong>Treino-base e Fera Básico</strong><p>Aplique um modelo pronto e ajuste para cada aluno.</p></div>
+        <div><strong>Ficha e saúde</strong><p>Dados de saúde só com a autorização do aluno.</p></div>
+        <div><strong>Equipe com três acessos</strong><p>Master, Educador físico e Auxiliar.</p></div>
+        <div><strong>Falta um exercício?</strong><p>Peça pelo painel. A resposta sai em até 24 horas.</p></div>
+        <div><strong>Controle de cobrança</strong><p>Valor e vencimento por aluno. O pagamento não passa pelo Fera Fit.</p></div>
+      </div>
+      <aside class="ff-vem-ai" aria-label="Vem aí" style="flex:1 1 300px;align-self:flex-start;">
+        <p class="ff-tit">Vem aí</p>
+        <ul class="lista"><li><strong style="color:var(--ff-texto);">Frequência pelo treino concluído</strong>: por dia e horário, e quem sumiu</li><li><strong style="color:var(--ff-texto);">Planos</strong>: mensal, trimestral e anual, com vencimento por aluno</li><li><strong style="color:var(--ff-texto);">Agenda e salas</strong>: aulas, horários e lotação</li><li><strong style="color:var(--ff-texto);">Relatórios</strong>: frequência, retenção e inadimplência</li><li><strong style="color:var(--ff-texto);">Avaliação física</strong>: protocolos e comparativo de evolução</li><li><strong style="color:var(--ff-texto);">Contrato assinado no celular</strong>: com código por SMS</li></ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="frequencia" aria-label="Frequência, em breve">
+  <div class="a-larga" style="display:flex;flex-wrap:wrap;gap:40px;align-items:center;">
+    <div class="ff-pilha ff-rev" style="flex:1 1 380px;gap:14px;">
+      <p class="ff-etiqueta">Frequência <span class="ff-em-breve">· em breve</span></p>
+      <h2 class="ff-tit ff-tit-2">Decida pelo número, não pelo palpite.</h2>
+      <p class="ff-texto-2" style="margin:0;">A sua academia continua com o check-in que já tem. No Fera Fit, a frequência vai vir do treino concluído no app: por dia e horário, e quem não treina há mais de 7 dias. Idade e sexo só em números somados, nunca aluno por aluno.</p>
+    </div>
+    <div class="grafico ff-rev">
+      <div style="display:flex;gap:8px;font-size:14px;"><strong>Treinos concluídos por horário</strong><span class="ff-texto-3" style="margin-left:auto;">demonstração</span></div>
+      <div class="barras" role="img" aria-label="Gráfico de demonstração: o pico de treinos concluídos é às 18h e às 19h">
+        <div style="height:55%"></div><div style="height:40%"></div><div style="height:25%"></div><div style="height:35%"></div><div style="height:20%"></div><div style="height:30%"></div><div class="pico" style="height:95%"></div><div class="pico" style="height:100%"></div><div style="height:45%"></div>
+      </div>
+      <div class="horas num"><span>6h</span><span>8h</span><span>10h</span><span>12h</span><span>14h</span><span>16h</span><span>18h</span><span>19h</span><span>21h</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="personal" aria-label="Personal dentro da academia" style="border-top:1px solid var(--ff-borda);">
+  <div class="a-larga ff-pilha" style="gap:24px;">
+    <p class="ff-etiqueta">O que ninguém resolve</p>
+    <h2 class="ff-tit ff-tit-2" style="max-width:900px;">O personal que atende na sua academia, sem conflito.</h2>
+    <p class="ff-texto-2" style="margin:0;max-width:720px;">O aluno pode ter a academia e um personal ao mesmo tempo. A academia vê só presença, plano e pagamento. Treino e saúde ficam com o personal.</p>
+    <div class="ff-grade">
+      <div class="ff-cartao ff-cartao-corpo ff-rev"><h3 class="ff-tit" style="font-size:24px;margin-bottom:10px;">A academia vê</h3><ul class="lista"><li>Presença</li><li>Plano e pagamento</li></ul></div>
+      <div class="ff-cartao ff-cartao-corpo ff-cartao-destaque ff-rev"><h3 class="ff-tit" style="font-size:24px;margin-bottom:10px;">O personal vê e decide</h3><ul class="lista"><li>Treino e divisão</li><li>Anamnese e medidas</li><li>Evolução de carga</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Dados de saúde" class="ff-secao-clara">
+  <div class="a-larga ff-pilha" style="gap:20px;padding-top:56px;padding-bottom:56px;">
+    <h2 class="ff-tit" style="font-size:clamp(30px,3.4vw,46px);">Dado de saúde é dado sensível. Tratamos assim.</h2>
+    <ul style="margin:0;padding-left:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 24px;">
+      <li>Dados de saúde só entram com a autorização do aluno.</li>
+      <li>Na academia, só os educadores físicos leem a ficha de saúde.</li>
+      <li>Aluno menor de 18 anos: a academia não guarda dados de saúde dele.</li>
+      <li>Quando o aluno sai, a leitura para na hora e os dados são apagados em 30 dias.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="contato" aria-label="Contato">
+  <div class="a-larga" style="display:flex;flex-wrap:wrap;gap:48px;padding-top:72px;padding-bottom:72px;">
+    <div class="ff-pilha" style="flex:1 1 360px;gap:16px;">
+      <h2 class="ff-tit ff-tit-2">Conta a sua dor. <span class="ff-destaque">A gente responde.</span></h2>
+      <p class="ff-texto-2" style="margin:0;">Responda 4 perguntas. O seu e-mail abre com a mensagem pronta para contato@ferafit.app.br. Sem compromisso.</p>
+      <p class="ff-texto-3" style="margin:0;">Prefere começar já? <a href="parceiro.html#cadastro-academia">Cadastre a academia</a>: o cadastro passa por aprovação.</p>
+    </div>
+    <form class="form" id="form-contato">
+      <label class="ff-campo"><span>Nome da academia <span class="ff-obrigatorio">*</span></span><input name="academia" required autocomplete="organization"></label>
+      <label class="ff-campo"><span>WhatsApp para contato <span class="ff-obrigatorio">*</span></span><input name="whatsapp" required type="tel" autocomplete="tel"></label>
+      <label class="ff-campo"><span>Quantos alunos ativos? <span class="ff-obrigatorio">*</span></span><select name="alunos" required><option value="">Escolha</option><option>Até 100</option><option>101 a 300</option><option>301 a 800</option><option>Mais de 800</option></select></label>
+      <label class="ff-campo"><span>Qual a maior dor hoje?</span><textarea name="dor" rows="3"></textarea></label>
+      <button class="ff-btn ff-btn-pri ff-btn-grande" type="submit" style="align-self:flex-start;">Abrir o e-mail com a mensagem</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="ff-rodape">
+  <div class="ff-rodape-dentro">
+    <span>© 2026 Fera Fit · Feito no Brasil</span>
+    <nav aria-label="Rodapé"><a href="baixar.html">Sou aluno: baixar o app</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="termo-parceiro.html">Termo do Parceiro</a><a href="contato.html">Contato</a></nav>
+  </div>
+</footer>
+<script src="assets/js/fera-site.js"></script>
+<script>
+  // Sem servidor de formulário: monta o e-mail no aparelho de quem preenche. Nada é enviado pelo site.
+  document.getElementById('form-contato').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, corpo = 'Academia: ' + f.academia.value + '\nWhatsApp: ' + f.whatsapp.value + '\nAlunos ativos: ' + f.alunos.value + '\nMaior dor hoje: ' + f.dor.value;
+    location.href = 'mailto:contato@ferafit.app.br?subject=' + encodeURIComponent('Academia: ' + f.academia.value) + '&body=' + encodeURIComponent(corpo);
+  });
+</script>
+</body>
+</html>

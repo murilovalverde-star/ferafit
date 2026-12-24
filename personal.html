@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fera Fit para personal trainer — seu aluno treina certo até nos dias sem você</title>
+  <meta name="description" content="Você monta o treino, o aluno faz no app Fera Fit e a carga sobe na hora certa. Até 5 alunos de graça, sem cartão.">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="canonical" href="https://ferafit.app.br/personal.html">
+  <meta property="og:site_name" content="Fera Fit">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://ferafit.app.br/personal.html">
+  <meta property="og:title" content="Fera Fit para personal trainer">
+  <meta property="og:description" content="Você monta o treino, o aluno faz no app Fera Fit e a carga sobe na hora certa. Até 5 alunos de graça.">
+  <meta property="og:image" content="https://ferafit.app.br/assets/img/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fera-base.css">
+  <style>
+    .p-abre { position: relative; overflow: hidden; background: radial-gradient(ellipse 60% 70% at 78% 55%, rgba(255,106,26,.22), transparent 70%), var(--ff-fundo); }
+    .grao { position: absolute; inset: 0; pointer-events: none; opacity: .06; background-image: url(assets/img/site/grao.svg); }
+    .p-abre .ff-topo { position: relative; background: transparent; border-bottom: 0; }
+    .p-hero { position: relative; max-width: 1360px; margin: 0 auto; padding: 48px 32px 88px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+    .p-hero-texto { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+    .p-hero-img { flex: 1 1 560px; min-width: 0; position: relative; padding-bottom: 40px; }
+    .note { background: #0E0C0B; border: 10px solid #2A2522; border-bottom-width: 14px; border-radius: 12px 12px 4px 4px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.55); }
+    .note img, .cel img, .tela img { display: block; width: 100%; height: auto; }
+    .base { height: 14px; background: linear-gradient(#3A342F, #211D1A); border-radius: 0 0 14px 14px; margin: 0 -6%; }
+    .cel { background: #0E0C0B; border: 8px solid #2A2522; border-radius: 30px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.6); }
+    .tela { background: #0E0C0B; border: 1px solid var(--ff-borda); border-radius: 8px; overflow: hidden; }
+    .larga { max-width: 1360px; margin: 0 auto; padding: 72px 32px; }
+    .semana { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .semana li { border-radius: var(--ff-raio); padding: 16px 14px; display: flex; flex-direction: column; gap: 8px; min-height: 120px; font-size: 13px; }
+    .semana .com { background: var(--ff-laranja); color: var(--ff-texto-escuro); }
+    .semana .app { background: var(--ff-fundo-2); border: 1px solid var(--ff-laranja); }
+    .semana .folga { border: 1px dashed #5A534C; color: var(--ff-texto-2); }
+    .semana strong { font-size: 14px; }
+    .passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .passo { display: flex; flex-direction: column; gap: 14px; }
+    .passo-n { font-family: var(--ff-tit); font-size: 44px; line-height: 1; color: var(--ff-laranja); }
+    .lista-demo { padding: 14px 16px; font-size: 13px; aspect-ratio: 750 / 435; }
+    .lista-demo > div { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--ff-borda); }
+    .lista-demo > div:last-child { border-bottom: 0; }
+    .masc-faixa { position: relative; overflow: hidden; border-top: 2px solid var(--ff-laranja); background: radial-gradient(ellipse 45% 60% at 30% 60%, rgba(255,106,26,.18), transparent 70%), var(--ff-fundo); }
+    .mascotes { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: .62fr .82fr 1fr; gap: 12px; align-items: end; max-width: 820px; }
+    .mascotes li { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .mascotes img { width: 100%; height: auto; filter: drop-shadow(-8px 0 10px rgba(255,106,26,.55)) drop-shadow(0 0 28px rgba(255,106,26,.22)); }
+    .recursos { display: flex; flex-wrap: wrap; gap: 48px; }
+    .recurso { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--ff-borda); }
+    .recurso strong { flex: 1 1 220px; font-size: 18px; }
+    .recurso span { flex: 2 1 300px; color: var(--ff-texto-3); }
+    .vem { flex: 1 1 300px; min-width: 0; align-self: flex-start; display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; }
+    .vem div { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid var(--ff-borda); }
+    .vem span { font-size: 13px; color: var(--ff-texto-3); }
+    .prova { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; align-items: start; }
+    .prova-num { font-family: var(--ff-tit); font-size: clamp(48px, 5vw, 76px); line-height: 1; color: var(--ff-laranja); margin: 0; }
+    .prova blockquote { margin: 0; font-size: 18px; line-height: 1.45; }
+    .preco { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; }
+    .faq { max-width: 900px; margin: 0 auto; padding: 72px 32px; }
+    .faq details { border-top: 1px solid var(--ff-borda); padding: 16px 0; }
+    .faq details:last-child { border-bottom: 1px solid var(--ff-borda); }
+    .faq summary { cursor: pointer; font-weight: 600; list-style: none; min-height: 28px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq p { margin: 10px 0 0; color: var(--ff-texto-3); }
+    .fim { position: relative; overflow: hidden; background: radial-gradient(ellipse 40% 70% at 75% 60%, rgba(255,106,26,.25), transparent 70%), var(--ff-fundo); border-top: 1px solid var(--ff-borda); }
+    .fim-dentro { position: relative; max-width: 1360px; margin: 0 auto; padding: 72px 32px 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px; }
+    .fim img { flex: 0 1 420px; width: 420px; max-width: 100%; height: auto; margin-bottom: -40px; filter: drop-shadow(-10px 0 14px rgba(255,106,26,.55)) drop-shadow(0 0 40px rgba(255,106,26,.25)); }
+    @media (max-width: 720px) {
+      .p-hero, .larga, .faq, .fim-dentro { padding-left: 20px; padding-right: 20px; }
+      .p-hero { padding-top: 24px; }
+    }
+  </style>
+</head>
+<body class="ff">
+
+<section class="p-abre" aria-label="Abertura">
+  <div class="grao" aria-hidden="true"></div>
+  <header class="ff-topo">
+    <div class="ff-topo-dentro" style="max-width:1360px;padding:20px 32px;">
+      <a class="ff-marca" href="./"><img src="assets/img/logo.png" alt="" width="30" height="30"><span class="ff-marca-nome">Fera Fit</span></a>
+      <nav class="ff-nav" aria-label="Principal">
+        <a href="#semana">A semana do aluno</a>
+        <a href="#preco">Preço</a>
+        <a href="academia.html">Sou academia</a>
+        <a href="parceiro.html#entrar" style="color:var(--ff-texto);font-weight:500;">Entrar</a>
+        <a class="ff-btn ff-btn-pri" href="parceiro.html#cadastro-personal" style="min-height:44px;">Começar grátis</a>
+      </nav>
+    </div>
+  </header>
+  <div class="p-hero">
+    <div class="p-hero-texto">
+      <p class="ff-etiqueta" style="color:var(--ff-laranja-texto);">App para personal trainer</p>
+      <h1 class="ff-tit ff-tit-1">Seu aluno treina certo <span class="ff-destaque">até nos dias sem você.</span></h1>
+      <p class="ff-lead" style="font-size:19px;">Você monta o treino. Ele faz no app Fera Fit, e a carga sobe na hora certa.</p>
+      <div class="ff-acoes">
+        <a class="ff-btn ff-btn-pri ff-btn-grande" href="parceiro.html#cadastro-personal">Começar grátis</a>
+        <span style="font-size:14px;color:#D8D0C8;">Até 5 alunos de graça, sem cartão.</span>
+      </div>
+    </div>
+    <div class="p-hero-img ff-rev">
+      <figure style="margin:0;width:88%;">
+        <div class="note"><img src="assets/img/site/painel-montar.jpg" width="750" height="435" alt="Painel do personal no site Fera Fit: catálogo de exercícios à esquerda e o treino do aluno à direita"></div>
+        <div class="base" aria-hidden="true"></div>
+      </figure>
+      <figure style="margin:0;position:absolute;right:0;bottom:0;width:30%;min-width:150px;">
+        <div class="cel"><img src="assets/img/site/app-carga.jpg" width="872" height="1450" alt="App Fera Fit no descanso: a carga sobe de 20 kg para 30 kg"></div>
+      </figure>
+      <p class="ff-pequeno" style="position:absolute;left:0;bottom:0;margin:0;font-size:12px;">Telas reais: painel do site e app do aluno.</p>
+    </div>
+  </div>
+</section>
+
+<main>
+<section id="semana" aria-label="A semana do aluno" style="border-top:2px solid var(--ff-laranja);">
+  <div class="larga ff-pilha" style="gap:28px;">
+    <h2 class="ff-tit ff-tit-2 ff-rev" style="max-width:900px;">3 dias com você. 4 no app.</h2>
+    <p class="ff-texto-2 ff-rev" style="margin:0;max-width:640px;">A maior parte da semana ele treina sem você. É aí que ele pula treino, inventa exercício ou desiste. Com o Fera Fit, o treino que você montou vai com ele.</p>
+    <ol class="semana" aria-label="Uma semana de exemplo">
+      <li class="com"><span class="ff-tit" style="font-size:26px;">Seg</span><strong>Com você</strong><span>Treino A na academia</span></li>
+      <li class="app"><span class="ff-tit" style="font-size:26px;">Ter</span><strong>No app</strong><span>Treino B, sozinho</span></li>
+      <li class="com"><span class="ff-tit" style="font-size:26px;">Qua</span><strong>Com você</strong><span>Treino C na academia</span></li>
+      <li class="app"><span class="ff-tit" style="font-size:26px;">Qui</span><strong>No app</strong><span>Treino A, sozinho</span></li>
+      <li class="com"><span class="ff-tit" style="font-size:26px;">Sex</span><strong>Com você</strong><span>Treino B na academia</span></li>
+      <li class="app"><span class="ff-tit" style="font-size:26px;">Sáb</span><strong>No app</strong><span>Treino C, sozinho</span></li>
+      <li class="folga"><span class="ff-tit" style="font-size:26px;">Dom</span><strong>Descanso</strong><span>O mascote espera</span></li>
+    </ol>
+    <p class="ff-pequeno" style="margin:0;">Semana de exemplo.</p>
+  </div>
+</section>
+
+<section aria-label="Como funciona" class="ff-secao-faixa">
+  <div class="larga ff-pilha" style="gap:28px;">
+    <h2 class="ff-tit ff-tit-2 ff-rev">Em três passos.</h2>
+    <div class="passos">
+      <div class="passo ff-rev">
+        <div class="tela"><img src="assets/img/site/painel-alunos.jpg" width="755" height="440" alt="Painel do personal: lista de alunos com os botões Editar cadastro e Montar treino"></div>
+        <span class="passo-n">01</span>
+        <h3 class="ff-tit ff-tit-3">Cadastre o aluno</h3>
+        <p class="ff-texto-3" style="margin:0;">Ficha e anamnese com o consentimento do aluno. Você manda o convite pelo WhatsApp, ele entra no app e fica ligado a você.</p>
+      </div>
+      <div class="passo ff-rev">
+        <div class="tela"><img src="assets/img/site/painel-montar.jpg" width="750" height="435" alt="Painel do personal: montagem do treino a partir do catálogo"></div>
+        <span class="passo-n">02</span>
+        <h3 class="ff-tit ff-tit-3">Monte o treino</h3>
+        <p class="ff-texto-3" style="margin:0;">Parta do treino oficial do app ou de um treino-base seu, na divisão que quiser: Full Body, AB, ABC, ABCDE e outras.</p>
+      </div>
+      <div class="passo ff-rev">
+        <div class="tela lista-demo" aria-label="Exemplo da lista de cobrança">
+          <div style="padding-top:0;"><strong>Cobrança do mês</strong><span class="ff-texto-3">demonstração</span></div>
+          <div><span>Aluno A · vence dia 10</span><span class="ff-texto-3">em dia</span></div>
+          <div><span>Aluno B · venceu dia 5</span><span class="ff-alerta">lembrar no WhatsApp</span></div>
+          <div><span>Aluno C · vence dia 20</span><span class="ff-texto-3">em dia</span></div>
+        </div>
+        <span class="passo-n">03</span>
+        <h3 class="ff-tit ff-tit-3">Cobre sem constrangimento</h3>
+        <p class="ff-texto-3" style="margin:0;">Valor e vencimento de cada aluno, com a mensagem de lembrete pronta para o WhatsApp. O pagamento não passa pelo Fera Fit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="O mascote do aluno" class="masc-faixa">
+  <div class="larga ff-pilha" style="gap:32px;padding-bottom:56px;">
+    <div class="ff-pilha ff-rev" style="gap:14px;max-width:760px;">
+      <p class="ff-etiqueta">O que nenhum concorrente tem</p>
+      <h2 class="ff-tit" style="font-size:clamp(40px,5vw,72px);line-height:.98;">Treino concluído, <span class="ff-destaque">fera mais forte.</span></h2>
+      <p class="ff-texto-2" style="margin:0;">Cada treino concluído vale XP. O aluno sobe de nível, mantém a sequência de dias e não quer quebrar, nem no dia em que você não está olhando.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-end;">
+      <div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:18px;">
+        <ol class="mascotes" aria-label="Os mascotes do app">
+          <li><img src="assets/img/site/mascote-baby.webp" width="687" height="900" alt="Mascote Baby, filhote de onça comemorando com os braços para cima"><span class="ff-tit" style="font-size:22px;">Baby</span><span class="ff-pequeno" style="color:var(--ff-texto-2);">Iniciante</span></li>
+          <li><img src="assets/img/site/mascote-chato.webp" width="662" height="900" alt="Mascote Chato, onça adolescente provocando com o punho fechado"><span class="ff-tit" style="font-size:22px;">Chato</span><span class="ff-pequeno" style="color:var(--ff-texto-2);">Intermediário</span></li>
+          <li><img src="assets/img/site/mascote-master.webp" width="675" height="1000" alt="Mascote Master, onça adulta calma de braços cruzados"><span class="ff-tit" style="font-size:22px;">Master</span><span class="ff-pequeno" style="color:var(--ff-texto-2);">Avançado</span></li>
+        </ol>
+        <p class="ff-pequeno" style="margin:0;">Cada aluno treina com o mascote do nível de experiência dele.</p>
+      </div>
+      <figure class="ff-rev" style="flex:1 1 260px;max-width:300px;margin:0 auto;">
+        <div class="cel" style="background:var(--ff-fundo-2);padding:20px 16px;display:flex;flex-direction:column;gap:12px;">
+          <img src="assets/img/logo.png" alt="" style="height:22px;width:auto;">
+          <strong style="font-size:22px;line-height:1.1;">Treino concluído!</strong>
+          <span style="font-size:13px;color:var(--ff-laranja-texto);font-weight:600;">Full Body · Treino 2</span>
+          <div style="background:var(--ff-fundo);border:1px solid var(--ff-borda);border-radius:10px;padding:12px;">
+            <span class="ff-tit num" style="font-size:30px;color:var(--ff-laranja);">+50 XP</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:var(--ff-fundo);border:1px solid var(--ff-borda);border-radius:10px;padding:10px;"><span class="ff-tit num" style="font-size:26px;">12</span><span style="display:block;font-size:12px;color:var(--ff-texto-2);">dias de sequência</span></div>
+            <div style="background:var(--ff-fundo);border:1px solid var(--ff-borda);border-radius:10px;padding:10px;"><span class="ff-tit num" style="font-size:26px;">7.500</span><span style="display:block;font-size:12px;color:var(--ff-texto-2);">kg no treino</span></div>
+          </div>
+          <span style="background:var(--ff-laranja);color:var(--ff-texto-escuro);border-radius:8px;padding:10px;text-align:center;font-weight:700;font-size:14px;">Compartilhar treino</span>
+        </div>
+        <figcaption class="ff-pequeno" style="margin-top:10px;font-size:12px;text-align:center;">Réplica da tela de treino concluído, com números de exemplo.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Recursos" style="border-top:1px solid var(--ff-borda);">
+  <div class="larga recursos">
+    <div style="flex:2 1 560px;min-width:0;">
+      <h2 class="ff-tit ff-tit-2" style="margin-bottom:20px;">Tudo do aluno, num lugar.</h2>
+      <div class="recurso"><strong>Ficha e anamnese</strong><span>Com o consentimento do aluno registrado.</span></div>
+      <div class="recurso"><strong>Treino oficial ou treino-base</strong><span>Parta do treino do app ou dos seus modelos, e ajuste à vontade.</span></div>
+      <div class="recurso"><strong>Divisões prontas</strong><span>Full Body, AB, ABC, ABCDE, PPLUL e Legs Everyday.</span></div>
+      <div class="recurso"><strong>Mais de 200 exercícios</strong><span>Com vídeo, no app do aluno.</span></div>
+      <div class="recurso"><strong>A carga sobe na hora certa</strong><span>O app ajusta o peso pelo desempenho do aluno.</span></div>
+      <div class="recurso"><strong>Cobrança</strong><span>Valor, vencimento e lembrete pelo WhatsApp.</span></div>
+    </div>
+    <aside class="ff-cartao vem" aria-label="Vem aí">
+      <h3 class="ff-tit" style="font-size:24px;color:var(--ff-ambar);">Vem aí</h3>
+      <div><strong style="font-size:15px;">O que ele fez sozinho</strong><span>Carga, séries e exercícios pulados nos dias no app.</span></div>
+      <div><strong style="font-size:15px;">Dias sem treinar</strong><span>Quem está sumindo, antes de cancelar.</span></div>
+      <div><strong style="font-size:15px;">Avaliação com protocolos</strong><span>Pollock, Guedes, perimetria e comparativo.</span></div>
+      <div><strong style="font-size:15px;">Contrato assinado no celular</strong><span>Com código por SMS e registro de cada passo.</span></div>
+    </aside>
+  </div>
+</section>
+
+<section aria-label="Números do app" class="ff-secao-faixa" style="border-top:2px solid var(--ff-laranja);">
+  <div class="larga prova" style="padding-top:64px;padding-bottom:64px;">
+    <div class="ff-rev"><p class="prova-num">+1.000 t</p><p class="ff-texto-2" style="margin:8px 0 0;">levantadas no app</p></div>
+    <div class="ff-rev"><p class="prova-num">135</p><p class="ff-texto-2" style="margin:8px 0 0;">evoluções de carga</p></div>
+    <figure class="ff-rev" style="margin:0;"><blockquote>"A evolução de carga é espetacular, fazia tempo que não subia peso."</blockquote><figcaption class="ff-pequeno" style="margin-top:8px;">usuário do Fera Fit</figcaption></figure>
+    <figure class="ff-rev" style="margin:0;"><blockquote>"Foi difícil me acostumar a um app diferente da academia, mas agora não volto para o outro de jeito nenhum."</blockquote><figcaption class="ff-pequeno" style="margin-top:8px;">usuário do Fera Fit</figcaption></figure>
+  </div>
+</section>
+
+<section id="preco" aria-label="Preço" class="ff-secao-clara">
+  <div class="larga preco">
+    <h2 class="ff-tit" style="flex:1 1 340px;font-size:clamp(40px,5vw,72px);line-height:1;">Comece de graça. Pague quando crescer.</h2>
+    <div style="flex:1 1 260px;border-top:3px solid var(--ff-laranja);padding-top:14px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;">
+      <p class="ff-tit num" style="margin:0;font-size:64px;">R$ 0</p>
+      <p style="margin:0;color:#3A342F;">até 5 alunos, sem cartão. Planos para mais alunos a partir de fevereiro de 2027.</p>
+      <a class="ff-btn ff-btn-pri ff-btn-grande" href="parceiro.html#cadastro-personal">Começar grátis</a>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Perguntas frequentes" class="faq">
+  <h2 class="ff-tit" style="font-size:40px;margin-bottom:16px;">Perguntas frequentes</h2>
+  <details><summary>Serve para quem só atende online?</summary><p>Serve, mas o Fera Fit foi pensado para o personal que encontra o aluno e quer que os outros dias da semana também contem.</p></details>
+  <details><summary>O aluno paga alguma coisa?</summary><p>Não. O app é grátis para o aluno.</p></details>
+  <details><summary>E se ele também treina numa academia que usa o Fera Fit?</summary><p>No treino quem manda é você. A academia vê só presença, pagamento e plano.</p></details>
+  <details><summary>Os dados de saúde ficam seguros?</summary><p>A anamnese só é salva com o consentimento do aluno, e só o profissional ligado a ele vê a ficha.</p></details>
+</section>
+
+<section id="comecar" aria-label="Chamada final" class="fim">
+  <div class="grao" aria-hidden="true"></div>
+  <div class="fim-dentro">
+    <div style="flex:1 1 420px;display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding-bottom:88px;">
+      <h2 class="ff-tit" style="font-size:clamp(56px,8vw,120px);line-height:.95;">Solta a <span class="ff-destaque">fera.</span></h2>
+      <p style="margin:0;color:#D8D0C8;">Crie a conta e mande o primeiro treino hoje.</p>
+      <a class="ff-btn ff-btn-pri ff-btn-grande" href="parceiro.html#cadastro-personal">Criar conta grátis</a>
+    </div>
+    <img src="assets/img/site/mascote-master-cta.webp" width="720" height="1100" alt="Mascote Master do Fera Fit, uma onça adulta de braços cruzados">
+  </div>
+</section>
+</main>
+
+<footer class="ff-rodape">
+  <div class="ff-rodape-dentro" style="max-width:1360px;padding:28px 32px;">
+    <span>© 2026 Fera Fit · Feito no Brasil</span>
+    <nav aria-label="Rodapé"><a href="baixar.html">Sou aluno: baixar o app</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="termo-parceiro.html">Termo do Parceiro</a><a href="contato.html">Contato</a></nav>
+  </div>
+</footer>
+<script src="assets/js/fera-site.js"></script>
+</body>
+</html>
