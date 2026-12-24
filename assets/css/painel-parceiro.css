@@ -1,0 +1,137 @@
+/* Painel do personal e da academia (parceiro.html) e da equipe (/equipe/), no layout aprovado.
+   Usa a base comum (fera-base.css). Aqui ficam só as peças destas telas e as cores que o código antigo lê. */
+body.ff {
+  --bg: var(--ff-fundo); --fundo: var(--ff-fundo); --card: var(--ff-fundo-2); --card-border: var(--ff-borda);
+  --texto: var(--ff-texto); --texto-secundario: var(--ff-texto-3); --laranja: var(--ff-laranja); --ambar: var(--ff-ambar);
+  --gradiente: var(--ff-laranja); --raio: var(--ff-raio);
+  color-scheme: dark; background-image: none; font-size: 15px; line-height: 1.5;
+}
+
+/* ---------- Títulos ---------- */
+.pn-tit, .aa-titulo, .aa-topo h2 { font-family: var(--ff-tit); font-weight: 400; text-transform: uppercase; font-size: clamp(32px, 3.4vw, 46px); line-height: 1.05; margin: 0 0 12px; overflow-wrap: anywhere; }
+.pn-sub, .aa-quadro h3, .ff .gerador-treino-caixa h3, .ff .treino-base-caixa h3, .ff .modal-caixa h3 { font-family: var(--ff-tit); font-weight: 400; text-transform: uppercase; font-size: 19px; line-height: 1.15; margin: 0 0 12px; }
+.pn-sub { margin-top: 20px; }
+.pn-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; margin-bottom: 16px; }
+.pn-cab .pn-tit { margin: 0; }
+
+/* ---------- Botões ---------- */
+.ff .botao-primario { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 18px; border: 1px solid var(--ff-laranja); border-radius: var(--ff-raio); background: var(--ff-laranja); color: var(--ff-texto-escuro); font: inherit; font-weight: 600; box-shadow: none; cursor: pointer; }
+.ff .botao-primario:hover { background: #FF7F3A; opacity: 1; transform: none; }
+.ff .botao-primario:disabled { opacity: 0.5; cursor: default; }
+.ff .botao-primario.largura-total { width: 100%; }
+.ff .botao-secundario { min-height: 44px; padding: 11px 18px; border: 1px solid var(--ff-borda-campo); border-radius: var(--ff-raio); background: none; color: var(--ff-texto); font: inherit; cursor: pointer; }
+.pn-perigo { color: #ff6a6a; }
+.pn-tracejado { border-style: dashed; }
+.pn-link { padding: 8px 0; border: 0; background: none; color: var(--ff-laranja-texto); font: inherit; text-decoration: underline; cursor: pointer; }
+.pn-abas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+#psub-alunos { margin: 0; }
+#psub-alunos .ff-btn-pri { margin-left: auto; }
+
+/* ---------- Campos ---------- */
+.ff .campo label { font-size: 14px; font-weight: 400; color: var(--ff-texto); }
+.ff .campo input, .ff .campo select, .ff .campo textarea, .ff #seletor-grupo { min-height: 44px; padding: 10px 12px; background: var(--ff-fundo-2); border: 1px solid var(--ff-borda-campo); border-radius: var(--ff-raio); color: var(--ff-texto); font: inherit; }
+.ff .campo select { width: 100%; }
+.ff .campo.campo-checkbox input, .ff input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; accent-color: var(--ff-laranja); flex-shrink: 0; }
+.ff input[type="number"] { background: var(--ff-fundo); border: 1px solid var(--ff-borda-campo); border-radius: var(--ff-raio); color: var(--ff-texto); min-height: 40px; padding: 6px 8px; font: inherit; font-variant-numeric: tabular-nums; }
+.ff .campo-nota { font-size: 13px; color: var(--ff-texto-3); }
+.ff .aviso-desenho { border: 1px solid var(--ff-borda); border-left: 3px solid var(--ff-ambar); border-radius: var(--ff-raio); background: var(--ff-fundo-2); color: var(--ff-texto-2); font-size: 14px; font-weight: 400; }
+.ff .campo ::placeholder { color: var(--ff-texto-3); }
+
+/* ---------- Cartões que o código já usa ---------- */
+.ff .cadastro-grupo { background: var(--ff-fundo-2); border: 1px solid var(--ff-borda); border-radius: var(--ff-raio); padding: 0 20px 16px; margin: 0 0 16px; }
+.ff .cadastro-grupo .titulo-grupo { margin: 0 -20px 16px; padding: 16px 20px; border-bottom: 1px solid var(--ff-borda); font-family: var(--ff-tit); font-weight: 400; font-size: 19px; line-height: 1.15; letter-spacing: 0; color: var(--ff-texto); }
+.ff .cadastro-grupo .campo input, .ff .cadastro-grupo .campo select, .ff .cadastro-grupo .campo textarea { background: var(--ff-fundo); }
+.ff .parceiro-box { border-radius: var(--ff-raio); background: var(--ff-fundo-2); border-color: var(--ff-borda); }
+.ff .pcard { background: var(--ff-fundo-2); border: 0; color: var(--ff-texto); font: inherit; text-align: left; cursor: pointer; align-items: flex-start; }
+.ff .pcard:hover { background: var(--ff-fundo-3); }
+.ff .pcard:focus-visible, .ff .pn-linha:focus-visible, .ff .pn-nome:focus-visible { outline-offset: -3px; }
+.pn-linha { width: 100%; justify-content: space-between; border-width: 0 0 1px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.pn-topo-linha { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: 1 1 260px; }
+.linha-pagamento .pg-nome { color: var(--ff-texto) !important; }
+#pagamentos-corpo > p { padding: 16px 20px; margin: 0; }
+.pn-logado .ff-numeros { display: flex; flex-wrap: wrap; }
+.pn-logado .ff-numeros > * { flex: 1 1 140px; min-width: 0; }
+@media (min-width: 861px) { .pn-logado .ff-numeros > * { flex-basis: 180px; } }
+#inicio-view > *, #inicio-cards > * { margin: 0 0 24px; }
+
+/* ---------- Tabela ---------- */
+.pn-rola { overflow-x: auto; }
+.pn-tabela { width: 100%; border-collapse: collapse; font-size: 15px; }
+.pn-tabela th { padding: 12px 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; color: var(--ff-texto-3); white-space: nowrap; }
+.pn-tabela td { height: 52px; padding: 6px 20px; border-top: 1px solid var(--ff-borda); }
+.pn-tabela .linha-aluno { display: table-row; background: none; border: 0; cursor: pointer; }
+.pn-tabela .linha-aluno:hover { background: var(--ff-fundo-3); }
+.pn-tabela td.num, .pn-tabela .situacao-aluno { white-space: nowrap; }
+.pn-nome { min-height: 44px; min-width: 150px; padding: 0; border: 0; background: none; color: var(--ff-texto); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.pn-matriz td:not(:first-child), .pn-matriz th:not(:first-child) { text-align: center; }
+.pn-matriz .sim { color: var(--ff-laranja-texto); font-weight: 600; }
+.pn-matriz .nao { color: var(--ff-texto-3); }
+
+/* ---------- Entrada (criar conta e entrar) ---------- */
+.pn-entrada { padding: 56px 0 24px; }
+#login-parceiro-view { max-width: 420px; margin: 0 auto; }
+#login-parceiro-view h1 { margin-bottom: 8px; }
+#login-parceiro-view > .ff-texto-2 { margin: 0 0 24px; }
+.pn-links { display: flex; flex-direction: column; margin-top: 16px; }
+.pn-links a { min-height: 44px; display: flex; align-items: center; }
+.pn-perfis { margin: 28px 0 20px; }
+#escolha-cartao-view .ff-lead { margin-top: 12px; }
+.ff a.pn-perfil { display: flex; flex-direction: column; gap: 12px; padding: 24px; color: var(--ff-texto); text-decoration: none; }
+.pn-perfil:hover { border-color: var(--ff-laranja); }
+.pn-perfil .ff-btn { margin-top: auto; align-self: flex-start; }
+#escolha-entrar-cadastrar .ativo { border-color: var(--ff-laranja); color: var(--ff-laranja-texto); }
+.ff .bloco { padding: 0 0 56px; border: 0; }
+.ff #caixa-parceiro { max-width: 760px; margin: 0 auto; padding: 0; border: 0; background: none; }
+.ff .parceiro-link-voltar { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 400; color: var(--ff-laranja-texto); }
+
+/* ---------- Área logada: ocupa a tela toda, com o menu do lado ---------- */
+.pn-logado #topo-publico, .pn-logado #parceiro-hero-pitch, .pn-logado .ff-rodape { display: none; }
+.pn-logado .bloco { padding: 0; }
+.pn-logado .bloco > .container { max-width: none; padding: 0; }
+.pn-logado #encerrar-conta-view { margin-top: 32px !important; }
+.ff-menu { flex-basis: 220px; }
+.pn-logado .ff-conteudo > * { max-width: 1120px; width: 100%; }
+.pn-logado .ff-conteudo > #minha-conta-real { max-width: 720px; }
+.pn-marca { padding: 0 12px 16px; }
+.pn-marca img { height: 28px; }
+#pnav-menu, #eq-menu { display: flex; flex-direction: column; gap: 4px; }
+.ff-menu-item { white-space: nowrap; }
+.ff-menu-item[aria-current="page"] { background: var(--ff-fundo-ativo); color: var(--ff-laranja-texto); font-weight: 600; }
+.pn-quem { display: flex; flex-direction: column; gap: 4px; margin-top: auto; padding-top: 20px; }
+.pn-quem > strong, .pn-quem > .ff-pequeno, .pn-quem > .campo { padding: 0 12px; font-weight: 600; overflow-wrap: anywhere; }
+.pn-abrir { display: none; margin-left: auto; }
+@media (min-width: 861px) {
+  .ff-moldura { flex-wrap: nowrap; }
+  .ff-menu { flex: 0 0 230px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+}
+@media (max-width: 860px) {
+  .ff-menu { flex-basis: 100%; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--ff-borda); }
+  .ff-moldura { align-content: flex-start; }
+  .pn-marca { padding: 0; }
+  .pn-abrir { display: inline-flex; }
+  .ff-menu:not(.aberto) > *:not(.pn-marca) { display: none; }
+  .pn-quem { margin-top: 0; padding-top: 12px; border-top: 1px solid var(--ff-borda); }
+  .ff-conteudo { flex-basis: 100%; }
+}
+@media (max-width: 720px) {
+  .pn-entrada { padding: 32px 0 16px; }
+  .pn-so-site { display: none !important; }
+  .ff-topo .ff-nav { width: auto; margin-left: auto; }
+  #psub-alunos .ff-btn-pri { margin-left: 0; }
+  .pn-tabela th, .pn-tabela td { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ---------- Ficha e montagem de treino ---------- */
+#aluno-form-view .cadastro-grupo { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
+#aluno-form-view .cadastro-grupo > *:not(.campo) { grid-column: 1 / -1; }
+#aluno-form-view .cadastro-grupo > .titulo-grupo { width: auto; }
+.ff .wz-card-divisao, .ff .wz-ex-card, .ff .wz-peca, .ff .wz-ex-card .wz-ex-acao, .ff .chip-exercicio, .ff .admin-tabs button, .ff .modal-caixa, .ff .info-aluno-card, .ff .gerador-treino-caixa, .ff .treino-base-caixa, .ff .dias-semana label { border-radius: var(--ff-raio); }
+.ff .wz-card-divisao strong, .ff .wz-peca, .ff .wz-ex-card .wz-ex-acao { font-weight: 600; }
+.ff .wz-ex-card .wz-ex-sub, .ff .wz-card-divisao .wz-sub, .ff .wz-card-divisao .wz-desc { font-size: 13px; }
+.ff .admin-tabs button.ativa { background: var(--ff-fundo-ativo); border: 1px solid var(--ff-laranja); color: var(--ff-laranja-texto); }
+
+/* ---------- /equipe/ ---------- */
+body:not(.pn-logado) #eq-caixa { max-width: 460px; margin: 24px auto; }
+.pn-logado #eq-sair { border: 0; justify-content: flex-start; color: var(--ff-texto-2); padding: 0 12px; margin: 0 !important; }
+body:not(.pn-logado) .ff-moldura { min-height: 70vh; }
+#eq-fora { margin-top: 24px; }

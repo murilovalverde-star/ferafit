@@ -124,17 +124,17 @@
   };
 
   // ---------- telas ----------
-  var BTN = "border-radius:8px;padding:9px 16px;cursor:pointer;font-family:inherit;font-size:0.86rem;font-weight:700;";
+  var BTN = "border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer;font-family:inherit;font-size:0.94rem;font-weight:600;";
   var BTN_PRI = "background:var(--laranja);color:#140C06;border:none;" + BTN;
-  var BTN_SEC = "background:none;color:var(--texto);border:1px solid var(--card-border);" + BTN;
-  var CARTAO = "background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px;margin-bottom:10px;";
+  var BTN_SEC = "background:none;color:var(--texto);border:1px solid var(--ff-borda-campo);" + BTN;
+  var CARTAO = "background:var(--card);border:1px solid var(--card-border);border-radius:6px;padding:16px 20px;margin-bottom:12px;";
 
   var T = {};
 
   T.renderInteressados = function (alvo) {
-    alvo.innerHTML = '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 4px;">Interessados</h2>' +
+    alvo.innerHTML = '<h2 class="pn-tit">Interessados</h2>' +
       '<p style="color:var(--texto-secundario);font-size:0.86rem;margin:0 0 14px;">Quem tocou em "Entrar em contato" na busca do app. A mensagem da pessoa chega no seu WhatsApp.</p>' +
-      '<p id="int-erro" style="display:none;color:#c0392b;font-size:0.85rem;margin:0 0 10px;"></p>' +
+      '<p id="int-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:0 0 10px;"></p>' +
       '<div id="int-lista"><p style="color:var(--texto-secundario);">Carregando…</p></div>';
     var lista = alvo.querySelector("#int-lista");
     var erro = alvo.querySelector("#int-erro");
@@ -152,7 +152,7 @@
         c.style.cssText = CARTAO;
         var data = i.criado_em ? new Date(i.criado_em).toLocaleDateString("pt-BR") : "";
         c.innerHTML = '<strong style="display:block;">' + esc(i.nome) + '</strong>' +
-          '<span style="color:var(--texto-secundario);font-size:0.78rem;">Entrou em contato em ' + esc(data) + '</span>' +
+          '<span style="color:var(--texto-secundario);font-size:0.8125rem;">Entrou em contato em ' + esc(data) + '</span>' +
           '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"></div>';
         var linha = c.lastChild;
         var link = linkWhatsapp(i.whatsapp, R.mensagemAoInteressado(i.nome));
@@ -211,7 +211,7 @@
   T.renderAgenda = function (alvo, personalId, abrirAluno) {
     var indice = 0;
     var fichas = [];
-    alvo.innerHTML = '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 4px;">Agenda de aulas</h2>' +
+    alvo.innerHTML = '<h2 class="pn-tit">Agenda de aulas</h2>' +
       '<p style="color:var(--texto-secundario);font-size:0.86rem;margin:0 0 12px;">Dias, horário e academia vêm da ficha de cada aluno (campo "Dias de treino"), os mesmos do app.</p>' +
       '<div id="ag-dias" style="display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;"></div>' +
       '<div id="ag-lista"><p style="color:var(--texto-secundario);">Carregando…</p></div>';
@@ -226,10 +226,10 @@
         b.type = "button";
         var on = i === indice;
         b.setAttribute("aria-pressed", on ? "true" : "false");
-        b.style.cssText = "min-width:70px;border-radius:12px;padding:8px 6px;cursor:pointer;font-family:inherit;text-align:center;" +
+        b.style.cssText = "min-width:70px;border-radius:6px;padding:8px 6px;cursor:pointer;font-family:inherit;text-align:center;" +
           (on ? "background:var(--laranja);color:#140C06;border:1px solid var(--laranja);" : "background:var(--card);color:var(--texto);border:1px solid var(--card-border);");
-        b.innerHTML = '<div style="font-size:0.74rem;font-weight:700;">' + esc(d.rotulo) + '</div><div style="font-size:1.2rem;font-weight:800;">' + d.numero +
-          '</div><div style="font-size:0.72rem;">' + n + (n === 1 ? " aluno" : " alunos") + "</div>";
+        b.innerHTML = '<div style="font-size:0.8125rem;font-weight:600;">' + esc(d.rotulo) + '</div><div style="font-size:1.2rem;font-weight:600;">' + d.numero +
+          '</div><div style="font-size:0.8125rem;">' + n + (n === 1 ? " aluno" : " alunos") + "</div>";
         b.addEventListener("click", function () { indice = i; desenhar(); });
         diasEl.appendChild(b);
       });
@@ -245,7 +245,7 @@
         var c = document.createElement("button");
         c.type = "button";
         c.style.cssText = CARTAO + "display:flex;align-items:center;gap:14px;width:100%;cursor:pointer;font-family:inherit;color:var(--texto);text-align:left;";
-        c.innerHTML = '<span style="font-size:1.2rem;font-weight:800;min-width:64px;color:' + (a.horario ? "var(--laranja)" : "var(--texto-secundario)") + ';">' + esc(a.horario || "--:--") +
+        c.innerHTML = '<span style="font-size:1.2rem;font-weight:600;min-width:64px;color:' + (a.horario ? "var(--laranja)" : "var(--texto-secundario)") + ';">' + esc(a.horario || "--:--") +
           '</span><span style="flex:1;"><strong style="display:block;">' + esc(a.nome) + '</strong><span style="color:var(--texto-secundario);font-size:0.82rem;">' +
           esc(a.local || "Academia não informada") + "</span></span>";
         c.addEventListener("click", function () { if (abrirAluno) { abrirAluno(a); } });
@@ -253,7 +253,7 @@
       });
     }
     D.fichasDaAgenda(personalId).then(function (r) {
-      if (!r.ok) { listaEl.innerHTML = '<p style="color:#c0392b;font-size:0.85rem;">Não foi possível carregar a agenda. Confira a internet e tente de novo.</p>'; return; }
+      if (!r.ok) { listaEl.innerHTML = '<p style="color:#ff6a6a;font-size:0.85rem;">Não foi possível carregar a agenda. Confira a internet e tente de novo.</p>'; return; }
       fichas = r.fichas;
       desenhar();
     });
@@ -316,10 +316,10 @@
       if (t && t.algum_sim) { h += '<p style="font-size:0.86rem;margin:8px 0 0;">' + esc(R.RECOMENDACAO_PERSONAL) + "</p>"; }
       if (t) {
         R.respostasParaPersonal(t.respostas).forEach(function (b) {
-          h += '<p style="color:var(--texto-secundario);font-size:0.8rem;font-weight:700;margin:12px 0 4px;">' + esc(b.titulo) + "</p>";
+          h += '<p style="color:var(--texto-secundario);font-size:0.8rem;font-weight:600;margin:12px 0 4px;">' + esc(b.titulo) + "</p>";
           b.perguntas.forEach(function (p) {
             h += '<div style="padding:5px 0;border-bottom:1px solid var(--card-border);font-size:0.86rem;">' + esc(p.texto) +
-              '<div style="' + (p.sim ? "font-weight:800;" : "color:var(--texto-secundario);") + '">' + esc(p.resposta) + "</div></div>";
+              '<div style="' + (p.sim ? "font-weight:600;" : "color:var(--texto-secundario);") + '">' + esc(p.resposta) + "</div></div>";
           });
         });
       }
@@ -419,7 +419,7 @@
     alvo.innerHTML = '<div style="' + CARTAO + 'margin-top:16px;"><p style="color:var(--texto-secundario);margin:0;">Carregando o perfil…</p></div>';
     D.meuPerfil().then(function (r) {
       var box = alvo.firstChild;
-      if (!r.ok) { box.innerHTML = '<p style="color:#c0392b;margin:0;">Não foi possível carregar o perfil. Atualize a página.</p>'; return; }
+      if (!r.ok) { box.innerHTML = '<p style="color:#ff6a6a;margin:0;">Não foi possível carregar o perfil. Atualize a página.</p>'; return; }
       var p = r.perfil;
       function campo(id, rot, val, extra) {
         return '<div class="campo"><label for="' + id + '">' + rot + '</label><input id="' + id + '" type="text" value="' + esc(val || "") + '"' + (extra || "") + "></div>";
@@ -439,7 +439,7 @@
         '<button type="button" id="pf-salvar" style="' + BTN_PRI + '">Salvar perfil</button>';
       var $ = function (id) { return box.querySelector("#" + id); };
       var msg = $("pf-msg");
-      function aviso(t, okk) { msg.textContent = t; msg.style.color = okk ? "var(--laranja)" : "#c0392b"; msg.style.display = t ? "block" : "none"; }
+      function aviso(t, okk) { msg.textContent = t; msg.style.color = okk ? "var(--laranja)" : "#ff6a6a"; msg.style.display = t ? "block" : "none"; }
       $("pf-foto").addEventListener("load", function (e) { e.target.style.display = "block"; });
       D.urlFoto(p.id).then(function (u) { if (u) { $("pf-foto").src = u; } });
       $("pf-telefone").addEventListener("input", function (e) { e.target.value = R.mascararTelefone(e.target.value); });
@@ -473,7 +473,7 @@
 
   // ---------- Início: semáforo "entra / não entra no app" (D369; mesmas regras do app, personalInicio.js) ----------
   var ROT_SEM = { urgente: "Urgente", atencao: "Atenção", boas: "Boas notícias" };
-  var COR_SEM = { urgente: "#e74c3c", atencao: "#f1c40f", boas: "#2ecc71" };
+  var COR_SEM = { urgente: "#FF7A2E", atencao: "#F5B82E", boas: "#A39A91" };
   R.diasSemEntrar = function (ultima, agora) {
     if (ultima == null) { return null; }
     var d = new Date(ultima); if (isNaN(d.getTime())) { return null; }
@@ -508,7 +508,7 @@
     var fones = {};
     alvo.innerHTML = "";
     if (!alertas.length) { return; }
-    var tit = document.createElement("h3"); tit.style.cssText = "font-size:0.95rem;font-weight:800;margin:4px 0 8px;"; tit.textContent = "Alunos do app hoje";
+    var tit = document.createElement("h3"); tit.className = "pn-sub"; tit.textContent = "Alunos do app hoje";
     var chips = document.createElement("div"); chips.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;";
     var lista = document.createElement("div");
     alvo.appendChild(tit); alvo.appendChild(chips); alvo.appendChild(lista);
@@ -519,7 +519,7 @@
         var b = document.createElement("button"); b.type = "button";
         var on = filtro === n;
         b.setAttribute("aria-pressed", on ? "true" : "false");
-        b.style.cssText = "border-radius:999px;padding:7px 14px;cursor:pointer;font-family:inherit;font-size:0.82rem;font-weight:700;border:1px solid " + COR_SEM[n] + ";" +
+        b.style.cssText = "border-radius:6px;min-height:44px;padding:7px 14px;cursor:pointer;font-family:inherit;font-size:0.9rem;border:1px solid " + COR_SEM[n] + ";" +
           (on ? "background:" + COR_SEM[n] + ";color:#140C06;" : "background:none;color:var(--texto);");
         b.textContent = ROT_SEM[n] + " (" + contar(n) + ")";
         b.addEventListener("click", function () { filtro = filtro === n ? null : n; desenhar(); });

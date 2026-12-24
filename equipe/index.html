@@ -7,40 +7,42 @@
   <meta name="description" content="Acesso do Educador Físico e do Auxiliar da academia no Fera Fit.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#141210">
   <link rel="icon" href="/assets/img/favicon.png">
   <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/academia-acessos.css?v=20261222b">
+  <link rel="stylesheet" href="/assets/css/fera-base.css?v=20261224a">
+  <link rel="stylesheet" href="/assets/css/academia-acessos.css?v=20261224a">
+  <link rel="stylesheet" href="/assets/css/painel-parceiro.css?v=20261224a">
 </head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <a class="marca" href="/index.html">
-        <img src="/assets/img/logo.png" alt="Logotipo do Fera Fit: as letras F e F com a cabeça de uma onça">
-        <span>Fera Fit</span>
-      </a>
-      <button type="button" class="aa-btn" id="eq-sair" style="display:none;">Sair</button>
+<body class="ff">
+  <header class="ff-topo" id="topo-publico">
+    <div class="ff-topo-dentro" id="eq-cab">
+      <a class="ff-marca" href="/index.html"><img src="/assets/img/logo.png" alt=""><span class="ff-marca-nome">Fera Fit</span></a>
+      <button type="button" class="ff-btn" id="eq-sair" style="display:none;margin-left:auto;">Sair</button>
     </div>
   </header>
-  <main>
-    <section class="bloco">
-      <div class="container">
-        <div class="parceiro-box" id="eq-caixa" style="max-width:460px;margin:0 auto;text-align:left;">
-          <div id="eq-topo"></div>
-          <nav id="eq-menu" class="aa-menu" style="display:none;" aria-label="Partes do painel"></nav>
-          <div id="eq-tela"><p class="aa-nota">Carregando…</p></div>
-        </div>
+  <div class="ff-moldura">
+    <aside class="ff-menu" id="eq-lado" hidden>
+      <div class="ff-marca pn-marca"><img src="/assets/img/logo.png" alt=""><span class="ff-marca-nome">Fera Fit</span><button type="button" class="ff-btn pn-abrir" data-abre-menu aria-expanded="false">Menu</button></div>
+      <nav id="eq-menu" aria-label="Painel"></nav>
+      <div class="pn-quem" id="eq-topo"></div>
+    </aside>
+    <main class="ff-conteudo">
+      <div id="eq-caixa">
+        <div id="eq-tela"><p class="aa-nota">Carregando…</p></div>
+        <div class="ff-vem-ai" id="eq-fora" hidden></div>
       </div>
-    </section>
-  </main>
-  <footer class="site-footer">
-    <div class="container">
+    </main>
+  </div>
+  <footer class="ff-rodape">
+    <div class="ff-rodape-dentro">
       <span>&copy; 2026 Fera Fit. Todos os direitos reservados.</span>
       <a href="/privacidade.html">Privacidade</a>
     </div>
   </footer>
   <script src="/assets/js/supabase.js"></script>
-  <script src="/assets/js/painel-treinos.js?v=20261222"></script>
-  <script src="/assets/js/academia-acessos.js?v=20261222b"></script>
-  <script src="/assets/js/equipe.js?v=20261222a"></script>
+  <script src="/assets/js/painel-treinos.js?v=20261224a"></script>
+  <script src="/assets/js/academia-acessos.js?v=20261224a"></script>
+  <script src="/assets/js/equipe.js?v=20261224a"></script>
 </body>
 </html>

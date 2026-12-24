@@ -140,10 +140,10 @@
     r.appendChild(c); r.appendChild(lista);
     function buscar() {
       var t = c.entrada.value.trim(), minha = ++vez;
-      if (!t) { lista.innerHTML = ""; return; }
+      if (!t) { lista.innerHTML = ""; lista.className = ""; return; }
       rpc("academia_buscar_alunos", { p_academia_id: ctx.academiaId, p_busca: t }).then(function (x) {
         if (minha !== vez) { return; }
-        lista.innerHTML = "";
+        lista.innerHTML = ""; lista.className = x.length ? "ff-cartao" : "";
         if (!x.length) { lista.appendChild(el("p", { classe: "aa-nota", texto: t.length < 3 ? "Digite pelo menos 3 letras do nome, ou a matrícula inteira." : "Nenhum aluno encontrado." })); }
         x.forEach(function (a) {
           lista.appendChild(el("button", { type: "button", classe: "aa-linha", disabled: a.tem_personal, onclick: function () { abrir(a); } }, [
@@ -405,7 +405,7 @@
     carregando(r); var refazer = function () { A.telaEquipe(r, ctx); };
     Promise.all([rpc("academia_equipe_do_master", { p_academia_id: ctx.academiaId }), rpc("minha_rede"), A.treinosAAprovar(ctx)]).then(function (x) {
       var unidades = x[1].filter(function (u) { return u.academia_id === ctx.academiaId && u.ativa; });
-      limpar(r); r.appendChild(el("h2", { classe: "aa-titulo", texto: "Equipe" }));
+      limpar(r); r.appendChild(el("h2", { classe: "aa-titulo", texto: "Equipe e permissões" }));
       r.appendChild(el("p", { classe: "aa-nota", texto: "Educador Físico: vê todos os alunos, monta treino e lê a saúde de quem autorizou. Auxiliar: pesquisa alunos e lê o treino, sem saúde." }));
       var espera = x[0].filter(function (p) { return p.situacao === "esperando_master"; });
       if (espera.length) { r.appendChild(el("section", { classe: "aa-quadro atencao" }, [el("h3", { texto: "Esperando a sua confirmação" }), el("p", { classe: "aa-nota", texto: "Confira se é mesmo a pessoa. Antes de você confirmar, ela não vê nenhum aluno." })].concat(espera.map(pessoa)))); }
@@ -415,11 +415,18 @@
       }, "pri")])]));
       var resto = x[0].filter(function (p) { return p.situacao !== "esperando_master"; });
       r.appendChild(el("section", { classe: "aa-quadro" }, [el("h3", { texto: "Quem está na equipe" })].concat(resto.length ? resto.map(pessoa) : [el("p", { classe: "aa-nota", texto: "Só você, por enquanto." })])));
+      r.appendChild(matriz());
       var cref = campo("Seu CREF (se tiver)", { valor: ctx.cref || "", placeholder: "123456-G/SP", autocomplete: "off" });
       r.appendChild(el("section", { classe: "aa-quadro" }, [el("h3", { texto: "Seu CREF" }), el("p", { classe: "aa-nota", texto: ctx.cref ? "Com CREF, o treino que você muda vale na hora." : "Sem CREF, o treino que você muda só vale depois que um Educador Físico da academia aprovar." }), x[2].length ? el("p", { texto: x[2].length + (x[2].length === 1 ? " treino seu está" : " treinos seus estão") + " esperando aprovação." }) : null, cref, el("div", { classe: "aa-acoes" }, [botao("Salvar CREF", function (ev) {
         executar(ev.currentTarget, function () { return rpc("academia_informar_meu_cref", { p_academia_id: ctx.academiaId, p_cref: cref.entrada.value }).then(function (v) { ctx.cref = v; refazer(); }); });
       })])]));
     }).catch(function (e) { falhou(r, e); });
+    // Regras de 22/12/2026. [o que faz, Master, Educador Físico, Auxiliar]
+    function matriz() {
+      var linhas = [["Pesquisar alunos e ver o treino completo", 1, 1, 1], ["Montar e mudar treino, criar treino-base", 1, 1, 0], ["Ver saúde e medidas de quem autorizou", 1, 1, 0], ["Aprovar treino de Master sem CREF", 0, 1, 0], ["Sugerir exercício que falta no app", 1, 1, 0], ["Cadastrar aluno, cobranças e aparelhos", 1, 0, 0], ["Convidar, confirmar e tirar pessoas da equipe", 1, 0, 0]];
+      var cel = function (v) { return el("td", { classe: v ? "sim" : "nao", texto: v ? "Sim" : "Não" }); }, th = function (t) { return el("th", { scope: "col", texto: t }); };
+      return el("section", { classe: "aa-quadro" }, [el("h3", { texto: "O que cada acesso pode fazer" }), el("div", { classe: "pn-rola", style: "margin:-16px -20px" }, [el("table", { classe: "pn-tabela pn-matriz" }, [el("thead", {}, [el("tr", {}, [th("Ação"), th("Master"), th("Educador Físico"), th("Auxiliar")])]), el("tbody", {}, linhas.map(function (l) { return el("tr", {}, [el("td", { texto: l[0] }), cel(l[1]), cel(l[2]), cel(l[3])]); }))])])]);
+    }
     function pessoa(p) {
       var selo = { ativo: ["Ativo", "bom"], esperando_master: ["Esperando você", "atencao"], convidado: ["Convite enviado", ""], convite_vencido: ["Convite vencido", "atencao"] }[p.situacao], nome = p.situacao === "ativo" || p.situacao === "esperando_master" ? p.nome : p.email, foto = el("div", { classe: "aa-foto", "aria-hidden": "true", texto: nome.charAt(0).toUpperCase() });
       if (p.situacao === "ativo" || p.situacao === "esperando_master") { A.verFoto(p.id).then(function (u) { if (u) { foto.replaceWith(el("img", { classe: "aa-foto", src: u, alt: "Foto de " + nome })); } }); }
@@ -500,4 +507,13 @@
 
   A.campo = campo; A.botao = botao; A.limpar = limpar; A.executar = executar; A.falhou = falhou; A.erroDe = erroDe;
   global.AcademiaAcessos = A;
+
+  // celular: o botão "Menu" abre e fecha o menu; escolher um item fecha
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-abre-menu]"), item = e.target.closest(".ff-menu .ff-menu-item");
+    if (!b && !item) { return; }
+    var m = (b || item).closest(".ff-menu"), abre = !!b && !m.classList.contains("aberto");
+    m.classList.toggle("aberto", abre);
+    var bt = m.querySelector("[data-abre-menu]"); if (bt) { bt.setAttribute("aria-expanded", String(abre)); bt.textContent = abre ? "Fechar" : "Menu"; }
+  });
 })(window);

@@ -2,13 +2,14 @@
 (function () {
   "use strict";
   var A = window.AcademiaAcessos, el = A.el;
-  var caixa = document.getElementById("eq-caixa"), topo = document.getElementById("eq-topo"), menu = document.getElementById("eq-menu"), tela = document.getElementById("eq-tela"), sair = document.getElementById("eq-sair");
+  var topo = document.getElementById("eq-topo"), menu = document.getElementById("eq-menu"), tela = document.getElementById("eq-tela"), sair = document.getElementById("eq-sair"), lado = document.getElementById("eq-lado"), fora = document.getElementById("eq-fora");
   // O link do e-mail traz no endereço o tipo (invite, magiclink, recovery) ou o erro. Lido antes de a biblioteca apagar.
   var doLink = new URLSearchParams(location.hash.slice(1)), tipoDoLink = doLink.get("type") || sessionStorage.getItem("eq-tipo"), linkVencido = !!doLink.get("error");
   if (tipoDoLink) { sessionStorage.setItem("eq-tipo", tipoDoLink); }   // recarregar a página não dispensa a senha
   var banco = A.iniciar(true);
 
-  function painel(largo) { caixa.style.maxWidth = largo ? "860px" : "460px"; menu.style.display = largo ? "" : "none"; topo.innerHTML = ""; }
+  // logado: menu do lado; antes disso (entrar, convite): só a caixa no meio
+  function painel(logado) { document.body.classList.toggle("pn-logado", logado); lado.hidden = !logado; fora.hidden = !logado; topo.innerHTML = ""; (logado ? topo : document.getElementById("eq-cab")).appendChild(sair); }
   function titulo(t, nota) { A.limpar(tela); tela.appendChild(el("h1", { classe: "aa-titulo", texto: t })); if (nota) { tela.appendChild(el("p", { classe: "aa-nota", style: "margin-top:8px", texto: nota })); } }
   function acao(texto, fazer) { var d = el("div", { classe: "aa-acoes" }, [A.botao(texto, function (ev) { A.executar(ev.currentTarget, fazer); }, "pri")]); tela.appendChild(d); return d; }
   function recusar(t) { return Promise.reject(new Error(t)); }
@@ -108,15 +109,20 @@
   function trabalhar(academias, a) {
     var ctx = { academiaId: a.academia_id, papel: a.meu_papel }, atual = 0;
     painel(true);
-    topo.appendChild(el("div", { classe: "aa-topo" }, [el("div", {}, [el("strong", { texto: a.academia_nome }), el("div", { classe: "aa-nota", style: "margin:2px 0 0", texto: A.NOMES[a.meu_papel] })])]));
+    topo.insertBefore(el("strong", { texto: a.academia_nome }), sair);
+    topo.insertBefore(el("span", { classe: "ff-pequeno", texto: A.NOMES[a.meu_papel] }), sair);
+    if (a.meu_papel === "auxiliar") { topo.insertBefore(el("span", { classe: "ff-pequeno ff-aviso", texto: "Só leitura" }), sair); }
+    fora.innerHTML = "";
+    fora.appendChild(el("h2", { classe: "ff-tit", texto: "Fora do seu acesso" }));
+    fora.appendChild(el("div", { texto: a.meu_papel === "educador" ? "Cadastro de alunos, cobranças, equipe e aparelhos ficam com o Master da academia." : "Saúde e medidas do aluno, mudança de treino, cadastro, cobranças e equipe. Para mudar um treino, fale com o Educador Físico." }));
     if (academias.length > 1) {
-      var s = A.campo("Academia", { tag: "select", opcoes: academias.map(function (x) { return [x.academia_id, x.academia_nome]; }), valor: a.academia_id }); topo.appendChild(s);
+      var s = A.campo("Academia", { tag: "select", opcoes: academias.map(function (x) { return [x.academia_id, x.academia_nome]; }), valor: a.academia_id }); topo.insertBefore(s, topo.firstChild);
       s.entrada.addEventListener("change", function () { trabalhar(academias, academias.filter(function (x) { return x.academia_id === s.entrada.value; })[0]); });
     }
-    var partes = [["Alunos", A.telaAlunos]]; if (a.meu_papel === "educador") { partes.push(["Treinos base", A.telaBases], ["Para aprovar", A.telaAprovar], ["Sugerir exercício", A.telaSugestoes]); }
+    var partes = [["Alunos", A.telaAlunos]]; if (a.meu_papel === "educador") { partes.push(["Treinos-base", A.telaBases], ["Para aprovar", A.telaAprovar], ["Sugerir exercício", A.telaSugestoes]); }
     function desenhar(n) {
-      menu.innerHTML = ""; menu.style.display = partes.length > 1 ? "" : "none";
-      partes.forEach(function (p, i) { menu.appendChild(el("button", { type: "button", "aria-pressed": i === atual ? "true" : "false", texto: p[0] + (i === 2 && n ? " (" + n + ")" : ""), onclick: function () { atual = i; desenhar(n); contar(); p[1](tela, ctx); } })); });
+      menu.innerHTML = "";
+      partes.forEach(function (p, i) { menu.appendChild(el("button", { type: "button", classe: "ff-menu-item", "aria-current": i === atual ? "page" : "false", texto: p[0] + (i === 2 && n ? " (" + n + ")" : ""), onclick: function () { atual = i; desenhar(n); contar(); p[1](tela, ctx); } })); });
     }
     function contar() { if (a.meu_papel === "educador") { A.treinosAAprovar(ctx).then(function (x) { desenhar(x.length); }, function () {}); } }
     desenhar(); contar(); A.telaAlunos(tela, ctx);

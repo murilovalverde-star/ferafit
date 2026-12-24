@@ -28,6 +28,7 @@
   P.FILTROS = [
     { id: "todos", rotulo: "Todos" },
     { id: "faltou2", rotulo: "Faltou 2 treinos" },
+    { id: "sem7", rotulo: "Sem treinar há 7 dias" },
     { id: "atrasado", rotulo: "Pagamento atrasado" },
     { id: "pausados", rotulo: "Pausados" },
     { id: "nao_entrou", rotulo: "Não entrou no app" }
@@ -231,9 +232,16 @@
       l.pagamento = pg;
       // frequencia: so aluno do app com vinculo ativo (RPC 053); sem linha = sem dado
       var fq = frequencia && l.fichaId != null ? frequencia[P.chaveFicha(l.fichaId)] : null;
-      if (fq) { l.faltou2 = fq.faltou_2_treinos === true; }
+      if (fq) { l.faltou2 = fq.faltou_2_treinos === true; l.ultimoTreino = fq.ultimo_treino_em || null; }
     });
     return linhas;
+  };
+
+  // Dias corridos desde o último treino guardado no banco; null = sem dado (nunca inventa).
+  P.diasSemTreinar = function (linha, hoje) {
+    var d = linha.ultimoTreino ? new Date(linha.ultimoTreino) : null;
+    if (!d || isNaN(d.getTime())) { return null; }
+    return Math.max(0, Math.round((hojeUtc(hoje) - hojeUtc(d)) / DIA));
   };
 
   P.ordenarAZ = function (linhas) {
@@ -261,6 +269,7 @@
     if (filtro === "pausados") { return linha.pausado === true; }
     if (filtro === "nao_entrou") { return !linha.entrouNoApp; }
     if (filtro === "faltou2") { return linha.faltou2 === true; }
+    if (filtro === "sem7") { return linha.pausado !== true && P.diasSemTreinar(linha, hoje) >= 7; }
     if (filtro === "atrasado") {
       var s = P.statusPagamento(linha.pagamento, hoje);
       return !!s && s.tipo === "atrasado";
@@ -280,6 +289,7 @@
   // O filtro tem de onde tirar dado? (para dizer "ainda sem dados" em vez de "ninguem")
   P.filtroTemDados = function (linhas, filtro) {
     if (filtro === "faltou2") { return linhas.some(function (l) { return l.faltou2 !== undefined; }); }
+    if (filtro === "sem7") { return linhas.some(function (l) { return !!l.ultimoTreino; }); }
     if (filtro === "atrasado") { return linhas.some(function (l) { return !!l.pagamento; }); }
     if (filtro === "pausados") { return linhas.some(function (l) { return l.pausado !== undefined; }); }
     return true;

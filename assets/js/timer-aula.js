@@ -649,8 +649,8 @@ function avisosParaNativo(agenda, decorridoMs, agoraMs, fraseFim = "Acabou! Para
   }
 
   // ---------- estilos ----------
-  var CARTAO = "background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:14px;";
-  var BTN = "display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:22px;font-family:inherit;font-weight:700;font-size:0.9rem;cursor:pointer;";
+  var CARTAO = "background:var(--card);border:1px solid var(--card-border);border-radius:6px;padding:14px;";
+  var BTN = "display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:6px;font-family:inherit;font-weight:700;font-size:0.9rem;cursor:pointer;";
   var BTN_LARANJA = BTN + "background:var(--laranja);color:#140C06;border:1px solid var(--laranja);";
   var BTN_CONTORNO = BTN + "background:transparent;color:var(--texto);border:1px solid var(--card-border);";
   var ICONE = {
@@ -683,10 +683,10 @@ function avisosParaNativo(agenda, decorridoMs, agoraMs, fraseFim = "Acabou! Para
   // ---------- tela 1: lista (Meus timers + Modelos prontos) ----------
   function renderLista(alvo) {
     var lista = listarTimers();
-    var h = '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 4px;">Timer de Aula</h2>' +
+    var h = '<h2 class="pn-tit">Timer de Aula</h2>' +
       '<p style="color:var(--texto-secundario);font-size:0.86rem;margin:0 0 12px;">Para aula em grupo: no tempo certo o timer toca um som e fala cada intervalo. Os timers ficam salvos neste navegador.</p>' +
       '<div style="margin-bottom:16px;"><button type="button" id="ta-novo" style="' + BTN_LARANJA + '">+ Novo timer</button></div>' +
-      '<h3 style="font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--texto-secundario);margin:0 0 8px;">Meus timers</h3>';
+      '<h3 class="pn-sub">Meus timers</h3>';
     if (!lista.length) { h += '<p style="color:var(--texto-secundario);margin:0 0 16px;">Nenhum ainda. Toque num modelo abaixo para usar, ou em “Novo timer”.</p>'; }
     lista.forEach(function (t) {
       h += '<div style="' + CARTAO + 'margin-bottom:8px;" data-id="' + esc(t.id) + '">' +
@@ -700,11 +700,11 @@ function avisosParaNativo(agenda, decorridoMs, agoraMs, fraseFim = "Acabou! Para
         '<button type="button" data-acao="duplicar" style="' + BTN_CONTORNO + '">Duplicar</button>' +
         '<button type="button" data-acao="apagar" style="' + BTN_CONTORNO + '">Apagar</button></div></div>';
     });
-    h += '<h3 style="font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--texto-secundario);margin:18px 0 8px;">Modelos prontos</h3>' +
+    h += '<h3 class="pn-sub">Modelos prontos</h3>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;">';
     MODELOS_PRONTOS.forEach(function (m) {
       var t = normalizarTimer(m.faz());
-      h += '<div style="position:relative;height:168px;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--card-border);">' +
+      h += '<div style="position:relative;height:168px;border-radius:6px;overflow:hidden;background:var(--card);border:1px solid var(--card-border);">' +
         '<span style="position:absolute;left:0;top:0;bottom:0;width:5px;background:' + esc(t.cor) + ';"></span>' +
         '<img src="' + BASE_ARTE + esc(m.arte) + '.webp" alt="" loading="lazy" style="position:absolute;right:-10px;bottom:-6px;width:118px;height:118px;object-fit:contain;pointer-events:none;">' +
         '<button type="button" data-modelo="' + esc(m.id) + '" data-acao="iniciar" aria-label="Iniciar ' + esc(t.nome) + '" style="all:unset;cursor:pointer;position:absolute;inset:0;padding:12px 12px 12px 16px;display:flex;flex-direction:column;">' +
@@ -748,9 +748,9 @@ function avisosParaNativo(agenda, decorridoMs, agoraMs, fraseFim = "Acabou! Para
     var fmt = function (s) { return rotuloTempo(s); };
     function passoHtml(chave, rotulo, valor, formato) {
       return '<div style="display:flex;align-items:center;min-height:52px;gap:8px;"><span style="flex:1;">' + esc(rotulo) + '</span>' +
-        '<button type="button" data-passo="' + chave + '" data-d="-1" aria-label="Diminuir ' + esc(rotulo) + '" style="width:44px;height:44px;border-radius:22px;border:1px solid var(--card-border);background:var(--card);color:var(--texto);font-size:1.3rem;cursor:pointer;">−</button>' +
+        '<button type="button" data-passo="' + chave + '" data-d="-1" aria-label="Diminuir ' + esc(rotulo) + '" style="width:44px;height:44px;border-radius:6px;border:1px solid var(--card-border);background:var(--card);color:var(--texto);font-size:1.3rem;cursor:pointer;">−</button>' +
         '<strong style="min-width:64px;text-align:center;">' + esc(formato ? formato(valor) : String(valor)) + '</strong>' +
-        '<button type="button" data-passo="' + chave + '" data-d="1" aria-label="Aumentar ' + esc(rotulo) + '" style="width:44px;height:44px;border-radius:22px;border:1px solid var(--card-border);background:var(--card);color:var(--texto);font-size:1.3rem;cursor:pointer;">+</button></div>';
+        '<button type="button" data-passo="' + chave + '" data-d="1" aria-label="Aumentar ' + esc(rotulo) + '" style="width:44px;height:44px;border-radius:6px;border:1px solid var(--card-border);background:var(--card);color:var(--texto);font-size:1.3rem;cursor:pointer;">+</button></div>';
     }
     function coresHtml(chave, valor) {
       return '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0;">' + CORES_TIMER.map(function (c) {
@@ -761,13 +761,13 @@ function avisosParaNativo(agenda, decorridoMs, agoraMs, fraseFim = "Acabou! Para
       return '<label style="display:flex;align-items:center;min-height:48px;gap:10px;cursor:pointer;"><span style="flex:1;">' + esc(rotulo) + '</span>' +
         '<input type="checkbox" data-chave="' + chave + '"' + (valor ? " checked" : "") + ' style="width:22px;height:22px;accent-color:var(--laranja);"></label>';
     }
-    var campo = "width:100%;box-sizing:border-box;height:44px;border-radius:10px;border:1px solid var(--card-border);background:var(--card);color:var(--texto);padding:0 12px;font:inherit;";
-    var secao = function (txt) { return '<h3 style="font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--texto-secundario);margin:20px 0 6px;">' + esc(txt) + "</h3>"; };
+    var campo = "width:100%;box-sizing:border-box;height:44px;border-radius:6px;border:1px solid var(--card-border);background:var(--card);color:var(--texto);padding:0 12px;font:inherit;";
+    var secao = function (txt) { return '<h3 class="pn-sub">' + esc(txt) + "</h3>"; };
 
     function desenhar() {
       var problema = problemaDoTimer(t);
       var h = '<button type="button" id="te-voltar" style="' + BTN_CONTORNO + 'margin-bottom:10px;">Voltar</button>' +
-        '<h2 style="font-size:1.05rem;font-weight:800;margin:0 0 10px;">' + (novo ? "Novo timer" : "Editar timer") + "</h2>" +
+        '<h2 class="pn-tit">' + (novo ? "Novo timer" : "Editar timer") + "</h2>" +
         '<label style="display:block;font-size:0.82rem;color:var(--texto-secundario);margin-bottom:4px;">Nome</label>' +
         '<input id="te-nome" maxlength="' + LIMITES.nome + '" value="' + esc(t.nome) + '" style="' + campo + '">' +
         '<p style="font-size:0.82rem;color:var(--texto-secundario);margin:10px 0 0;">Cor</p>' + coresHtml("timer", t.cor);
@@ -792,7 +792,7 @@ function avisosParaNativo(agenda, decorridoMs, agoraMs, fraseFim = "Acabou! Para
               '<p style="font-size:0.82rem;color:var(--texto-secundario);margin:4px 0 6px;">Som (toque para ouvir)</p><div style="display:flex;flex-wrap:wrap;gap:8px;">' +
               SONS_TIMER.map(function (so) {
                 var on = v.som === so.id;
-                return '<button type="button" data-som="' + i + ":" + j + '" data-v="' + so.id + '" aria-pressed="' + on + '" style="min-height:40px;padding:0 12px;border-radius:20px;cursor:pointer;font:inherit;font-size:0.84rem;color:var(--texto);' +
+                return '<button type="button" data-som="' + i + ":" + j + '" data-v="' + so.id + '" aria-pressed="' + on + '" style="min-height:44px;padding:0 12px;border-radius:6px;cursor:pointer;font:inherit;font-size:0.84rem;color:var(--texto);' +
                   (on ? "border:2px solid var(--laranja);background:#2A1A10;font-weight:700;" : "border:2px solid var(--card-border);background:transparent;") + '">' + esc(so.nome) + "</button>";
               }).join("") + "</div></div>";
           });
@@ -806,7 +806,7 @@ function avisosParaNativo(agenda, decorridoMs, agoraMs, fraseFim = "Acabou! Para
       }
       h += secao("Voz") + '<div style="display:flex;gap:8px;">' + VOZES_TIMER.map(function (vz) {
         var on = t.voz === vz.id;
-        return '<button type="button" data-voz="' + vz.id + '" aria-pressed="' + on + '" style="flex:1;height:48px;border-radius:12px;cursor:pointer;font:inherit;font-weight:700;' +
+        return '<button type="button" data-voz="' + vz.id + '" aria-pressed="' + on + '" style="flex:1;height:48px;border-radius:6px;cursor:pointer;font:inherit;font-weight:700;' +
           (on ? "background:var(--laranja);color:#000;border:1.5px solid var(--laranja);" : "background:transparent;color:var(--texto);border:1.5px solid var(--card-border);") + '">' + esc(vz.nome) + "</button>";
       }).join("") + '</div><p style="font-size:0.82rem;color:var(--texto-secundario);margin:6px 0 0;">Toque para ouvir. Nome de intervalo criado por você sai na voz do aparelho.</p>' +
         secao("Avisos de voz") +

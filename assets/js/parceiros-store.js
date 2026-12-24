@@ -656,6 +656,13 @@
   // --- Login (Supabase Auth, e-mail e senha — 019 não mexe em
   //     auth.users, só em personais/academias/storage) ---
 
+  // "Esqueci a senha": o mesmo link que o app manda, para /criar-senha.html.
+  ParceirosStoreSupabase.pedirNovaSenha = function (email) {
+    return clienteSupabase().auth.resetPasswordForEmail(email, { redirectTo: "https://ferafit.app.br/criar-senha.html" }).then(function (r) {
+      if (r.error) { throw new Error("Não deu para enviar agora. Tente de novo em um minuto."); }
+    });
+  };
+
   ParceirosStoreSupabase.entrarComEmailSenha = function (email, senha) {
     var cliente = clienteSupabase();
     return cliente.auth.signInWithPassword({ email: (email || "").trim(), password: senha || "" })
