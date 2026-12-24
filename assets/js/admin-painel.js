@@ -135,7 +135,7 @@
       var plano = quadro('Plano e alunos', null, dados([['Alunos ativos', num(perfil.alunosAtivos)], ['Limite de alunos', perfil.limiteAlunos ? num(perfil.limiteAlunos) : 'Sem limite definido'], ['Plano', perfil.faixaNome || 'Nenhum escolhido'], ['Mensalidade', perfil.faixaNome ? reais(perfil.precoMensal) : null]]));
       plano.append(h('div', { class: 'pn-acoes' }, botao('Trocar plano', function () {
         if (plano.querySelector('.pn-form')) return;
-        var s = opcoes([['', 'Escolha']].concat(faixas.map(function (f) { return [f.id, f.rotulo]; })), p.faixa_comercial_id);
+        var s = opcoes([['', 'Escolha']].concat(faixas.filter(function (f) { return !f.publico || f.publico === tipo; }).map(function (f) { return [f.id, f.rotulo]; })), p.faixa_comercial_id);
         plano.append(formulario('Trocar plano', [campo('Novo plano', s)], 'Salvar plano', function () { if (!s.value) throw new Error('Escolha um plano.'); return P.definirFaixaParceiro(tipo, id, s.value).then(function () { recarregar('Plano salvo.'); }); }));
       })));
 
@@ -408,7 +408,7 @@
     P.listarFaixas().then(function (faixas) {
       if (minha !== vez) return; corpo.textContent = '';
       faixas.forEach(function (f) {
-        var q = quadro(f.rotulo, null, dados([['Mensalidade', reais(f.precoMensal)], ['Por aluno além do limite', reais(f.precoExcedentePorAluno)]]));
+        var q = quadro((f.publico ? TIPOS[f.publico].um + ': ' : '') + f.rotulo, null, dados([['Mensalidade', f.precoMensal === 0 ? 'Grátis' : reais(f.precoMensal)], ['Anual (10 meses)', f.precoAnual ? reais(f.precoAnual) : null], ['Por aluno além do limite', reais(f.precoExcedentePorAluno)]]));
         q.append(h('div', { class: 'pn-acoes' }, botao('Mudar preço', function () {
           if (q.querySelector('.pn-form')) return;
           function br(v) { return v === null ? '' : Number(v).toFixed(2).replace('.', ','); }
