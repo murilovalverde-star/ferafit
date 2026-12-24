@@ -60,6 +60,9 @@
     .grao { position: absolute; inset: 0; pointer-events: none; opacity: .07; z-index: 3; background-image: url(assets/img/site/grao.svg); }
     .c-rodape { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: flex-end; font-size: 13px; pointer-events: none; }
     .c-rodape a { color: var(--ff-texto-3); pointer-events: auto; }
+    .c-rodape { align-items: center; }
+    .c-aluno { margin-right: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; color: var(--ff-texto-2); pointer-events: auto; }
+    .c-selo { line-height: 0; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     @media (max-width: 767px) {
       .c-topo { padding: 14px 20px; }
@@ -104,6 +107,10 @@
   </div>
 </main>
 <footer class="c-rodape">
+  <span class="c-aluno">Sou aluno: baixe o app
+    <a class="c-selo" href="https://play.google.com/store/apps/details?id=com.ferafit.app" rel="noopener" aria-label="Baixar o Fera Fit no Google Play"><img src="assets/img/lojas/selo-google-play-pt-br.png" alt="Disponível no Google Play" width="646" height="250" style="height:46px;width:auto;"></a>
+    <a class="c-selo" href="https://apps.apple.com/br/app/id6816204714" rel="noopener" aria-label="Baixar o Fera Fit na App Store"><img src="assets/img/lojas/selo-app-store-pt-br.svg" alt="Baixar na App Store" width="120" height="40" style="height:36px;width:auto;"></a>
+  </span>
   <a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="contato.html">Contato</a>
 </footer>
 </body>
