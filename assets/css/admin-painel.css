@@ -23,8 +23,8 @@ body.pn { font-size:15px; line-height:1.5; }
 .pn-barra, .pn-topo-cel { display:none; }
 
 .pn-cabeca { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
-.pn-cabeca p { color:var(--ff-texto-3); margin-top:6px; max-width:640px; }
-.pn-cabeca.dentro { align-items:flex-start; margin:0; }
+.pn-cabeca p { color:var(--ff-texto-3); margin-top:12px; max-width:640px; }
+.pn-cabeca.dentro { align-items:flex-start; margin:0 0 14px; }
 .pn .pn-voltar { display:inline-flex; align-items:center; min-height:44px; color:var(--ff-texto-3); text-decoration:none; font-size:14px; }
 .pn .pn-voltar:hover { color:var(--ff-texto); }
 .pn-secao { margin:32px 0 12px; }
@@ -111,7 +111,7 @@ body.pn { font-size:15px; line-height:1.5; }
 
 /* Barras: a maior em laranja, valor escrito em cada uma */
 .pn-colunas { display:flex; align-items:flex-end; gap:8px; height:170px; margin-top:16px; }
-.pn-colunas > div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+.pn-colunas > div { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-size:13px; font-variant-numeric:tabular-nums; }
 .pn-colunas i { display:block; width:100%; min-height:2px; margin:4px 0 6px; border-radius:3px 3px 0 0; background:#5A534C; }
 .pn-colunas .maior i { background:var(--ff-laranja); }
 .pn-colunas small { color:var(--ff-texto-3); font-size:12px; }
@@ -171,6 +171,10 @@ body.pn { font-size:15px; line-height:1.5; }
   .pn-cartao strong.sem { font-size:20px; line-height:35px; }
   .pn-exs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .pn-cab { display:none; }
+  .pn .pn-cab + .pn-linha { margin-top:-18px; }
+  .pn-colunado > :nth-child(3), .pn-colunado .pn-selo { text-align:right; }
+  .pn-colunas { gap:4px; }
+  .pn-colunas small { font-size:10px; }
   .pn .pn-linha.pn-colunado { grid-template-columns:minmax(0,1fr) auto; }
   .pn-colunado .pn-selo { grid-column:2; grid-row:1; }
   .pn-colunado span:not(.pn-selo) { font-size:13px; }
