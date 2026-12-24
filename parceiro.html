@@ -125,15 +125,15 @@
                 <div class="form-grade">
                   <div class="campo">
                     <label for="ac-cnpj">CNPJ</label>
-                    <input id="ac-cnpj" type="text" placeholder="00.000.000/0000-00">
+                    <input id="ac-cnpj" type="text" maxlength="20" placeholder="00.000.000/0000-00">
                   </div>
                   <div class="campo">
                     <label for="ac-responsavel">Nome do responsável</label>
-                    <input id="ac-responsavel" type="text" placeholder="Nome completo">
+                    <input id="ac-responsavel" type="text" maxlength="120" placeholder="Nome completo">
                   </div>
                   <div class="campo campo-largo">
                     <label for="ac-endereco">Endereço</label>
-                    <input id="ac-endereco" type="text" placeholder="Rua, número, bairro">
+                    <input id="ac-endereco" type="text" maxlength="200" placeholder="Rua, número, bairro">
                   </div>
                   <div class="campo">
                     <label for="ac-cidade">Cidade / UF</label>
@@ -228,7 +228,7 @@
                 <div class="titulo-grupo">Identificação</div>
                 <div class="campo campo-largo">
                   <label for="pe-nome">Nome completo</label>
-                  <input id="pe-nome" type="text" placeholder="Seu nome completo">
+                  <input id="pe-nome" type="text" maxlength="80" placeholder="Seu nome completo">
                 </div>
                 <div class="form-grade">
                   <div class="campo">
@@ -237,24 +237,24 @@
                   </div>
                   <div class="campo">
                     <label for="pe-cidade">Cidade de atuação</label>
-                    <input id="pe-cidade" type="text" placeholder="São Paulo / SP">
+                    <input id="pe-cidade" type="text" maxlength="80" placeholder="São Paulo / SP">
                   </div>
                   <div class="campo">
                     <label for="pe-bairro">Bairro de atuação</label>
-                    <input id="pe-bairro" type="text" placeholder="Ex: Moema">
+                    <input id="pe-bairro" type="text" maxlength="80" placeholder="Ex: Moema">
                   </div>
                   <div class="campo">
                     <label for="pe-formacao">Formação</label>
-                    <input id="pe-formacao" type="text" placeholder="Ex: Educação Física — USP">
+                    <input id="pe-formacao" type="text" maxlength="200" placeholder="Ex: Educação Física — USP">
                   </div>
                   <div class="campo campo-largo">
                     <label for="pe-especializacao">Especialização</label>
-                    <input id="pe-especializacao" type="text" placeholder="Ex: Hipertrofia, reabilitação, emagrecimento">
+                    <input id="pe-especializacao" type="text" maxlength="200" placeholder="Ex: Hipertrofia, reabilitação, emagrecimento">
                   </div>
                 </div>
                 <div class="campo">
                   <label for="pe-experiencias">Experiências</label>
-                  <textarea id="pe-experiencias" rows="3" placeholder="Conte um pouco da sua experiência como personal"></textarea>
+                  <textarea id="pe-experiencias" rows="3" maxlength="2000" placeholder="Conte um pouco da sua experiência como personal"></textarea>
                 </div>
                 <div class="campo">
                   <label for="pe-apresentacao">Apresentação</label>
@@ -712,7 +712,7 @@
 
   <script src="assets/js/supabase.js"></script>
   <script src="assets/js/dados-demo.js?v=20261222"></script>
-  <script src="assets/js/parceiros-store.js?v=20261224b"></script>
+  <script src="assets/js/parceiros-store.js?v=20261224d"></script>
   <script src="assets/js/encerramento-conta-store.js"></script>
   <script src="assets/js/aluno-indisponivel.js"></script>
   <script src="assets/js/fichas-store.js?v=20261222b"></script>
@@ -745,7 +745,10 @@
       }).then(function (conta) {
         if (!conta) {
           ParceirosStore.sairDaConta();
-          erro.innerHTML = 'Esta conta não tem cadastro de academia ou personal no Fera Fit. É da equipe de uma academia? <a href="/equipe/" style="color:inherit;text-decoration:underline;">Entre por aqui</a>.';
+          erro.innerHTML = 'Esta conta não tem cadastro de academia ou personal no Fera Fit. É da equipe de uma academia? <a href="/equipe/" style="color:inherit;text-decoration:underline;">Entre por aqui</a>.' +
+            '<br>É personal ou academia e preencheu o cadastro em outro aparelho? Preencha de novo aqui, com o mesmo e-mail e senha: ' +
+            '<a href="#" style="color:inherit;text-decoration:underline;" onclick="completarCadastro(\'personal\');return false;">sou personal</a> ou ' +
+            '<a href="#" style="color:inherit;text-decoration:underline;" onclick="completarCadastro(\'academia\');return false;">sou academia</a>.';
           erro.style.display = 'block';
           return;
         }
@@ -3213,6 +3216,14 @@
       document.getElementById('tab-entrar').classList.remove('ativo');
     }
 
+    // Conta confirmada, mas sem cadastro: abre o formulário já com o e-mail do login.
+    function completarCadastro(tipo) {
+      var email = document.getElementById('email-parceiro').value.trim();
+      mostrarTipo(tipo);
+      (tipo === 'personal' ? ['pe-email', 'pe-email-confirmar'] : ['ac-email']).forEach(function (id) { document.getElementById(id).value = email; });
+      window.scrollTo(0, 0);
+    }
+
     function mostrarEscolhaCadastro() {
       document.getElementById('escolha-cartao-view').style.display = 'block';
       document.getElementById('login-parceiro-view').style.display = 'none';
@@ -3449,7 +3460,8 @@
       }
       document.getElementById('pe-galeria-erro').style.display = 'none';
 
-      if (!telefoneWhatsappValido(document.getElementById('pe-telefone').value)) {
+      // O banco só grava o perfil do personal com WhatsApp.
+      if (!document.getElementById('pe-telefone').value.trim() || !telefoneWhatsappValido(document.getElementById('pe-telefone').value)) {
         erroSenha.textContent = 'Telefone precisa ser um WhatsApp v\u00e1lido: (DDD) 9XXXX-XXXX, com DDD brasileiro real.';
         erroSenha.style.display = 'block';
         return;

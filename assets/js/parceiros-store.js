@@ -608,6 +608,7 @@
     nao_autenticado: "Sessão inválida — faça login de novo e tente outra vez.",
     metodo_nao_permitido: "Erro interno (método não permitido) — avise o suporte.",
     cref_invalido: "CREF inválido. Use o formato 000000-G/UF e preencha o cadastro de novo.",
+    papel_ja_definido: "Esta conta já tem outro tipo de cadastro. Use outro e-mail.",
     termo_desatualizado: "O Termo do Parceiro mudou. Recarregue a página e preencha o cadastro de novo.",
     falha_cadastro: "Não deu para concluir o cadastro agora. Tenta de novo em instantes.",
     // D071 (2026-10-10) -- migration 043 da Backend: as Edge Functions
@@ -801,12 +802,27 @@
     }
   }
 
+  // O signUp não devolve sessão quando falta confirmar o e-mail E quando a conta já existe (preencheu em
+  // outro aparelho e já confirmou, ou é aluno do app). Se a senha digitada abre a conta, conclui agora,
+  // já logado, com as fotos. Nada do formulário vai para o servidor antes de a pessoa provar que é dona da conta.
+  function concluirSeContaJaExiste(cliente, tipo, email, senha, dados) {
+    return cliente.auth.signInWithPassword({ email: email, password: senha }).then(function (resultado) {
+      var sessao = !resultado.error && resultado.data && resultado.data.session;
+      if (!sessao || !sessao.access_token) { throw erroConfirmarEmail(tipo, email, dados); }
+      return (tipo === "academia" ? concluirCadastroAcademia(sessao, dados) : concluirCadastroPersonal(sessao, dados))
+        .then(function (feito) { limparCadastroPendente(); return feito; }, function (erro) {
+          return Promise.resolve(cliente.auth.signOut({ scope: "local" })).catch(function () {}).then(function () { throw erro; });
+        });
+    });
+  }
+
   function erroConfirmarEmail(tipo, email, dados) {
     guardarCadastroPendente(tipo, email, dados);
     var temFotos = !!(dados && (dados.fotoPerfil || (dados.galeria && dados.galeria.length)));
     var erro = new Error(
       "Confirme seu e-mail para continuar. Enviamos um link para " + (email || "o seu e-mail") +
-      ". Depois de confirmar, entre aqui com o mesmo e-mail e senha para concluir o cadastro." +
+      ". Depois de confirmar, entre aqui, neste mesmo aparelho, com o mesmo e-mail e senha para concluir o cadastro." +
+      " Se você já tem conta no Fera Fit com este e-mail, use a senha dela neste formulário." +
       (temFotos ? " As fotos que você escolheu não ficam guardadas e precisarão ser enviadas de novo." : "")
     );
     erro.codigo = "confirmar_email";
@@ -874,6 +890,7 @@
         // Conta que já existia: não troca o perfil dela pelo formulário.
         if (corpoResposta.ja_existia) { return { id: personalId, jaExistia: true, userId: sessao.user && sessao.user.id }; }
         return ParceirosStoreSupabase.atualizarMeuPerfil("personal", personalId, {
+          nome: dados.nome,
           formacao: dados.formacao,
           especializacao: dados.especializacao,
           cidade: dados.cidade,
@@ -911,11 +928,7 @@
       }
       var sessao = resultado.data && resultado.data.session;
       if (!sessao || !sessao.access_token) {
-        // Projeto configurado para exigir confirmação de e-mail antes de
-        // liberar sessão — a Edge Function só pode ser chamada com um
-        // access_token válido, então paramos aqui com uma mensagem clara
-        // em vez de estourar um erro genérico de "token indefinido".
-        throw erroConfirmarEmail("academia", email, dados);
+        return concluirSeContaJaExiste(cliente, "academia", email, senha, dados);
       }
       return concluirCadastroAcademia(sessao, dados);
     });
@@ -935,7 +948,7 @@
       }
       var sessao = resultado.data && resultado.data.session;
       if (!sessao || !sessao.access_token) {
-        throw erroConfirmarEmail("personal", email, dados);
+        return concluirSeContaJaExiste(cliente, "personal", email, senha, dados);
       }
       return concluirCadastroPersonal(sessao, dados);
     });
@@ -1063,39 +1076,27 @@
   // mexe em faixa comercial, aprovacao ou cobranca (isso e escopo so
   // do admin, nas funcoes abaixo). Campos ausentes em `campos` nao sao
   // tocados (permite atualizacao parcial).
+  // O banco não libera UPDATE direto nestas colunas: grava pelas funções próprias
+  // (personal: a mesma do app, 098; academia: 117). Experiências: coluna liberada na 117.
   ParceirosStoreSupabase.atualizarMeuPerfil = function (tipo, id, campos) {
     var cliente = clienteSupabase();
-    campos = campos || {};
-    var tabela, corpo = {};
-    if (tipo === "academia") {
-      tabela = "academias";
-      if (campos.cnpj !== undefined) corpo.cnpj = (campos.cnpj || "").trim();
-      if (campos.endereco !== undefined) corpo.endereco = (campos.endereco || "").trim();
-      if (campos.cidade !== undefined) corpo.cidade = (campos.cidade || "").trim();
-      if (campos.uf !== undefined) corpo.uf = (campos.uf || "").trim();
-      if (campos.responsavel !== undefined) corpo.responsavel_nome = (campos.responsavel || "").trim();
-      if (campos.telefone !== undefined) corpo.telefone = (campos.telefone || "").trim();
-      if (campos.apresentacao !== undefined) corpo.apresentacao = (campos.apresentacao || "").trim().slice(0, 500);
-    } else if (tipo === "personal") {
-      tabela = "personais";
-      if (campos.formacao !== undefined) corpo.formacao = (campos.formacao || "").trim();
-      if (campos.especializacao !== undefined) corpo.especializacao = (campos.especializacao || "").trim();
-      if (campos.cidade !== undefined) corpo.cidade = (campos.cidade || "").trim();
-      if (campos.bairro !== undefined) corpo.bairro = (campos.bairro || "").trim();
-      if (campos.experiencias !== undefined) corpo.experiencias = (campos.experiencias || "").trim();
-      if (campos.telefone !== undefined) corpo.telefone = (campos.telefone || "").trim();
-      if (campos.apresentacao !== undefined) corpo.apresentacao = (campos.apresentacao || "").trim().slice(0, 500);
-    } else {
-      return Promise.reject(new Error("Tipo de parceiro invalido: " + tipo));
-    }
-    if (Object.keys(corpo).length === 0) {
-      return Promise.resolve({ id: id, tipo: tipo });
-    }
-    return cliente.from(tabela).update(corpo).eq("id", id).select("id").then(function (resultado) {
-      if (resultado.error) {
-        throw new Error("Nao deu para salvar os dados do perfil agora.");
-      }
+    function confere(resultado) {
+      if (resultado.error) { throw new Error("Nao deu para salvar os dados do perfil agora: " + resultado.error.message); }
       return { id: id, tipo: tipo };
+    }
+    if (tipo === "academia") {
+      return cliente.rpc("atualizar_meu_perfil_academia", {
+        p_academia_id: id, p_cnpj: campos.cnpj, p_endereco: campos.endereco, p_responsavel: campos.responsavel,
+        p_telefone: campos.telefone, p_apresentacao: campos.apresentacao
+      }).then(confere);
+    }
+    return cliente.rpc("atualizar_meu_perfil_personal", {
+      p_nome_exibicao: campos.nome, p_telefone: campos.telefone, p_instagram: null, p_cidade: campos.cidade, p_bairro: campos.bairro,
+      p_formacao: campos.formacao, p_especializacao: campos.especializacao, p_apresentacao: campos.apresentacao
+    }).then(confere).then(function () {
+      var experiencias = (campos.experiencias || "").trim();
+      if (!experiencias) { return { id: id, tipo: tipo }; }
+      return cliente.from("personais").update({ experiencias: experiencias }).eq("id", id).select("id").then(confere);
     });
   };
 
