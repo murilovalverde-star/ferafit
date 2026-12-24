@@ -44,7 +44,7 @@
     .c-topo nav a { color: var(--ff-texto); text-decoration: none; font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
     .split { position: relative; overflow: hidden; height: max(560px, 100vh); }
     body.ff { position: relative; }
-    .lado { position: absolute; top: 0; bottom: 0; width: 62.5%; display: block; text-decoration: none; color: var(--ff-texto); background-size: cover; background-position: center; transition: transform 560ms var(--ff-curva); }
+    .lado { position: absolute; top: 0; bottom: 0; width: 62.5%; display: block; text-decoration: none; color: var(--ff-texto); background-size: cover; background-position: center; transition: transform 900ms cubic-bezier(.22,1,.36,1); }
     .ff a.lado, .ff a.lado:hover { color: var(--ff-texto); }
     .lado-p { left: 0; background-image: linear-gradient(90deg, rgba(20,18,16,.92) 0%, rgba(20,18,16,.55) 60%, rgba(20,18,16,.75) 100%), url(assets/img/site/fundo-personal.jpg); }
     .lado-a { right: 0; z-index: 2; transform: translateX(20%); border-left: 2px solid var(--ff-laranja); background-image: linear-gradient(90deg, rgba(20,18,16,.92) 0%, rgba(20,18,16,.6) 55%, rgba(20,18,16,.8) 100%), url(assets/img/site/fundo-academia.jpg); }
@@ -76,13 +76,26 @@
       .c-aluno, .c-links { justify-content: flex-start; }
     }
     @media (prefers-reduced-motion: reduce) { .lado, .seta { transition: none; } }
-    /* Transição lateral entre a capa e Personal ou Academia (navegadores com View Transitions; quem pede menos animação não vê) */
+    /* Transição lateral entre capa, Personal e Academia (Chrome/Edge/Safari com View Transitions).
+       Personal fica à esquerda da capa e Academia à direita: a página nova entra pelo lado de onde ela "mora". */
     @view-transition { navigation: auto; }
-    ::view-transition-old(root) { animation: 420ms cubic-bezier(.65,0,.2,1) both ff-vt-sai-dir; }
-    ::view-transition-new(root) { animation: 420ms cubic-bezier(.65,0,.2,1) both ff-vt-entra-esq; }
-    @keyframes ff-vt-sai-dir { to { transform: translateX(30%); opacity: 0; } }
+    ::view-transition-group(root) { animation-duration: 820ms; animation-timing-function: cubic-bezier(.76,0,.24,1); }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: 820ms cubic-bezier(.76,0,.24,1) both; mix-blend-mode: normal; }
+    ::view-transition-new(root) { animation-name: ff-vt-entra-dir; box-shadow: -40px 0 80px rgba(0,0,0,.65); }
+    ::view-transition-old(root) { animation-name: ff-vt-sai-esq; }
+    html:active-view-transition-type(da-esquerda)::view-transition-new(root) { animation-name: ff-vt-entra-esq; box-shadow: 40px 0 80px rgba(0,0,0,.65); }
+    html:active-view-transition-type(da-esquerda)::view-transition-old(root) { animation-name: ff-vt-sai-dir; }
+    @keyframes ff-vt-entra-dir { from { transform: translateX(100%); } }
     @keyframes ff-vt-entra-esq { from { transform: translateX(-100%); } }
-    @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    @keyframes ff-vt-sai-esq { to { transform: translateX(-28%); filter: brightness(.45); } }
+    @keyframes ff-vt-sai-dir { to { transform: translateX(28%); filter: brightness(.45); } }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root), ::view-transition-new(root) { animation: 200ms ease both !important; box-shadow: none !important; }
+      ::view-transition-new(root) { animation-name: ff-vt-aparece !important; }
+      ::view-transition-old(root) { animation-name: ff-vt-some !important; }
+      @keyframes ff-vt-aparece { from { opacity: 0; } }
+      @keyframes ff-vt-some { to { opacity: 0; } }
+    }
     /* Entrada da capa: as duas metades deslizam e o texto sobe (não roda quando se chega pela transição lateral) */
     html:not(.vt) .lado-p { animation: ff-cap-esq 760ms cubic-bezier(.65,0,.2,1) both; }
     html:not(.vt) .lado-a { animation: ff-cap-dir 760ms cubic-bezier(.65,0,.2,1) both; }
@@ -96,7 +109,18 @@
     @keyframes ff-cap-sobe { from { translate: 0 24px; opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { html .lado-p, html .lado-a, html .lado-texto > * { animation: none !important; } }
   </style>
-  <script>addEventListener("pagereveal", function (e) { if (e.viewTransition) document.documentElement.classList.add("vt"); });</script>
+  <script>
+    /* Sentido da transição: Personal = -1 (esquerda), capa = 0, Academia = +1 (direita) */
+    addEventListener("pagereveal", function (e) {
+      if (!e.viewTransition) return;
+      document.documentElement.classList.add("vt");
+      function lugar(u) { var p = new URL(u, location.href).pathname; return /personal\.html$/.test(p) ? -1 : /academia\.html$/.test(p) ? 1 : 0; }
+      var de = window.navigation && navigation.activation && navigation.activation.from ? lugar(navigation.activation.from.url) : 0;
+      var para = lugar(location.href);
+      e.viewTransition.types.add(para < de ? "da-esquerda" : "da-direita");
+    });
+  </script>
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/index.html","/personal.html","/academia.html"]},"eagerness":"moderate"}]}</script>
 </head>
 <body class="ff">
 <header class="c-topo">
