@@ -24,6 +24,17 @@
   <meta name="twitter:description" content="Baixe o Fera Fit na App Store (iPhone) ou no Google Play (Android). Sem cadastro neste site.">
   <meta name="twitter:image" content="https://ferafit.app.br/assets/img/og-image.jpg">
   <meta name="twitter:image:alt" content="Fera Fit: logotipo e a onça mascote levantando uma barra com anilhas. Frase: Solta a fera.">
+  <!-- No celular, abre direto a loja certa. No computador, em robôs ou se a loja não abrir, ficam os dois botões. -->
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      if (/bot|crawl|spider|facebookexternalhit/i.test(ua)) return;
+      var iphone = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+      var loja = /Android/i.test(ua) ? 'https://play.google.com/store/apps/details?id=com.ferafit.app'
+        : iphone ? 'https://apps.apple.com/br/app/id6816204714' : '';
+      if (loja) location.replace(loja);
+    })();
+  </script>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/fera-base.css">
   <link rel="stylesheet" href="assets/css/fera-legado.css">
