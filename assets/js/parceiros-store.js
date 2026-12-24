@@ -678,7 +678,8 @@
         }
         var dadosLogin = resultado.data;
         var sessaoLogin = dadosLogin && dadosLogin.session;
-        var pendente = lerCadastroPendente(email);
+        // Sem nada neste navegador, vale a cópia que foi junto com a conta (preencheu num aparelho, entrou em outro).
+        var pendente = lerCadastroPendente(email) || cadastroGuardadoNaConta(sessaoLogin);
         if (!pendente || !sessaoLogin || !sessaoLogin.access_token) {
           return dadosLogin;
         }
@@ -688,9 +689,12 @@
           : concluirCadastroPersonal(sessaoLogin, pendente.dados);
         return concluir.then(function () {
           limparCadastroPendente();
-          return dadosLogin;
+          return limparCadastroNaConta(cliente, sessaoLogin).then(function () { return dadosLogin; });
         }, function (erroConclusao) {
-          if (erroConclusao && erroConclusao.definitivo) { limparCadastroPendente(); }
+          if (!erroConclusao || !erroConclusao.definitivo) { throw erroConclusao; }
+          limparCadastroPendente();
+          return limparCadastroNaConta(cliente, sessaoLogin).then(function () { throw erroConclusao; });
+        }).catch(function (erroConclusao) {
           // Conta que já é de outro tipo de parceiro: entra normalmente na conta que tem.
           if (erroConclusao && erroConclusao.codigo === "papel_ja_definido") { return dadosLogin; }
           // Falha passageira mantem o pendente para uma nova tentativa. Sai só deste navegador.
@@ -768,17 +772,39 @@
   }
   apagarCadastroPendenteVencido();
 
-  function guardarCadastroPendente(tipo, email, dados) {
+  function semSenhaNemFotos(dados) {
     var copia = {};
     Object.keys(dados || {}).forEach(function (chave) {
       if (chave === "senha" || chave === "fotoPerfil" || chave === "galeria") { return; }
       copia[chave] = dados[chave];
     });
+    return copia;
+  }
+
+  // A mesma cópia vai junto com a conta (user_metadata do Supabase Auth), para concluir o
+  // cadastro em qualquer aparelho. É apagada da conta assim que o cadastro é concluído.
+  function opcoesDaConta(tipo, dados) {
+    return { data: { cadastro_parceiro: { tipo: tipo, dados: semSenhaNemFotos(dados) } } };
+  }
+
+  function cadastroGuardadoNaConta(sessao) {
+    var meta = sessao && sessao.user && sessao.user.user_metadata;
+    var obj = meta && meta.cadastro_parceiro;
+    return obj && obj.dados && (obj.tipo === "academia" || obj.tipo === "personal") ? obj : null;
+  }
+
+  // Falhar aqui não atrapalha o login: no próximo, a Edge Function responde "já existia" e tenta limpar de novo.
+  function limparCadastroNaConta(cliente, sessao) {
+    if (!cadastroGuardadoNaConta(sessao)) { return Promise.resolve(); }
+    return Promise.resolve(cliente.auth.updateUser({ data: { cadastro_parceiro: null } })).catch(function () {});
+  }
+
+  function guardarCadastroPendente(tipo, email, dados) {
     try {
       global.localStorage.setItem(CHAVE_CADASTRO_PENDENTE, JSON.stringify({
         tipo: tipo,
         email: (email || "").trim().toLowerCase(),
-        dados: copia,
+        dados: semSenhaNemFotos(dados),
         criadoEm: Date.now()
       }));
       return true;
@@ -905,7 +931,7 @@
     if (!email || !senha) {
       return Promise.reject(new Error("E-mail e senha são obrigatórios para o cadastro."));
     }
-    return cliente.auth.signUp({ email: email, password: senha }).then(function (resultado) {
+    return cliente.auth.signUp({ email: email, password: senha, options: opcoesDaConta("academia", dados) }).then(function (resultado) {
       if (resultado.error) {
         throw new Error(resultado.error.message || "Não deu para criar a conta agora.");
       }
@@ -917,7 +943,9 @@
         // em vez de estourar um erro genérico de "token indefinido".
         throw erroConfirmarEmail("academia", email, dados);
       }
-      return concluirCadastroAcademia(sessao, dados);
+      return concluirCadastroAcademia(sessao, dados).then(function (r) {
+        return limparCadastroNaConta(cliente, sessao).then(function () { return r; });
+      });
     });
   };
 
@@ -929,7 +957,7 @@
     if (!email || !senha) {
       return Promise.reject(new Error("E-mail e senha são obrigatórios para o cadastro."));
     }
-    return cliente.auth.signUp({ email: email, password: senha }).then(function (resultado) {
+    return cliente.auth.signUp({ email: email, password: senha, options: opcoesDaConta("personal", dados) }).then(function (resultado) {
       if (resultado.error) {
         throw new Error(resultado.error.message || "Não deu para criar a conta agora.");
       }
@@ -937,7 +965,9 @@
       if (!sessao || !sessao.access_token) {
         throw erroConfirmarEmail("personal", email, dados);
       }
-      return concluirCadastroPersonal(sessao, dados);
+      return concluirCadastroPersonal(sessao, dados).then(function (r) {
+        return limparCadastroNaConta(cliente, sessao).then(function () { return r; });
+      });
     });
   };
 
