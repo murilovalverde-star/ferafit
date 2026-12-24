@@ -42,6 +42,13 @@
     .gestao-itens p { margin: 6px 0 0; color: var(--ff-texto-3); font-size: 15px; }
     .form { flex: 1 1 360px; display: flex; flex-direction: column; gap: 14px; }
     @media (max-width: 720px) { .a-hero-dentro { padding-top: 48px; padding-bottom: 56px; } }
+    /* Transição lateral entre a capa e esta página (navegadores com View Transitions; quem pede menos animação não vê) */
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: 420ms cubic-bezier(.65,0,.2,1) both ff-vt-sai-esq; }
+    ::view-transition-new(root) { animation: 420ms cubic-bezier(.65,0,.2,1) both ff-vt-entra-dir; }
+    @keyframes ff-vt-sai-esq { to { transform: translateX(-30%); opacity: 0; } }
+    @keyframes ff-vt-entra-dir { from { transform: translateX(100%); } }
+    @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   </style>
 </head>
 <body class="ff">

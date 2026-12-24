@@ -70,6 +70,13 @@
       .p-hero, .larga, .faq, .fim-dentro { padding-left: 20px; padding-right: 20px; }
       .p-hero { padding-top: 24px; }
     }
+    /* Transição lateral entre a capa e esta página (navegadores com View Transitions; quem pede menos animação não vê) */
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: 420ms cubic-bezier(.65,0,.2,1) both ff-vt-sai-esq; }
+    ::view-transition-new(root) { animation: 420ms cubic-bezier(.65,0,.2,1) both ff-vt-entra-dir; }
+    @keyframes ff-vt-sai-esq { to { transform: translateX(-30%); opacity: 0; } }
+    @keyframes ff-vt-entra-dir { from { transform: translateX(100%); } }
+    @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   </style>
 </head>
 <body class="ff">

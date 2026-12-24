@@ -42,26 +42,27 @@
     .c-topo { position: absolute; top: 0; left: 0; right: 0; z-index: 5; padding: 20px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
     .c-topo nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
     .c-topo nav a { color: var(--ff-texto); text-decoration: none; font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
-    .split { position: relative; overflow: hidden; height: max(640px, 100vh); }
+    .split { position: relative; overflow: hidden; height: max(560px, 100vh); }
+    body.ff { position: relative; }
     .lado { position: absolute; top: 0; bottom: 0; width: 62.5%; display: block; text-decoration: none; color: var(--ff-texto); background-size: cover; background-position: center; transition: transform 560ms var(--ff-curva); }
     .ff a.lado, .ff a.lado:hover { color: var(--ff-texto); }
     .lado-p { left: 0; background-image: linear-gradient(90deg, rgba(20,18,16,.92) 0%, rgba(20,18,16,.55) 60%, rgba(20,18,16,.75) 100%), url(assets/img/site/fundo-personal.jpg); }
     .lado-a { right: 0; z-index: 2; transform: translateX(20%); border-left: 2px solid var(--ff-laranja); background-image: linear-gradient(90deg, rgba(20,18,16,.92) 0%, rgba(20,18,16,.6) 55%, rgba(20,18,16,.8) 100%), url(assets/img/site/fundo-academia.jpg); }
     .split:has(.lado-p:hover) .lado-a, .split:has(.lado-p:focus-visible) .lado-a { transform: translateX(40%); }
     .split:has(.lado-a:hover) .lado-a, .split:has(.lado-a:focus-visible) .lado-a { transform: translateX(0); }
-    .lado-texto { position: absolute; left: 0; bottom: 0; box-sizing: border-box; padding: 0 0 72px 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+    .lado-texto { position: absolute; left: 0; bottom: 0; box-sizing: border-box; padding: 0 0 140px 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
     .lado-p .lado-texto { width: 72%; }
     .lado-a .lado-texto { width: 58%; }
-    .lado-tit { font-family: var(--ff-tit); font-size: clamp(56px, 8vw, 128px); line-height: .92; text-transform: uppercase; }
+    .lado-tit { font-family: var(--ff-tit); font-size: clamp(56px, min(8vw, 15vh), 128px); line-height: .92; text-transform: uppercase; }
     .lado-sub { font-size: 18px; line-height: 1.5; color: #D8D0C8; max-width: 440px; }
     .lado-cta { font-weight: 600; font-size: 17px; border-bottom: 2px solid var(--ff-laranja); padding-bottom: 6px; }
     .seta { display: inline-block; transition: transform 180ms var(--ff-curva); }
     .lado:hover .seta { transform: translateX(6px); }
     .grao { position: absolute; inset: 0; pointer-events: none; opacity: .07; z-index: 3; background-image: url(assets/img/site/grao.svg); }
-    .c-rodape { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: flex-end; font-size: 13px; pointer-events: none; }
-    .c-rodape a { color: var(--ff-texto-3); pointer-events: auto; }
-    .c-rodape { align-items: center; }
-    .c-aluno { margin-right: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; color: var(--ff-texto-2); pointer-events: auto; }
+    .c-rodape { position: absolute; right: 0; bottom: 0; z-index: 4; padding: 0 32px 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; font-size: 13px; }
+    .c-rodape a { color: var(--ff-texto-3); }
+    .c-aluno { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 10px; color: var(--ff-texto-2); }
+    .c-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; }
     .c-selo { line-height: 0; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     @media (max-width: 767px) {
@@ -71,10 +72,31 @@
       .lado-a { border-top: 2px solid var(--ff-laranja); }
       .lado-p .lado-texto, .lado-a .lado-texto { width: 100%; padding: 0 20px 48px; }
       .lado-p { padding-top: 72px; }
-      .c-rodape { position: static; justify-content: flex-start; padding: 20px; }
+      .c-rodape { position: static; align-items: flex-start; padding: 20px; }
+      .c-aluno, .c-links { justify-content: flex-start; }
     }
     @media (prefers-reduced-motion: reduce) { .lado, .seta { transition: none; } }
+    /* Transição lateral entre a capa e Personal ou Academia (navegadores com View Transitions; quem pede menos animação não vê) */
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: 420ms cubic-bezier(.65,0,.2,1) both ff-vt-sai-dir; }
+    ::view-transition-new(root) { animation: 420ms cubic-bezier(.65,0,.2,1) both ff-vt-entra-esq; }
+    @keyframes ff-vt-sai-dir { to { transform: translateX(30%); opacity: 0; } }
+    @keyframes ff-vt-entra-esq { from { transform: translateX(-100%); } }
+    @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    /* Entrada da capa: as duas metades deslizam e o texto sobe (não roda quando se chega pela transição lateral) */
+    html:not(.vt) .lado-p { animation: ff-cap-esq 760ms cubic-bezier(.65,0,.2,1) both; }
+    html:not(.vt) .lado-a { animation: ff-cap-dir 760ms cubic-bezier(.65,0,.2,1) both; }
+    html:not(.vt) .lado-texto > * { animation: ff-cap-sobe 620ms cubic-bezier(.2,.7,.2,1) both; }
+    html:not(.vt) .lado-texto > :nth-child(1) { animation-delay: 260ms; }
+    html:not(.vt) .lado-texto > :nth-child(2) { animation-delay: 340ms; }
+    html:not(.vt) .lado-texto > :nth-child(3) { animation-delay: 420ms; }
+    html:not(.vt) .lado-texto > :nth-child(4) { animation-delay: 500ms; }
+    @keyframes ff-cap-esq { from { translate: -8% 0; opacity: 0; } }
+    @keyframes ff-cap-dir { from { translate: 12% 0; opacity: 0; } }
+    @keyframes ff-cap-sobe { from { translate: 0 24px; opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { html .lado-p, html .lado-a, html .lado-texto > * { animation: none !important; } }
   </style>
+  <script>addEventListener("pagereveal", function (e) { if (e.viewTransition) document.documentElement.classList.add("vt"); });</script>
 </head>
 <body class="ff">
 <header class="c-topo">
@@ -111,7 +133,7 @@
     <a class="c-selo" href="https://play.google.com/store/apps/details?id=com.ferafit.app" rel="noopener" aria-label="Baixar o Fera Fit no Google Play"><img src="assets/img/lojas/selo-google-play-pt-br.png" alt="Disponível no Google Play" width="646" height="250" style="height:46px;width:auto;"></a>
     <a class="c-selo" href="https://apps.apple.com/br/app/id6816204714" rel="noopener" aria-label="Baixar o Fera Fit na App Store"><img src="assets/img/lojas/selo-app-store-pt-br.svg" alt="Baixar na App Store" width="120" height="40" style="height:36px;width:auto;"></a>
   </span>
-  <a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="contato.html">Contato</a>
+  <span class="c-links"><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="contato.html">Contato</a></span>
 </footer>
 </body>
 </html>
