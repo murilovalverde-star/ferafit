@@ -3763,8 +3763,9 @@
 
         var totalOferecidos = DadosDemo.contarOferecidos(catalogoCompleto.length);
         document.getElementById("catalogo-contagem").textContent =
-          "Mostrando " + lista.length + " de " + catalogoCompleto.length +
-          " exercícios do catálogo — " + totalOferecidos + " oferecidos nesta academia.";
+          // Regra do Murilo para fora: "mais de 200 exercícios", nunca o número exato do catálogo.
+          (lista.length === catalogoCompleto.length ? "Mais de 200 exercícios no catálogo" : "Mostrando " + lista.length + " exercícios do catálogo") +
+          " — " + totalOferecidos + " oferecidos nesta academia.";
 
         var grid = document.getElementById("catalogo-grid");
         grid.innerHTML = "";
