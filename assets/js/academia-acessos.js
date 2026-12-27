@@ -100,11 +100,11 @@
   // ---- catálogo de exercícios
   A.catalogo = function () {
     if (!catalogo) {
-      catalogo = Promise.all(["/assets/data/catalogo-exercicios.json?v=20261222", "/assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261222"].map(function (u) {
+      catalogo = Promise.all(["/assets/data/catalogo-exercicios.json?v=20261227", "/assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261227"].map(function (u) {
         return fetch(u).then(function (r) { if (!r.ok) { throw new Error("Não deu para carregar o catálogo de exercícios."); } return r.json(); });
       })).then(function (r) {
         var porId = {}, src = {}; r[1].forEach(function (m) { porId[m.idCatalogoSite] = m.srcMotor; });
-        var lista = r[0].filter(function (x) { return porId[x.id]; }).map(function (x) { return (src[porId[x.id]] = { nome: x.nome, grupo: x.grupo, subgrupo: x.subgrupo, src: porId[x.id], capa: CAPAS + x.arquivo }); });
+        var lista = r[0].filter(function (x) { return porId[x.id]; }).map(function (x) { return (src[porId[x.id]] = { nome: x.nome, grupo: x.grupo, subgrupo: x.subgrupo, src: porId[x.id], busca: x.busca || "", capa: x.arquivo.indexOf("local/") === 0 ? "/assets/img/capas-43/" + x.arquivo.slice(6) : CAPAS + x.arquivo }); });
         return { lista: lista, porSrc: src };
       });
       catalogo.catch(function () { catalogo = null; });
@@ -283,7 +283,7 @@
       }
       function procurar() {
         var t = semAcento(busca.entrada.value), g = grupo.entrada.value; resultado.innerHTML = "";
-        cat.lista.filter(function (x) { return (!t || semAcento(x.nome).indexOf(t) >= 0) && (!g || x.grupo === g); }).forEach(function (x) {
+        cat.lista.filter(function (x) { return (!t || semAcento(x.nome + " " + x.busca).indexOf(t) >= 0) && (!g || x.grupo === g); }).forEach(function (x) {
           var tem = lista.some(function (y) { return y.dia === dia && y.src === x.src; });
           resultado.appendChild(el("button", { type: "button", classe: "aa-linha", disabled: tem, onclick: function () { lista.push({ grupo: x.grupo, subgrupo: x.subgrupo, src: x.src, series: 3, repeticoes: 10, descanso: 60, dia: dia }); desenhar(); } }, [
             el("span", { classe: "aa-ex", style: "border:none;padding:0" }, [el("img", { src: x.capa, alt: "", loading: "lazy" }), el("span", {}, [x.nome, el("small", { texto: x.grupo })])]), el("span", { classe: "aa-selo", texto: tem ? "No treino" : "Adicionar" })]));
@@ -474,7 +474,7 @@
       var parecidos = el("p", { classe: "aa-nota", role: "status" });
       nome.entrada.addEventListener("input", function () {
         var p = semAcento(nome.entrada.value).split(/\s+/).filter(function (t) { return t.length > 2; });
-        var achados = p.length ? x[1].lista.filter(function (e) { return p.every(function (t) { return semAcento(e.nome).indexOf(t) >= 0; }); }).slice(0, 4) : [];
+        var achados = p.length ? x[1].lista.filter(function (e) { return p.every(function (t) { return semAcento(e.nome + " " + e.busca).indexOf(t) >= 0; }); }).slice(0, 4) : [];
         parecidos.textContent = achados.length ? "Já temos parecidos: " + achados.map(function (e) { return e.nome; }).join(", ") + ". Se não for nenhum destes, continue." : "";
       });
       r.appendChild(el("section", { classe: "aa-quadro" }, [nome, parecidos, aparelho, foto, obs, el("div", { classe: "aa-acoes" }, [botao("Enviar pedido", function (ev) {

@@ -59,7 +59,7 @@
   var BUCKET = "capas-43";
   var CHAVE_LOCALSTORAGE = "ferafit_demo_v2";
   var CHAVE_LOCALSTORAGE_V1 = "ferafit_demo_v1";
-  var CATALOGO_URL = "assets/data/catalogo-exercicios.json?v=20261222";
+  var CATALOGO_URL = "assets/data/catalogo-exercicios.json?v=20261227";
   var MAX_TREINOS_BASE = 20;
 
   var catalogoCache = null;
@@ -856,6 +856,8 @@
   // sobre a diferença em relação ao catálogo do app.
   DadosDemo.gerarTreinoPreDefinido = function (tipoConta, idAluno, opcoes) {
     return DadosDemo.listarExerciciosDisponiveis(tipoConta).then(function (catalogo) {
+      // 27/12: exercício novo nasce fora do treino automático (igual ao app); só entra quando alguém escolhe.
+      catalogo = catalogo.filter(function (ex) { return !ex.foraDoRodizio; });
       var tipo = SLOTS_TREINO[opcoes.tipoDivisao];
       if (!tipo) {
         throw new Error("Tipo de treino desconhecido: " + opcoes.tipoDivisao);

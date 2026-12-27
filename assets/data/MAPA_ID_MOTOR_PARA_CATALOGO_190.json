@@ -2078,5 +2078,175 @@
     "nomeOficialSite": "Tríceps francês unilateral na polia (pegador)",
     "arquivoDeCapa": "Triceps_frances_unilateral_na_polia_pegador_masculino43.jpeg",
     "metodoDoMatch": "18/12: exercício do app que faltava no site (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Agachamento_sumo_com_halter",
+    "grupo": "Adutores",
+    "subgrupo": "Adutores",
+    "nomeNoMotor": "Agachamento sumô com halter",
+    "idCatalogoSite": "Agachamento_sumo_com_halter",
+    "nomeOficialSite": "Agachamento sumô com halter",
+    "arquivoDeCapa": "Agachamento_sumo_com_halter_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Elevacao_pelvica_com_barra",
+    "grupo": "Glúteos",
+    "subgrupo": "Glúteo máximo",
+    "nomeNoMotor": "Elevação pélvica com barra",
+    "idCatalogoSite": "Elevacao_pelvica_com_barra",
+    "nomeOficialSite": "Elevação pélvica com barra",
+    "arquivoDeCapa": "Elevacao_pelvica_com_barra_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Elevacao_pelvica_com_halter",
+    "grupo": "Glúteos",
+    "subgrupo": "Glúteo máximo",
+    "nomeNoMotor": "Elevação pélvica com halter",
+    "idCatalogoSite": "Elevacao_pelvica_com_halter",
+    "nomeOficialSite": "Elevação pélvica com halter",
+    "arquivoDeCapa": "Elevacao_pelvica_com_halter_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Subida_no_banco_inclinada_com_halter",
+    "grupo": "Glúteos",
+    "subgrupo": "Glúteo máximo",
+    "nomeNoMotor": "Subida no banco inclinada com halter",
+    "idCatalogoSite": "Subida_no_banco_inclinada_com_halter",
+    "nomeOficialSite": "Subida no banco inclinada com halter",
+    "arquivoDeCapa": "Subida_no_banco_inclinada_com_halter_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Gluteo_quatro_apoios_com_caneleira_joelho_dobrado",
+    "grupo": "Glúteos",
+    "subgrupo": "Glúteo máximo",
+    "nomeNoMotor": "Glúteo quatro apoios com caneleira, joelho dobrado",
+    "idCatalogoSite": "Gluteo_quatro_apoios_com_caneleira_joelho_dobrado",
+    "nomeOficialSite": "Glúteo quatro apoios com caneleira, joelho dobrado",
+    "arquivoDeCapa": "Gluteo_quatro_apoios_com_caneleira_joelho_dobrado_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Gluteo_quatro_apoios_com_caneleira_perna_estendida",
+    "grupo": "Glúteos",
+    "subgrupo": "Glúteo máximo",
+    "nomeNoMotor": "Glúteo quatro apoios com caneleira, perna estendida",
+    "idCatalogoSite": "Gluteo_quatro_apoios_com_caneleira_perna_estendida",
+    "nomeOficialSite": "Glúteo quatro apoios com caneleira, perna estendida",
+    "arquivoDeCapa": "Gluteo_quatro_apoios_com_caneleira_perna_estendida_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Step-down_para_tras_com_halteres",
+    "grupo": "Glúteos",
+    "subgrupo": "Glúteo máximo",
+    "nomeNoMotor": "Step-down para trás com halteres",
+    "idCatalogoSite": "Step-down_para_tras_com_halteres",
+    "nomeOficialSite": "Step-down para trás com halteres",
+    "arquivoDeCapa": "Step-down_para_tras_com_halteres_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Panturrilha_em_pe_com_barra",
+    "grupo": "Panturrilha",
+    "subgrupo": "Panturrilha",
+    "nomeNoMotor": "Panturrilha em pé com barra",
+    "idCatalogoSite": "Panturrilha_em_pe_com_barra",
+    "nomeOficialSite": "Panturrilha em pé com barra",
+    "arquivoDeCapa": "Panturrilha_em_pe_com_barra_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Stiff_unilateral_com_halter",
+    "grupo": "Posteriores de coxa",
+    "subgrupo": "Posteriores de coxa",
+    "nomeNoMotor": "Stiff unilateral com halter",
+    "idCatalogoSite": "Stiff_unilateral_com_halter",
+    "nomeOficialSite": "Stiff unilateral com halter",
+    "arquivoDeCapa": "Stiff_unilateral_com_halter_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Subida_no_banco_com_halteres",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Subida no banco com halteres",
+    "idCatalogoSite": "Subida_no_banco_com_halteres",
+    "nomeOficialSite": "Subida no banco com halteres",
+    "arquivoDeCapa": "Subida_no_banco_com_halteres_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Agachamento_livre_sem_peso",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Agachamento livre sem peso",
+    "idCatalogoSite": "Agachamento_livre_sem_peso",
+    "nomeOficialSite": "Agachamento livre sem peso",
+    "arquivoDeCapa": "Agachamento_livre_sem_peso_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Agachamento_com_halteres",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Agachamento com halteres",
+    "idCatalogoSite": "Agachamento_com_halteres",
+    "nomeOficialSite": "Agachamento com halteres",
+    "arquivoDeCapa": "Agachamento_com_halteres_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Agachamento_com_halter_no_peito",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Agachamento com halter no peito",
+    "idCatalogoSite": "Agachamento_com_halter_no_peito",
+    "nomeOficialSite": "Agachamento com halter no peito",
+    "arquivoDeCapa": "Agachamento_com_halter_no_peito_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Agachamento_bulgaro_com_barra",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Agachamento búlgaro com barra",
+    "idCatalogoSite": "Agachamento_bulgaro_com_barra",
+    "nomeOficialSite": "Agachamento búlgaro com barra",
+    "arquivoDeCapa": "Agachamento_bulgaro_com_barra_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Afundo_com_barra",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Afundo com barra",
+    "idCatalogoSite": "Afundo_com_barra",
+    "nomeOficialSite": "Afundo com barra",
+    "arquivoDeCapa": "Afundo_com_barra_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Passada_andando_com_halteres",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Passada andando com halteres",
+    "idCatalogoSite": "Passada_andando_com_halteres",
+    "nomeOficialSite": "Passada andando com halteres",
+    "arquivoDeCapa": "Passada_andando_com_halteres_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
+  },
+  {
+    "srcMotor": "Step-down_com_halteres",
+    "grupo": "Quadríceps",
+    "subgrupo": "Quadríceps",
+    "nomeNoMotor": "Step-down com halteres",
+    "idCatalogoSite": "Step-down_com_halteres",
+    "nomeOficialSite": "Step-down com halteres",
+    "arquivoDeCapa": "Step-down_com_halteres_masculino43.jpeg",
+    "metodoDoMatch": "27/12: exercício livre de inferiores novo (regra: todo exercício nos dois)"
   }
 ]

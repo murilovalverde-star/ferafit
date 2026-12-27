@@ -175,12 +175,12 @@
   function carregarNoApp() {
     function pega(u, como) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r[como](); }); }
     if (!noApp) {
-      noApp = Promise.all([pega('assets/data/catalogo-exercicios.json?v=20261222', 'json'), pega('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261222', 'json'), pega('assets/js/motor-fera-site.js?v=20261222', 'text')]).then(function (r) {
+      noApp = Promise.all([pega('assets/data/catalogo-exercicios.json?v=20261227', 'json'), pega('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261227', 'json'), pega('assets/js/motor-fera-site.js?v=20261222', 'text')]).then(function (r) {
         function texto(x) { return JSON.parse('"' + x.replace(/\\x([0-9a-fA-F]{2})/g, '\\u00$1') + '"'); }
         var equip = {}, porId = {}, m, re = /\bsrc:"((?:[^"\\]|\\.)*)"(?:(?!\bsrc:")[\s\S])*?\bequip:"((?:[^"\\]|\\.)*)"/g;
         while ((m = re.exec(r[2]))) equip[texto(m[1])] = equip[texto(m[1])] || nomeAparelho(texto(m[2]));
         r[1].forEach(function (x) { porId[x.idCatalogoSite] = x.srcMotor; });
-        return r[0].map(function (e) { return { id: e.id, src: porId[e.id], nome: e.nome, grupo: e.grupo, subgrupo: e.subgrupo, aparelho: equip[porId[e.id]] || '', capa: e.arquivo.indexOf('local/') === 0 ? 'assets/img/capas-43/' + e.arquivo.slice(6) : 'https://jgzbxouzqtwfjapnfooj.supabase.co/storage/v1/object/public/capas-43/' + e.arquivo }; });
+        return r[0].map(function (e) { return { id: e.id, src: porId[e.id], nome: e.nome, busca: e.busca || '', grupo: e.grupo, subgrupo: e.subgrupo, aparelho: equip[porId[e.id]] || '', capa: e.arquivo.indexOf('local/') === 0 ? 'assets/img/capas-43/' + e.arquivo.slice(6) : 'https://jgzbxouzqtwfjapnfooj.supabase.co/storage/v1/object/public/capas-43/' + e.arquivo }; });
       });
       noApp.catch(function () { noApp = null; });
     }
@@ -255,7 +255,7 @@
       var busca = h('input', { type: 'search', placeholder: 'Buscar por nome', 'aria-label': 'Buscar por nome' }), g = opcoes([['', 'Todos os grupos']].concat(unicos('grupo')), ''), a = opcoes([['', 'Todos os aparelhos']].concat(unicos('aparelho')), aparelho || ''), conta = h('p', { class: 'pn-nota', style: 'margin-bottom:12px', role: 'status' }), grade = h('div', { class: 'pn-exs' });
       g.setAttribute('aria-label', 'Grupo muscular'); a.setAttribute('aria-label', 'Aparelho');
       function desenhar() {
-        var q = semAcento(busca.value), vis = lista.filter(function (e) { return semAcento(e.nome).indexOf(q) >= 0 && (!g.value || e.grupo === g.value) && (!a.value || e.aparelho === a.value); });
+        var q = semAcento(busca.value), vis = lista.filter(function (e) { return semAcento(e.nome + ' ' + e.busca).indexOf(q) >= 0 && (!g.value || e.grupo === g.value) && (!a.value || e.aparelho === a.value); });
         conta.textContent = plural(vis.length, 'exercício', 'exercícios'); grade.textContent = '';
         vis.forEach(function (e) { grade.append(h('article', { class: 'pn-ex' }, h('img', { src: e.capa, alt: '', loading: 'lazy' }), h('div', {}, h('strong', {}, e.nome), h('small', {}, [e.grupo, e.aparelho].filter(Boolean).join(' · '))))); });
       }

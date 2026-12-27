@@ -262,7 +262,7 @@
       return Promise.all([
         cli().rpc('catalogo_listar_admin'),
         // Nomes que já existem no app: a lista do site tem os mesmos exercícios.
-        doApp || fetch('assets/data/catalogo-exercicios.json?v=20261222').then(function (r) { return r.json(); }).then(function (j) { doApp = {}; j.forEach(function (e) { doApp[gerarSrc(e.nome)] = true; }); })
+        doApp || fetch('assets/data/catalogo-exercicios.json?v=20261227').then(function (r) { return r.json(); }).then(function (j) { doApp = {}; j.forEach(function (e) { doApp[gerarSrc(e.nome)] = true; }); })
       ]).then(function (r) {
         if (r[0].error || !r[0].data) throw new Error();
         lista = r[0].data.exercicios; return true;

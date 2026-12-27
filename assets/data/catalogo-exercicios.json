@@ -1447,5 +1447,158 @@
 "grupo":"Tríceps",
 "subgrupo":"Francês — empurrando para cima",
 "arquivo":"local/Triceps_frances_unilateral_na_polia_pegador_masculino43.jpeg"
+},
+{
+"id":"Agachamento_sumo_com_halter",
+"nome":"Agachamento sumô com halter",
+"grupo":"Adutores",
+"subgrupo":"Adutores",
+"arquivo":"local/Agachamento_sumo_com_halter_masculino43.jpeg",
+"busca":"sumô, agachamento plié",
+"foraDoRodizio":true
+},
+{
+"id":"Elevacao_pelvica_com_barra",
+"nome":"Elevação pélvica com barra",
+"grupo":"Glúteos",
+"subgrupo":"Glúteo máximo",
+"arquivo":"local/Elevacao_pelvica_com_barra_masculino43.jpeg",
+"busca":"hip thrust, elevação de quadril",
+"foraDoRodizio":true
+},
+{
+"id":"Elevacao_pelvica_com_halter",
+"nome":"Elevação pélvica com halter",
+"grupo":"Glúteos",
+"subgrupo":"Glúteo máximo",
+"arquivo":"local/Elevacao_pelvica_com_halter_masculino43.jpeg",
+"busca":"hip thrust, elevação de quadril",
+"foraDoRodizio":true
+},
+{
+"id":"Subida_no_banco_inclinada_com_halter",
+"nome":"Subida no banco inclinada com halter",
+"grupo":"Glúteos",
+"subgrupo":"Glúteo máximo",
+"arquivo":"local/Subida_no_banco_inclinada_com_halter_masculino43.jpeg",
+"busca":"step-up inclinado, step up para glúteo",
+"foraDoRodizio":true
+},
+{
+"id":"Gluteo_quatro_apoios_com_caneleira_joelho_dobrado",
+"nome":"Glúteo quatro apoios com caneleira, joelho dobrado",
+"grupo":"Glúteos",
+"subgrupo":"Glúteo máximo",
+"arquivo":"local/Gluteo_quatro_apoios_com_caneleira_joelho_dobrado_masculino43.jpeg",
+"busca":"coice, donkey kick, quatro apoios",
+"foraDoRodizio":true
+},
+{
+"id":"Gluteo_quatro_apoios_com_caneleira_perna_estendida",
+"nome":"Glúteo quatro apoios com caneleira, perna estendida",
+"grupo":"Glúteos",
+"subgrupo":"Glúteo máximo",
+"arquivo":"local/Gluteo_quatro_apoios_com_caneleira_perna_estendida_masculino43.jpeg",
+"busca":"coice, quatro apoios, extensão de quadril",
+"foraDoRodizio":true
+},
+{
+"id":"Step-down_para_tras_com_halteres",
+"nome":"Step-down para trás com halteres",
+"grupo":"Glúteos",
+"subgrupo":"Glúteo máximo",
+"arquivo":"local/Step-down_para_tras_com_halteres_masculino43.jpeg",
+"busca":"step down para trás, descida da caixa",
+"foraDoRodizio":true
+},
+{
+"id":"Panturrilha_em_pe_com_barra",
+"nome":"Panturrilha em pé com barra",
+"grupo":"Panturrilha",
+"subgrupo":"Panturrilha",
+"arquivo":"local/Panturrilha_em_pe_com_barra_masculino43.jpeg",
+"busca":"gêmeos com barra",
+"foraDoRodizio":true
+},
+{
+"id":"Stiff_unilateral_com_halter",
+"nome":"Stiff unilateral com halter",
+"grupo":"Posteriores de coxa",
+"subgrupo":"Posteriores de coxa",
+"arquivo":"local/Stiff_unilateral_com_halter_masculino43.jpeg",
+"busca":"stiff em uma perna, terra romeno unilateral",
+"foraDoRodizio":true
+},
+{
+"id":"Subida_no_banco_com_halteres",
+"nome":"Subida no banco com halteres",
+"grupo":"Quadríceps",
+"subgrupo":"Quadríceps",
+"arquivo":"local/Subida_no_banco_com_halteres_masculino43.jpeg",
+"busca":"step-up, step up, subida na caixa",
+"foraDoRodizio":true
+},
+{
+"id":"Agachamento_livre_sem_peso",
+"nome":"Agachamento livre sem peso",
+"grupo":"Quadríceps",
+"subgrupo":"Quadríceps",
+"arquivo":"local/Agachamento_livre_sem_peso_masculino43.jpeg",
+"busca":"agachamento com peso do corpo, air squat",
+"foraDoRodizio":true
+},
+{
+"id":"Agachamento_com_halteres",
+"nome":"Agachamento com halteres",
+"grupo":"Quadríceps",
+"subgrupo":"Quadríceps",
+"arquivo":"local/Agachamento_com_halteres_masculino43.jpeg",
+"busca":"agachamento livre com halteres",
+"foraDoRodizio":true
+},
+{
+"id":"Agachamento_com_halter_no_peito",
+"nome":"Agachamento com halter no peito",
+"grupo":"Quadríceps",
+"subgrupo":"Quadríceps",
+"arquivo":"local/Agachamento_com_halter_no_peito_masculino43.jpeg",
+"busca":"goblet, agachamento goblet, agachamento taça",
+"foraDoRodizio":true
+},
+{
+"id":"Agachamento_bulgaro_com_barra",
+"nome":"Agachamento búlgaro com barra",
+"grupo":"Quadríceps",
+"subgrupo":"Quadríceps",
+"arquivo":"local/Agachamento_bulgaro_com_barra_masculino43.jpeg",
+"busca":"búlgaro, split squat",
+"foraDoRodizio":true
+},
+{
+"id":"Afundo_com_barra",
+"nome":"Afundo com barra",
+"grupo":"Quadríceps",
+"subgrupo":"Quadríceps",
+"arquivo":"local/Afundo_com_barra_masculino43.jpeg",
+"busca":"lunge, avanço com barra",
+"foraDoRodizio":true
+},
+{
+"id":"Passada_andando_com_halteres",
+"nome":"Passada andando com halteres",
+"grupo":"Quadríceps",
+"subgrupo":"Quadríceps",
+"arquivo":"local/Passada_andando_com_halteres_masculino43.jpeg",
+"busca":"avanço andando, walking lunge, passada",
+"foraDoRodizio":true
+},
+{
+"id":"Step-down_com_halteres",
+"nome":"Step-down com halteres",
+"grupo":"Quadríceps",
+"subgrupo":"Quadríceps",
+"arquivo":"local/Step-down_com_halteres_masculino43.jpeg",
+"busca":"step down, descida da caixa",
+"foraDoRodizio":true
 }
 ]

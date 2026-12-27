@@ -711,7 +711,7 @@
   </div>
 
   <script src="assets/js/supabase.js"></script>
-  <script src="assets/js/dados-demo.js?v=20261222"></script>
+  <script src="assets/js/dados-demo.js?v=20261227"></script>
   <script src="assets/js/parceiros-store.js?v=20261224b"></script>
   <script src="assets/js/encerramento-conta-store.js"></script>
   <script src="assets/js/aluno-indisponivel.js"></script>
@@ -725,7 +725,7 @@
   <script src="assets/js/personal-extra.js?v=20261224a"></script>
   <script src="assets/js/timer-aula.js?v=20261224a"></script>
   <script src="assets/js/treino-biblioteca.js?v=20261222"></script>
-  <script src="assets/js/academia-acessos.js?v=20261224a"></script>
+  <script src="assets/js/academia-acessos.js?v=20261227"></script>
   <script>
     // Login real (D045, item 1/6.3) — Supabase Auth, mesma sessao
     // compartilhada (sessionStorage) ja usada em admin.html (D043/D044).
@@ -2336,11 +2336,11 @@
     function carregarCatalogoTreino() {
       if (catalogoTreinoPromise) { return catalogoTreinoPromise; }
       catalogoTreinoPromise = Promise.all([
-        fetch('assets/data/catalogo-exercicios.json?v=20261222').then(function (r) {
+        fetch('assets/data/catalogo-exercicios.json?v=20261227').then(function (r) {
           if (!r.ok) { throw new Error('Não consegui carregar o catálogo de exercícios.'); }
           return r.json();
         }),
-        fetch('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261222').then(function (r) {
+        fetch('assets/data/MAPA_ID_MOTOR_PARA_CATALOGO_190.json?v=20261227').then(function (r) {
           if (!r.ok) { throw new Error('Não consegui carregar o mapa de exercícios do motor.'); }
           return r.json();
         }),
@@ -2457,7 +2457,7 @@
       var termo = (document.getElementById('seletor-busca').value || '').trim().toLowerCase();
       var grupo = document.getElementById('seletor-grupo').value;
       var lista = catalogoTreinoCompleto.filter(function (ex) {
-        var bateBusca = !termo || ex.nome.toLowerCase().indexOf(termo) !== -1;
+        var bateBusca = !termo || (ex.nome + ' ' + (ex.busca || '')).toLowerCase().indexOf(termo) !== -1;
         var bateGrupo = !grupo || ex.grupo === grupo;
         return bateBusca && bateGrupo;
       });
@@ -3756,7 +3756,7 @@
         var termo = (document.getElementById("catalogo-busca").value || "").trim().toLowerCase();
         var grupo = document.getElementById("catalogo-grupo").value;
         var lista = catalogoCompleto.filter(function (ex) {
-          var bateBusca = !termo || ex.nome.toLowerCase().indexOf(termo) !== -1;
+          var bateBusca = !termo || (ex.nome + ' ' + (ex.busca || '')).toLowerCase().indexOf(termo) !== -1;
           var bateGrupo = !grupo || ex.grupo === grupo;
           return bateBusca && bateGrupo;
         });
@@ -4379,7 +4379,7 @@
         var grupo = document.getElementById("montar-grupo").value;
         DadosDemo.listarExerciciosDisponiveis(contaAtual).then(function (disponiveis) {
           var lista = disponiveis.filter(function (ex) {
-            var bateBusca = !termo || ex.nome.toLowerCase().indexOf(termo) !== -1;
+            var bateBusca = !termo || (ex.nome + ' ' + (ex.busca || '')).toLowerCase().indexOf(termo) !== -1;
             var bateGrupo = !grupo || ex.grupo === grupo;
             return bateBusca && bateGrupo;
           });
@@ -5565,7 +5565,7 @@
           if (f) { f.innerHTML = ''; }
         }
         var lista = PT.catalogoDoDia(catalogoTreinoCompleto, diaBusca).filter(function (ex) {
-          return (!termo || ex.nome.toLowerCase().indexOf(termo) !== -1) && (!wz.filtro || ex.grupo === wz.filtro) &&
+          return (!termo || (ex.nome + ' ' + (ex.busca || '')).toLowerCase().indexOf(termo) !== -1) && (!wz.filtro || ex.grupo === wz.filtro) &&
             !(ehFeraWz() && dia.exercicios.some(function (e) { return e.src === mapaSrcPorIdCatalogo[ex.id]; }));
         });
         c.innerHTML = '';
