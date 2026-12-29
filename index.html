@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // O link do e-mail de confirmação do cadastro de personal e academia cai aqui, na capa. Leva para a tela de entrar,
+    // com o aviso, e tira o código de acesso do endereço (replace não deixa rastro no histórico).
+    (function () {
+      var p = new URLSearchParams(location.hash.slice(1));
+      if (p.get("access_token") && p.get("type") === "signup") { location.replace("parceiro.html#email-confirmado"); }
+      else if (p.get("error_code") === "otp_expired") { location.replace("parceiro.html#link-vencido"); }
+    })();
+  </script>
   <title>Fera Fit — painel para personal trainer e academia</title>
   <meta name="description" content="Fera Fit: você monta o treino, o aluno faz no app e a carga sobe na hora certa. Para personal trainer e academia.">
   <link rel="icon" href="assets/img/favicon.png">

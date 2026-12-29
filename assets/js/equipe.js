@@ -42,7 +42,7 @@
     painel(false); titulo("Equipe da academia", venceu ? null : "Entre com o e-mail que recebeu o convite.");
     if (venceu) { tela.appendChild(el("p", { classe: "aa-erro", role: "alert", texto: "Este link venceu ou já foi usado. Se você já criou a senha, entre aqui. Se não, peça outro convite ao Master." })); }
     var email = A.campo("E-mail", { type: "email", autocomplete: "username" }), senha = A.campo("Senha", { type: "password", autocomplete: "current-password" });
-    tela.appendChild(email); tela.appendChild(senha);
+    tela.appendChild(email); tela.appendChild(senha); VerSenha(senha.entrada);
     var d = acao("Entrar", function () {
       return banco.auth.signInWithPassword({ email: email.entrada.value.trim(), password: senha.entrada.value }).then(function (x) { if (x.error) { return recusar(x.error.status === 400 ? "E-mail ou senha incorretos." : "Não deu para entrar agora. Tente de novo."); } sair.style.display = ""; return abrir(); });
     });
@@ -72,7 +72,7 @@
   }
   function novaSenha() {
     painel(false); titulo("Criar outra senha");
-    var s1 = A.campo("Nova senha", { type: "password", autocomplete: "new-password" }), s2 = A.campo("Repita a senha", { type: "password", autocomplete: "new-password" }); tela.appendChild(s1); tela.appendChild(s2);
+    var s1 = A.campo("Nova senha", { type: "password", autocomplete: "new-password" }), s2 = A.campo("Repita a senha", { type: "password", autocomplete: "new-password" }); tela.appendChild(s1); tela.appendChild(s2); VerSenha(s1.entrada); VerSenha(s2.entrada);
     acao("Salvar senha", function () { return salvarSenha(s1.entrada.value, s2.entrada.value).then(abrir); });
   }
 
@@ -84,7 +84,7 @@
     var nome = A.campo("Seu nome completo", { autocomplete: "name", maxlength: 80 }), zap = A.campo("WhatsApp com DDD", { type: "tel", autocomplete: "tel", placeholder: "(11) 98888-7777" }), cref = c.papel === "educador" ? A.campo("CREF", { placeholder: "123456-G/SP", autocomplete: "off" }) : null;
     var foto = A.campo("Sua foto", { type: "file", accept: "image/*" }, "Só você e o Master da academia veem.");
     var s1 = A.campo(obrigatoria ? "Crie uma senha" : "Senha", { type: "password", autocomplete: "new-password" }, obrigatoria ? "Pelo menos 8 caracteres." : "Já tem senha no Fera Fit? Deixe em branco para manter a sua. Se nunca criou uma, crie agora."), s2 = A.campo("Repita a senha", { type: "password", autocomplete: "new-password" });
-    [nome, zap, cref, foto, s1, s2].forEach(function (x) { if (x) { tela.appendChild(x); } });
+    [nome, zap, cref, foto, s1, s2].forEach(function (x) { if (x) { tela.appendChild(x); } }); VerSenha(s1.entrada); VerSenha(s2.entrada);
     acao("Aceitar o convite", function () {
       var arquivo = foto.entrada.files[0];
       if (nome.entrada.value.trim().length < 2) { return recusar("Digite o seu nome."); }

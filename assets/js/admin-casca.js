@@ -82,7 +82,7 @@
         AdminComum.entrar(email.value, senha.value).then(function () { f.remove(); dentro(); })
           .catch(function (e) { erro.textContent = e.message; bt.disabled = false; bt.textContent = 'Entrar'; });
       });
-      document.body.appendChild(f); email.focus();
+      document.body.appendChild(f); VerSenha(senha); email.focus();
     }
     document.body.classList.add('ff', 'pn');
     AdminComum.jaLogado().then(function (sim) { if (sim) dentro(); else fora(); });

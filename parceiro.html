@@ -73,6 +73,7 @@
         <div id="login-parceiro-view" style="display:none;">
           <h1 class="ff-tit ff-tit-2">Entrar no painel</h1>
           <p class="ff-texto-2">Para personal trainer e academia. O aluno usa o app Fera Fit.</p>
+          <p id="aviso-confirmacao" role="status" style="display:none;margin:0 0 16px;padding:12px 16px;border:1px solid var(--ff-ambar);border-radius:var(--ff-raio);"></p>
           <div class="campo">
             <label for="email-parceiro">E-mail</label>
             <input id="email-parceiro" type="text" inputmode="email" autocomplete="username">
@@ -177,7 +178,11 @@
                   </div>
                   <div class="campo">
                     <label for="ac-senha">Senha</label>
-                    <input id="ac-senha" type="password" placeholder="Escolha uma senha">
+                    <input id="ac-senha" type="password" autocomplete="new-password" placeholder="Escolha uma senha">
+                  </div>
+                  <div class="campo">
+                    <label for="ac-senha-confirmar">Repita a senha</label>
+                    <input id="ac-senha-confirmar" type="password" autocomplete="new-password" placeholder="Repita a senha">
                   </div>
                 </div>
               </div>
@@ -300,11 +305,11 @@
                 <div class="form-grade">
                   <div class="campo">
                     <label for="pe-senha">Senha</label>
-                    <input id="pe-senha" type="password" placeholder="Escolha uma senha">
+                    <input id="pe-senha" type="password" autocomplete="new-password" placeholder="Escolha uma senha">
                   </div>
                   <div class="campo">
                     <label for="pe-senha-confirmar">Repita a senha</label>
-                    <input id="pe-senha-confirmar" type="password" placeholder="Repita a senha">
+                    <input id="pe-senha-confirmar" type="password" autocomplete="new-password" placeholder="Repita a senha">
                   </div>
                 </div>
                 <p id="pe-senha-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:-6px 0 14px;">As senhas digitadas não coincidem.</p>
@@ -462,6 +467,10 @@
           
             <div id="inicio-view" style="display:none;">
               <h2 class="pn-tit">Início</h2>
+              <div id="aviso-em-analise" class="aa-quadro atencao" role="status" style="display:none;">
+                <h3>Cadastro em análise</h3>
+                <p>O Fera Fit está conferindo os seus dados. Até a aprovação, o seu perfil não aparece na busca do app.</p>
+              </div>
               <div id="inicio-cards"></div>
               <div id="inicio-atalhos" class="ff-acoes">
                 <button type="button" id="atalho-comecar-aula" class="botao-primario" data-so-personal="1" onclick="irParaSecao('agenda')">Começar aula</button>
@@ -710,7 +719,7 @@
 
   <script src="assets/js/supabase.js"></script>
   <script src="assets/js/dados-demo.js?v=20261227"></script>
-  <script src="assets/js/parceiros-store.js?v=20261224d"></script>
+  <script src="assets/js/parceiros-store.js?v=20261229"></script>
   <script src="assets/js/encerramento-conta-store.js"></script>
   <script src="assets/js/aluno-indisponivel.js"></script>
   <script src="assets/js/fichas-store.js?v=20261222b"></script>
@@ -724,6 +733,7 @@
   <script src="assets/js/timer-aula.js?v=20261224a"></script>
   <script src="assets/js/treino-biblioteca.js?v=20261222"></script>
   <script src="assets/js/academia-acessos.js?v=20261229"></script>
+  <script src="assets/js/ver-senha.js?v=20261229"></script>
   <script>
     // Login real (D045, item 1/6.3) — Supabase Auth, mesma sessao
     // compartilhada (sessionStorage) ja usada em admin.html (D043/D044).
@@ -1325,6 +1335,7 @@
         acessoAcademia = { academiaId: conta.id, papel: 'master', cref: conta.crefResponsavel };
       }
       document.getElementById('meus-alunos-real').style.display = 'block';
+      document.getElementById('aviso-em-analise').style.display = (conta.tipo === 'academia' ? conta.ativa : conta.ativo) === false && !conta.desativadoEm ? '' : 'none';
       document.body.classList.add('pn-logado');
       document.getElementById('alunos-busca').value = '';
       filtroListaAtual = 'todos'; // D083
@@ -3373,6 +3384,11 @@
 
       if (!nome || !email || !senha) {
         erro.textContent = 'Preencha ao menos nome da academia, e-mail e senha.';
+        erro.style.display = 'block';
+        return;
+      }
+      if (senha !== document.getElementById('ac-senha-confirmar').value) {
+        erro.textContent = 'As senhas digitadas não coincidem.';
         erro.style.display = 'block';
         return;
       }
@@ -5999,6 +6015,14 @@
       // Endereços diretos usados pelas páginas públicas.
       function abrirPeloEndereco() {
         if (parceiroAtual) { return; }
+        // quem vem do link do e-mail de confirmação (a capa manda para cá, ver index.html)
+        var avisoLink = { '#email-confirmado': 'E-mail confirmado. Agora entre com o seu e-mail e a senha que você criou no cadastro.',
+          '#link-vencido': 'Este link venceu ou já foi usado. Tente entrar com o seu e-mail e a sua senha. Se não der, preencha o cadastro de novo para receber outro link.' }[location.hash];
+        if (avisoLink) {
+          document.getElementById('aviso-confirmacao').textContent = avisoLink;
+          document.getElementById('aviso-confirmacao').style.display = '';
+          history.replaceState(null, '', location.pathname + '#entrar');
+        }
         if (location.hash === '#entrar') { mostrarLoginParceiro(); }
         else if (location.hash === '#cadastro-personal' || location.hash === '#cadastro-academia') { mostrarTipo(location.hash.replace('#cadastro-', '')); }
       }
