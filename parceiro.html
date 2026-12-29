@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="Fera Fit: logotipo e a onça mascote levantando uma barra com anilhas. Frase: Solta a fera.">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/fera-base.css?v=20261224a">
-  <link rel="stylesheet" href="assets/css/academia-acessos.css?v=20261224a">
+  <link rel="stylesheet" href="assets/css/academia-acessos.css?v=20261224b">
   <link rel="stylesheet" href="assets/css/painel-parceiro.css?v=20261224a">
   <!-- D104: PWA da Area do Parceiro (Microsoft Store). Somente esta pagina tem manifest. -->
   <link rel="manifest" href="parceiro.webmanifest">
@@ -723,7 +723,7 @@
   <script src="assets/js/personal-extra.js?v=20261224a"></script>
   <script src="assets/js/timer-aula.js?v=20261224a"></script>
   <script src="assets/js/treino-biblioteca.js?v=20261222"></script>
-  <script src="assets/js/academia-acessos.js?v=20261227"></script>
+  <script src="assets/js/academia-acessos.js?v=20261229"></script>
   <script>
     // Login real (D045, item 1/6.3) — Supabase Auth, mesma sessao
     // compartilhada (sessionStorage) ja usada em admin.html (D043/D044).
@@ -2621,7 +2621,9 @@
       limparTreinoFormResidual();
       var view = document.getElementById('aparelhos-carga-view');
       view.style.display = 'block';
-      view.innerHTML = '<p style="color:var(--texto-secundario);">Carregando…</p>';
+      // 24/12: em cima, o número dos aparelhos (academia-acessos.js); embaixo, anilha ou seletor.
+      view.innerHTML = '<div id="aparelhos-numeros"></div><div id="aparelhos-carga-corpo" style="margin-top:32px;"><p style="color:var(--texto-secundario);">Carregando…</p></div>';
+      AcademiaAcessos.telaAparelhos(document.getElementById('aparelhos-numeros'), acessoAcademia);
       Promise.all([
         carregarCatalogoTreino(),
         CargaConfigStore.listarMinhasConfigs(parceiroAtual.id)
@@ -2632,7 +2634,7 @@
         });
         renderAparelhosCarga();
       }).catch(function (erro) {
-        view.innerHTML = '<p style="color:#ff6a6a;">' + mensagemSeguraErro(erro) + '</p>';
+        document.getElementById('aparelhos-carga-corpo').innerHTML = '<p style="color:#ff6a6a;">' + mensagemSeguraErro(erro) + '</p>';
       });
     }
 
@@ -2794,7 +2796,7 @@
         html += '<p style="color:var(--texto-secundario);">Nenhum aparelho candidato encontrado no catálogo.</p>';
       }
 
-      document.getElementById('aparelhos-carga-view').innerHTML = html;
+      document.getElementById('aparelhos-carga-corpo').innerHTML = html;
     }
 
     function definirTipoCargaAparelho(exId, tipo) {
