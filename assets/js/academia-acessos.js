@@ -143,7 +143,7 @@
     Object.keys(por).forEach(function (s) { txt[s] = Object.keys(por[s]).map(function (u) { return por[s][u].n.join(" ou ") + (varias ? " (" + por[s][u].nome + ")" : ""); }).join(", "); });
     return txt;
   }
-  A.numerosPorExercicio = numerosPorExercicio;
+  A.numerosPorExercicio = numerosPorExercicio; A.numerosDe = numerosDe;
   function seloNumero(numeros, src) { return numeros && numeros[src] ? el("span", { classe: "aa-aparelho", texto: "Aparelho " + numeros[src] }) : null; }
 
   // ===== Alunos: pesquisa =====

@@ -732,7 +732,7 @@
   <script src="assets/js/personal-extra.js?v=20261224a"></script>
   <script src="assets/js/timer-aula.js?v=20261224a"></script>
   <script src="assets/js/treino-biblioteca.js?v=20261222"></script>
-  <script src="assets/js/academia-acessos.js?v=20261224b"></script>
+  <script src="assets/js/academia-acessos.js?v=20261229a"></script>
   <script src="assets/js/ver-senha.js?v=20261229"></script>
   <script>
     // Login real (D045, item 1/6.3) — Supabase Auth, mesma sessao
@@ -2377,6 +2377,24 @@
       return catalogoTreinoPromise;
     }
 
+    // Número dos aparelhos nos editores de treino. Só a academia tem; o personal nunca vê.
+    // Com fichaId, vale só a unidade daquele aluno. Se a busca falhar, o editor abre sem número.
+    var numerosAparelhos = {}, vezNumeros = 0;
+    function carregarCatalogoComNumeros(fichaId) {
+      var vez = ++vezNumeros;
+      numerosAparelhos = {};
+      return Promise.all([carregarCatalogoTreino(), contaAcademia() ? AcademiaAcessos.numerosDe(acessoAcademia, fichaId) : {}]).then(function (x) {
+        if (vez === vezNumeros) { numerosAparelhos = x[1]; }
+      });
+    }
+    function porNumeroAparelho(nome, src) {
+      if (!numerosAparelhos[src]) { return; }
+      var selo = document.createElement('span');
+      selo.className = 'aa-aparelho'; selo.style.display = 'block';
+      selo.textContent = 'Aparelho ' + numerosAparelhos[src];
+      nome.appendChild(selo);
+    }
+
     // Converte um exercício do catálogo do site (pelo id do catálogo)
     // no item gravável {grupo, subgrupo, src, series, repeticoes, descanso}.
     function montarItemTreinoDoCatalogo(idCatalogoSite, prescricaoAnterior) {
@@ -2453,6 +2471,7 @@
       var nome = document.createElement('span');
       nome.className = 'chip-nome';
       nome.textContent = ex.nome;
+      porNumeroAparelho(nome, mapaSrcPorIdCatalogo[ex.id]);
       var acao = document.createElement('span');
       acao.className = 'chip-acao';
       acao.textContent = selecionado ? '− remover' : '+ adicionar';
@@ -2500,7 +2519,8 @@
         var miniatura = ex ? '<img src="' + urlImagemCatalogoTreino(ex.arquivo) + '" alt="" loading="lazy" style="width:40px;height:40px;border-radius:6px;object-fit:cover;flex-shrink:0;">' : '';
         html += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--card-border);">';
         html += miniatura;
-        html += '<span style="flex:1 1 180px;font-weight:600;">' + escaparHtmlAluno(nomeDoExercicioEmEdicao(ex)) + '</span>';
+        html += '<span style="flex:1 1 180px;font-weight:600;">' + escaparHtmlAluno(nomeDoExercicioEmEdicao(ex)) +
+          (numerosAparelhos[item.src] ? '<span class="aa-aparelho" style="display:block;">Aparelho ' + escaparHtmlAluno(numerosAparelhos[item.src]) + '</span>' : '') + '</span>';
         html += '<label style="font-size:0.8125rem;color:var(--texto-secundario);">Séries <input type="number" min="1" value="' + item.series + '" style="width:54px;" onchange="atualizarPrescricaoEmEdicao(' + indice + ',\'series\',this.value)"></label>';
         html += '<label style="font-size:0.8125rem;color:var(--texto-secundario);">Reps <input type="number" min="1" value="' + item.repeticoes + '" style="width:54px;" onchange="atualizarPrescricaoEmEdicao(' + indice + ',\'repeticoes\',this.value)"></label>';
         html += '<label style="font-size:0.8125rem;color:var(--texto-secundario);">Descanso (s) <input type="number" min="1" value="' + item.descanso + '" style="width:60px;" onchange="atualizarPrescricaoEmEdicao(' + indice + ',\'descanso\',this.value)"></label>';
@@ -2947,7 +2967,7 @@
       view.innerHTML = '<h2 class="pn-tit">Novo treino-base</h2><p style="color:var(--texto-secundario);">Carregando catálogo…</p>';
       document.getElementById('treinos-base-lista-view').style.display = 'none';
       view.style.display = 'block';
-      carregarCatalogoTreino().then(function () {
+      carregarCatalogoComNumeros().then(function () {
         view.innerHTML = '<h2 class="pn-tit">Novo treino-base</h2>' + templateFormTreinoBase();
         renderSeletorExercicios();
       }).catch(function (erro) {
@@ -2964,7 +2984,7 @@
       view.innerHTML = '<h2 class="pn-tit">Editar ' + escaparHtmlAluno(tb.nome) + '</h2><p style="color:var(--texto-secundario);">Carregando catálogo…</p>';
       document.getElementById('treinos-base-lista-view').style.display = 'none';
       view.style.display = 'block';
-      carregarCatalogoTreino().then(function () {
+      carregarCatalogoComNumeros().then(function () {
         view.innerHTML = '<h2 class="pn-tit">Editar treino-base</h2>' + templateFormTreinoBase();
         document.getElementById('tb-nome').value = tb.nome;
         renderSeletorExercicios();
@@ -3176,7 +3196,7 @@
       form.style.display = 'block';
       FichasStore.buscarFicha(alunoAbertoId).then(function (ficha) {
         exerciciosEmEdicao = (ficha.treino_exercicios || []).slice();
-        return carregarCatalogoTreino();
+        return carregarCatalogoComNumeros(alunoAbertoId);
       }).then(function () {
         form.innerHTML = templateSeletorExercicios() +
           '<p id="treino-personalizado-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:10px 0 0;"></p>' +
@@ -5290,7 +5310,7 @@
         }
         if (planoInicial && (editId || opcoes.fichaAlvo)) { wz.passo = opcoes.fichaAlvo ? 3 : (wz.personal ? 3 : 1); }
         el('criar-treino-view').innerHTML = '<p style="color:var(--texto-secundario);">Carregando catálogo…</p>';
-        carregarCatalogoTreino().then(function () { desenharWz(); }).catch(function (e) {
+        carregarCatalogoComNumeros(wz.fichaAlvo).then(function () { desenharWz(); }).catch(function (e) {
           el('criar-treino-view').innerHTML = '<p style="color:#ff6a6a;">' + mensagemSeguraErro(e) + '</p>';
         });
       };
@@ -5542,7 +5562,7 @@
           linha.className = 'wz-exercicio';
           linha.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--card-border);';
           if (ex) { var im = document.createElement('img'); im.src = urlImagemCatalogoTreino(ex.arquivo); im.alt = ''; im.loading = 'lazy'; im.style.cssText = 'width:72px;height:54px;border-radius:6px;object-fit:cover;flex-shrink:0;'; linha.appendChild(im); }
-          var nome = document.createElement('span'); nome.style.cssText = 'flex:1 1 170px;font-weight:600;'; nome.textContent = nomeDoExercicioEmEdicao(ex); linha.appendChild(nome);
+          var nome = document.createElement('span'); nome.style.cssText = 'flex:1 1 170px;font-weight:600;'; nome.textContent = nomeDoExercicioEmEdicao(ex); porNumeroAparelho(nome, item.src); linha.appendChild(nome);
           [['series', 'Séries', 54], ['repeticoes', 'Reps', 54], ['descanso', 'Descanso (s)', 60]].forEach(function (cp) {
             var lb = document.createElement('label'); lb.style.cssText = 'font-size:0.8125rem;color:var(--texto-secundario);';
             lb.appendChild(document.createTextNode(cp[1] + ' '));
@@ -5605,7 +5625,7 @@
           card.className = 'wz-ex-card' + (sel ? ' no-treino' : '');
           card.setAttribute('data-ex', ex.id);
           var im = document.createElement('img'); im.loading = 'lazy'; im.alt = ex.nome; im.src = urlImagemCatalogoTreino(ex.arquivo);
-          var nome = document.createElement('span'); nome.className = 'wz-ex-nome'; nome.textContent = ex.nome;
+          var nome = document.createElement('span'); nome.className = 'wz-ex-nome'; nome.textContent = ex.nome; porNumeroAparelho(nome, mapaSrcPorIdCatalogo[ex.id]);
           var sub = document.createElement('span'); sub.className = 'wz-ex-sub'; sub.textContent = ex.grupo;
           var acao = document.createElement('span'); acao.className = 'wz-ex-acao'; acao.textContent = sel ? '− Remover' : '+ Adicionar';
           card.appendChild(im); card.appendChild(nome); card.appendChild(sub); card.appendChild(acao);
