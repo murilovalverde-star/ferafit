@@ -200,6 +200,7 @@
               </label>
               <p id="ac-aceite-termo-parceiro-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:6px 0 14px;">É necessário aceitar o Termo do Parceiro e a Política de Privacidade para concluir o cadastro.</p>
 
+              <div id="ac-confirmar-email" class="aa-quadro atencao" role="status" style="display:none;"><h3>Falta confirmar o seu e-mail</h3><p></p></div>
               <button class="botao-primario largura-total" type="button" onclick="enviarCadastroAcademia()">Criar conta de academia</button>
             </div>
 
@@ -325,6 +326,7 @@
               </label>
               <p id="pe-aceite-termo-parceiro-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:6px 0 14px;">É necessário aceitar o Termo do Parceiro e a Política de Privacidade para concluir o cadastro.</p>
 
+              <div id="pe-confirmar-email" class="aa-quadro atencao" role="status" style="display:none;"><h3>Falta confirmar o seu e-mail</h3><p></p></div>
               <button class="botao-primario largura-total" type="button" onclick="enviarCadastroPersonal()">Enviar cadastro</button>
             </div>
 
@@ -3424,7 +3426,18 @@
     // ParceirosStore, camada trocável — assets/js/parceiros-store.js), com
     // aprovação e senha, igual ao personal (SPEC_parceiro_auth_e_fotos_001.md,
     // seção 2.1). Continua sem falar com o Supabase.
+    // Falta só confirmar o e-mail: não é erro, então vai num quadro próprio, perto do botão. Devolve true se era esse o caso.
+    function mostrarConfirmarEmail(prefixo, erroCadastro) {
+      if (!erroCadastro || erroCadastro.codigo !== 'confirmar_email') { return false; }
+      var quadro = document.getElementById(prefixo + '-confirmar-email');
+      quadro.querySelector('p').textContent = erroCadastro.message;
+      quadro.style.display = '';
+      quadro.scrollIntoView({ block: 'center' });
+      return true;
+    }
+
     function enviarCadastroAcademia() {
+      document.getElementById('ac-confirmar-email').style.display = 'none';
       var nome = document.getElementById('ac-nome').value.trim();
       var email = document.getElementById('ac-email').value.trim();
       var senha = document.getElementById('ac-senha').value;
@@ -3490,6 +3503,7 @@
         document.getElementById('cadastro-academia').style.display = 'none';
         document.getElementById('cadastro-academia-recebido').style.display = 'block';
       }).catch(function (erroCadastro) {
+        if (mostrarConfirmarEmail('ac', erroCadastro)) { return; }
         erro.textContent = (erroCadastro && erroCadastro.message) || 'Não deu para concluir o cadastro agora. Tenta de novo em instantes.';
         erro.style.display = 'block';
       }).then(function () {
@@ -3504,6 +3518,7 @@
     // só local por enquanto. D014: a única validação real aqui é a dupla digitação do e-mail (reforço
     // barato contra erro de digitação, recomendado no STATUS.md).
     function enviarCadastroPersonal() {
+      document.getElementById('pe-confirmar-email').style.display = 'none';
       var email = document.getElementById('pe-email').value;
       var emailConfirmar = document.getElementById('pe-email-confirmar').value;
       var erroEmail = document.getElementById('pe-email-erro');
@@ -3599,6 +3614,7 @@
         document.getElementById('cadastro-personal').style.display = 'none';
         document.getElementById('cadastro-personal-recebido').style.display = 'block';
       }).catch(function (erroCadastro) {
+        if (mostrarConfirmarEmail('pe', erroCadastro)) { return; }
         erroSenha.textContent = (erroCadastro && erroCadastro.message) || 'Não deu para concluir o cadastro agora. Tenta de novo em instantes.';
         erroSenha.style.display = 'block';
       }).then(function () {
