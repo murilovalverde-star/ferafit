@@ -49,3 +49,6 @@
 .aa-ex > .aa-aparelho { flex:0 1 auto; min-width:0; text-align:right; }
 .aa-numero { font-family:var(--ff-tit); font-size:24px; color:var(--ff-laranja-texto); min-width:56px; }
 .aa-cresce { flex:1; min-width:0; }
+.codigo-linha { align-items:center; margin:0 0 12px; }
+.codigo-valor { font-size:26px; letter-spacing:3px; color:var(--ff-laranja-texto); }
+.codigo-academia .aa-nota { margin-bottom:0; }

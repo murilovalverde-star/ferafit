@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="Fera Fit: logotipo e a onça mascote levantando uma barra com anilhas. Frase: Solta a fera.">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/fera-base.css?v=20261224a">
-  <link rel="stylesheet" href="assets/css/academia-acessos.css?v=20261224b">
+  <link rel="stylesheet" href="assets/css/academia-acessos.css?v=20261229">
   <link rel="stylesheet" href="assets/css/painel-parceiro.css?v=20261224a">
   <!-- D104: PWA da Area do Parceiro (Microsoft Store). Somente esta pagina tem manifest. -->
   <link rel="manifest" href="parceiro.webmanifest">
@@ -471,6 +471,7 @@
                 <h3>Cadastro em análise</h3>
                 <p>O Fera Fit está conferindo os seus dados. Até a aprovação, o seu perfil não aparece na busca do app.</p>
               </div>
+              <div class="codigo-academia"></div>
               <div id="inicio-cards"></div>
               <div id="inicio-atalhos" class="ff-acoes">
                 <button type="button" id="atalho-comecar-aula" class="botao-primario" data-so-personal="1" onclick="irParaSecao('agenda')">Começar aula</button>
@@ -493,6 +494,7 @@
                    busca e filtros (mockup v4 aprovado por Murilo). Alunos do app e fichas a mao
                    na mesma lista. -->
               <h2 class="pn-tit">Alunos</h2>
+              <div class="codigo-academia"></div>
               <p id="alunos-lista-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:0 0 10px;"></p>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
                 <span id="alunos-contagem" class="ff-texto-3"></span>
@@ -1327,6 +1329,38 @@
     });
     function contaAcademia() { return !!(parceiroAtual && parceiroAtual.tipo === 'academia'); }
 
+    // Código que o aluno digita no app para entrar na academia, no Início e em Alunos. Vem de minha_rede(), que só
+    // o entrega ao Master de academia aprovada. Uma linha por unidade ativa.
+    function mostrarCodigoDaAcademia(conta) {
+      var caixas = document.querySelectorAll('.codigo-academia'), ctx = acessoAcademia, el = AcademiaAcessos.el;
+      function preencher(filhos) {
+        caixas.forEach(function (c) {
+          c.innerHTML = '';
+          if (filhos) { c.appendChild(el('section', { classe: 'aa-quadro' }, [el('h3', { texto: 'Código da academia' })].concat(filhos()))); }
+        });
+      }
+      function nota(texto) { return function () { return [el('p', { classe: 'aa-nota', texto: texto })]; }; }
+      preencher(null);
+      if (!ctx) { return; }
+      if (!conta.ativa) { preencher(nota('O código que o aluno digita no app aparece aqui depois da aprovação do cadastro.')); return; }
+      AcademiaAcessos.rpc('minha_rede').then(function (rede) {
+        if (acessoAcademia !== ctx) { return; } // saiu ou trocou de conta enquanto carregava
+        var unidades = rede.filter(function (u) { return u.academia_id === ctx.academiaId && u.ativa && u.codigo_entrada; });
+        preencher(function () {
+          return unidades.map(function (u) {
+            var copiar = AcademiaAcessos.botao('Copiar código', function () {
+              navigator.clipboard.writeText(u.codigo_entrada).then(function () { copiar.textContent = 'Copiado'; }, function () { copiar.textContent = 'Não deu para copiar'; })
+                .then(function () { setTimeout(function () { copiar.textContent = 'Copiar código'; }, 2000); });
+            });
+            return el('div', {}, [unidades.length > 1 ? el('p', { texto: u.unidade_nome }) : null,
+              el('div', { classe: 'aa-acoes codigo-linha' }, [el('strong', { classe: 'codigo-valor', texto: u.codigo_entrada }), copiar])]);
+          }).concat(el('p', { classe: 'aa-nota', texto: 'Passe este código ao aluno. No app Fera Fit, ele abre Perfil, toca em "Entrar na minha academia" e digita o código.' }));
+        });
+      }).catch(function () {
+        if (acessoAcademia === ctx) { preencher(nota('Não deu para carregar o código agora. Recarregue a página e entre de novo.')); }
+      });
+    }
+
     function renderMeusAlunos(conta) {
       parceiroAtual = { tipo: conta.tipo, id: conta.id };
       acessoAcademia = null;
@@ -1334,6 +1368,7 @@
         AcademiaAcessos.iniciar(false);
         acessoAcademia = { academiaId: conta.id, papel: 'master', cref: conta.crefResponsavel };
       }
+      mostrarCodigoDaAcademia(conta);
       document.getElementById('meus-alunos-real').style.display = 'block';
       document.getElementById('aviso-em-analise').style.display = (conta.tipo === 'academia' ? conta.ativa : conta.ativo) === false && !conta.desativadoEm ? '' : 'none';
       document.body.classList.add('pn-logado');
