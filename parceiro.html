@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="Fera Fit: logotipo e a onça mascote levantando uma barra com anilhas. Frase: Solta a fera.">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/fera-base.css?v=20261224a">
-  <link rel="stylesheet" href="assets/css/academia-acessos.css?v=20261224b">
+  <link rel="stylesheet" href="assets/css/academia-acessos.css?v=20261229">
   <link rel="stylesheet" href="assets/css/painel-parceiro.css?v=20261224a">
   <!-- D104: PWA da Area do Parceiro (Microsoft Store). Somente esta pagina tem manifest. -->
   <link rel="manifest" href="parceiro.webmanifest">
@@ -200,6 +200,7 @@
               </label>
               <p id="ac-aceite-termo-parceiro-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:6px 0 14px;">É necessário aceitar o Termo do Parceiro e a Política de Privacidade para concluir o cadastro.</p>
 
+              <div id="ac-confirmar-email" class="aa-quadro atencao" role="status" style="display:none;"><h3>Falta confirmar o seu e-mail</h3><p></p></div>
               <button class="botao-primario largura-total" type="button" onclick="enviarCadastroAcademia()">Criar conta de academia</button>
             </div>
 
@@ -325,6 +326,7 @@
               </label>
               <p id="pe-aceite-termo-parceiro-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:6px 0 14px;">É necessário aceitar o Termo do Parceiro e a Política de Privacidade para concluir o cadastro.</p>
 
+              <div id="pe-confirmar-email" class="aa-quadro atencao" role="status" style="display:none;"><h3>Falta confirmar o seu e-mail</h3><p></p></div>
               <button class="botao-primario largura-total" type="button" onclick="enviarCadastroPersonal()">Enviar cadastro</button>
             </div>
 
@@ -471,6 +473,7 @@
                 <h3>Cadastro em análise</h3>
                 <p>O Fera Fit está conferindo os seus dados. Até a aprovação, o seu perfil não aparece na busca do app.</p>
               </div>
+              <div class="codigo-academia"></div>
               <div id="inicio-cards"></div>
               <div id="inicio-atalhos" class="ff-acoes">
                 <button type="button" id="atalho-comecar-aula" class="botao-primario" data-so-personal="1" onclick="irParaSecao('agenda')">Começar aula</button>
@@ -493,6 +496,7 @@
                    busca e filtros (mockup v4 aprovado por Murilo). Alunos do app e fichas a mao
                    na mesma lista. -->
               <h2 class="pn-tit">Alunos</h2>
+              <div class="codigo-academia"></div>
               <p id="alunos-lista-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:0 0 10px;"></p>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
                 <span id="alunos-contagem" class="ff-texto-3"></span>
@@ -732,7 +736,7 @@
   <script src="assets/js/personal-extra.js?v=20261224a"></script>
   <script src="assets/js/timer-aula.js?v=20261224a"></script>
   <script src="assets/js/treino-biblioteca.js?v=20261222"></script>
-  <script src="assets/js/academia-acessos.js?v=20261229"></script>
+  <script src="assets/js/academia-acessos.js?v=20261229c"></script>
   <script src="assets/js/ver-senha.js?v=20261229"></script>
   <script>
     // Login real (D045, item 1/6.3) — Supabase Auth, mesma sessao
@@ -1327,6 +1331,38 @@
     });
     function contaAcademia() { return !!(parceiroAtual && parceiroAtual.tipo === 'academia'); }
 
+    // Código que o aluno digita no app para entrar na academia, no Início e em Alunos. Vem de minha_rede(), que só
+    // o entrega ao Master de academia aprovada. Uma linha por unidade ativa.
+    function mostrarCodigoDaAcademia(conta) {
+      var caixas = document.querySelectorAll('.codigo-academia'), ctx = acessoAcademia, el = AcademiaAcessos.el;
+      function preencher(filhos) {
+        caixas.forEach(function (c) {
+          c.innerHTML = '';
+          if (filhos) { c.appendChild(el('section', { classe: 'aa-quadro' }, [el('h3', { texto: 'Código da academia' })].concat(filhos()))); }
+        });
+      }
+      function nota(texto) { return function () { return [el('p', { classe: 'aa-nota', texto: texto })]; }; }
+      preencher(null);
+      if (!ctx) { return; }
+      if (!conta.ativa) { preencher(nota('O código que o aluno digita no app aparece aqui depois da aprovação do cadastro.')); return; }
+      AcademiaAcessos.rpc('minha_rede').then(function (rede) {
+        if (acessoAcademia !== ctx) { return; } // saiu ou trocou de conta enquanto carregava
+        var unidades = rede.filter(function (u) { return u.academia_id === ctx.academiaId && u.ativa && u.codigo_entrada; });
+        preencher(function () {
+          return unidades.map(function (u) {
+            var copiar = AcademiaAcessos.botao('Copiar código', function () {
+              navigator.clipboard.writeText(u.codigo_entrada).then(function () { copiar.textContent = 'Copiado'; }, function () { copiar.textContent = 'Não deu para copiar'; })
+                .then(function () { setTimeout(function () { copiar.textContent = 'Copiar código'; }, 2000); });
+            });
+            return el('div', {}, [unidades.length > 1 ? el('p', { texto: u.unidade_nome }) : null,
+              el('div', { classe: 'aa-acoes codigo-linha' }, [el('strong', { classe: 'codigo-valor', texto: u.codigo_entrada }), copiar])]);
+          }).concat(el('p', { classe: 'aa-nota', texto: 'Passe este código ao aluno. No app Fera Fit, ele abre Perfil, toca em "Entrar na minha academia" e digita o código.' }));
+        });
+      }).catch(function () {
+        if (acessoAcademia === ctx) { preencher(nota('Não deu para carregar o código agora. Recarregue a página e entre de novo.')); }
+      });
+    }
+
     function renderMeusAlunos(conta) {
       parceiroAtual = { tipo: conta.tipo, id: conta.id };
       acessoAcademia = null;
@@ -1334,6 +1370,7 @@
         AcademiaAcessos.iniciar(false);
         acessoAcademia = { academiaId: conta.id, papel: 'master', cref: conta.crefResponsavel };
       }
+      mostrarCodigoDaAcademia(conta);
       document.getElementById('meus-alunos-real').style.display = 'block';
       document.getElementById('aviso-em-analise').style.display = (conta.tipo === 'academia' ? conta.ativa : conta.ativo) === false && !conta.desativadoEm ? '' : 'none';
       document.body.classList.add('pn-logado');
@@ -2377,6 +2414,24 @@
       return catalogoTreinoPromise;
     }
 
+    // Número dos aparelhos nos editores de treino. Só a academia tem; o personal nunca vê.
+    // Com fichaId, vale só a unidade daquele aluno. Se a busca falhar, o editor abre sem número.
+    var numerosAparelhos = {}, vezNumeros = 0;
+    function carregarCatalogoComNumeros(fichaId) {
+      var vez = ++vezNumeros;
+      numerosAparelhos = {};
+      return Promise.all([carregarCatalogoTreino(), contaAcademia() ? AcademiaAcessos.numerosDe(acessoAcademia, fichaId) : {}]).then(function (x) {
+        if (vez === vezNumeros) { numerosAparelhos = x[1]; }
+      });
+    }
+    function porNumeroAparelho(nome, src) {
+      if (!numerosAparelhos[src]) { return; }
+      var selo = document.createElement('span');
+      selo.className = 'aa-aparelho'; selo.style.display = 'block';
+      selo.textContent = 'Aparelho ' + numerosAparelhos[src];
+      nome.appendChild(selo);
+    }
+
     // Converte um exercício do catálogo do site (pelo id do catálogo)
     // no item gravável {grupo, subgrupo, src, series, repeticoes, descanso}.
     function montarItemTreinoDoCatalogo(idCatalogoSite, prescricaoAnterior) {
@@ -2453,6 +2508,7 @@
       var nome = document.createElement('span');
       nome.className = 'chip-nome';
       nome.textContent = ex.nome;
+      porNumeroAparelho(nome, mapaSrcPorIdCatalogo[ex.id]);
       var acao = document.createElement('span');
       acao.className = 'chip-acao';
       acao.textContent = selecionado ? '− remover' : '+ adicionar';
@@ -2500,7 +2556,8 @@
         var miniatura = ex ? '<img src="' + urlImagemCatalogoTreino(ex.arquivo) + '" alt="" loading="lazy" style="width:40px;height:40px;border-radius:6px;object-fit:cover;flex-shrink:0;">' : '';
         html += '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--card-border);">';
         html += miniatura;
-        html += '<span style="flex:1 1 180px;font-weight:600;">' + escaparHtmlAluno(nomeDoExercicioEmEdicao(ex)) + '</span>';
+        html += '<span style="flex:1 1 180px;font-weight:600;">' + escaparHtmlAluno(nomeDoExercicioEmEdicao(ex)) +
+          (numerosAparelhos[item.src] ? '<span class="aa-aparelho" style="display:block;">Aparelho ' + escaparHtmlAluno(numerosAparelhos[item.src]) + '</span>' : '') + '</span>';
         html += '<label style="font-size:0.8125rem;color:var(--texto-secundario);">Séries <input type="number" min="1" value="' + item.series + '" style="width:54px;" onchange="atualizarPrescricaoEmEdicao(' + indice + ',\'series\',this.value)"></label>';
         html += '<label style="font-size:0.8125rem;color:var(--texto-secundario);">Reps <input type="number" min="1" value="' + item.repeticoes + '" style="width:54px;" onchange="atualizarPrescricaoEmEdicao(' + indice + ',\'repeticoes\',this.value)"></label>';
         html += '<label style="font-size:0.8125rem;color:var(--texto-secundario);">Descanso (s) <input type="number" min="1" value="' + item.descanso + '" style="width:60px;" onchange="atualizarPrescricaoEmEdicao(' + indice + ',\'descanso\',this.value)"></label>';
@@ -2947,7 +3004,7 @@
       view.innerHTML = '<h2 class="pn-tit">Novo treino-base</h2><p style="color:var(--texto-secundario);">Carregando catálogo…</p>';
       document.getElementById('treinos-base-lista-view').style.display = 'none';
       view.style.display = 'block';
-      carregarCatalogoTreino().then(function () {
+      carregarCatalogoComNumeros().then(function () {
         view.innerHTML = '<h2 class="pn-tit">Novo treino-base</h2>' + templateFormTreinoBase();
         renderSeletorExercicios();
       }).catch(function (erro) {
@@ -2964,7 +3021,7 @@
       view.innerHTML = '<h2 class="pn-tit">Editar ' + escaparHtmlAluno(tb.nome) + '</h2><p style="color:var(--texto-secundario);">Carregando catálogo…</p>';
       document.getElementById('treinos-base-lista-view').style.display = 'none';
       view.style.display = 'block';
-      carregarCatalogoTreino().then(function () {
+      carregarCatalogoComNumeros().then(function () {
         view.innerHTML = '<h2 class="pn-tit">Editar treino-base</h2>' + templateFormTreinoBase();
         document.getElementById('tb-nome').value = tb.nome;
         renderSeletorExercicios();
@@ -3176,7 +3233,7 @@
       form.style.display = 'block';
       FichasStore.buscarFicha(alunoAbertoId).then(function (ficha) {
         exerciciosEmEdicao = (ficha.treino_exercicios || []).slice();
-        return carregarCatalogoTreino();
+        return carregarCatalogoComNumeros(alunoAbertoId);
       }).then(function () {
         form.innerHTML = templateSeletorExercicios() +
           '<p id="treino-personalizado-erro" style="display:none;color:#ff6a6a;font-size:0.85rem;margin:10px 0 0;"></p>' +
@@ -3369,7 +3426,18 @@
     // ParceirosStore, camada trocável — assets/js/parceiros-store.js), com
     // aprovação e senha, igual ao personal (SPEC_parceiro_auth_e_fotos_001.md,
     // seção 2.1). Continua sem falar com o Supabase.
+    // Falta só confirmar o e-mail: não é erro, então vai num quadro próprio, perto do botão. Devolve true se era esse o caso.
+    function mostrarConfirmarEmail(prefixo, erroCadastro) {
+      if (!erroCadastro || erroCadastro.codigo !== 'confirmar_email') { return false; }
+      var quadro = document.getElementById(prefixo + '-confirmar-email');
+      quadro.querySelector('p').textContent = erroCadastro.message;
+      quadro.style.display = '';
+      quadro.scrollIntoView({ block: 'center' });
+      return true;
+    }
+
     function enviarCadastroAcademia() {
+      document.getElementById('ac-confirmar-email').style.display = 'none';
       var nome = document.getElementById('ac-nome').value.trim();
       var email = document.getElementById('ac-email').value.trim();
       var senha = document.getElementById('ac-senha').value;
@@ -3435,6 +3503,7 @@
         document.getElementById('cadastro-academia').style.display = 'none';
         document.getElementById('cadastro-academia-recebido').style.display = 'block';
       }).catch(function (erroCadastro) {
+        if (mostrarConfirmarEmail('ac', erroCadastro)) { return; }
         erro.textContent = (erroCadastro && erroCadastro.message) || 'Não deu para concluir o cadastro agora. Tenta de novo em instantes.';
         erro.style.display = 'block';
       }).then(function () {
@@ -3449,6 +3518,7 @@
     // só local por enquanto. D014: a única validação real aqui é a dupla digitação do e-mail (reforço
     // barato contra erro de digitação, recomendado no STATUS.md).
     function enviarCadastroPersonal() {
+      document.getElementById('pe-confirmar-email').style.display = 'none';
       var email = document.getElementById('pe-email').value;
       var emailConfirmar = document.getElementById('pe-email-confirmar').value;
       var erroEmail = document.getElementById('pe-email-erro');
@@ -3544,6 +3614,7 @@
         document.getElementById('cadastro-personal').style.display = 'none';
         document.getElementById('cadastro-personal-recebido').style.display = 'block';
       }).catch(function (erroCadastro) {
+        if (mostrarConfirmarEmail('pe', erroCadastro)) { return; }
         erroSenha.textContent = (erroCadastro && erroCadastro.message) || 'Não deu para concluir o cadastro agora. Tenta de novo em instantes.';
         erroSenha.style.display = 'block';
       }).then(function () {
@@ -5290,7 +5361,7 @@
         }
         if (planoInicial && (editId || opcoes.fichaAlvo)) { wz.passo = opcoes.fichaAlvo ? 3 : (wz.personal ? 3 : 1); }
         el('criar-treino-view').innerHTML = '<p style="color:var(--texto-secundario);">Carregando catálogo…</p>';
-        carregarCatalogoTreino().then(function () { desenharWz(); }).catch(function (e) {
+        carregarCatalogoComNumeros(wz.fichaAlvo).then(function () { desenharWz(); }).catch(function (e) {
           el('criar-treino-view').innerHTML = '<p style="color:#ff6a6a;">' + mensagemSeguraErro(e) + '</p>';
         });
       };
@@ -5542,7 +5613,7 @@
           linha.className = 'wz-exercicio';
           linha.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--card-border);';
           if (ex) { var im = document.createElement('img'); im.src = urlImagemCatalogoTreino(ex.arquivo); im.alt = ''; im.loading = 'lazy'; im.style.cssText = 'width:72px;height:54px;border-radius:6px;object-fit:cover;flex-shrink:0;'; linha.appendChild(im); }
-          var nome = document.createElement('span'); nome.style.cssText = 'flex:1 1 170px;font-weight:600;'; nome.textContent = nomeDoExercicioEmEdicao(ex); linha.appendChild(nome);
+          var nome = document.createElement('span'); nome.style.cssText = 'flex:1 1 170px;font-weight:600;'; nome.textContent = nomeDoExercicioEmEdicao(ex); porNumeroAparelho(nome, item.src); linha.appendChild(nome);
           [['series', 'Séries', 54], ['repeticoes', 'Reps', 54], ['descanso', 'Descanso (s)', 60]].forEach(function (cp) {
             var lb = document.createElement('label'); lb.style.cssText = 'font-size:0.8125rem;color:var(--texto-secundario);';
             lb.appendChild(document.createTextNode(cp[1] + ' '));
@@ -5605,7 +5676,7 @@
           card.className = 'wz-ex-card' + (sel ? ' no-treino' : '');
           card.setAttribute('data-ex', ex.id);
           var im = document.createElement('img'); im.loading = 'lazy'; im.alt = ex.nome; im.src = urlImagemCatalogoTreino(ex.arquivo);
-          var nome = document.createElement('span'); nome.className = 'wz-ex-nome'; nome.textContent = ex.nome;
+          var nome = document.createElement('span'); nome.className = 'wz-ex-nome'; nome.textContent = ex.nome; porNumeroAparelho(nome, mapaSrcPorIdCatalogo[ex.id]);
           var sub = document.createElement('span'); sub.className = 'wz-ex-sub'; sub.textContent = ex.grupo;
           var acao = document.createElement('span'); acao.className = 'wz-ex-acao'; acao.textContent = sel ? '− Remover' : '+ Adicionar';
           card.appendChild(im); card.appendChild(nome); card.appendChild(sub); card.appendChild(acao);
